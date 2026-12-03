@@ -76,7 +76,8 @@ import { useLaunchSite } from '../composables/useLaunchSite'
 import { useFollowedDate } from '../composables/useFollowedDate'
 import { HEIGHT_DEFAULT_M } from '../utils/shadow/constants'
 import { clampHeight, clampLevel, flatShadow, type ShadowLevel } from '../utils/shadow/flat'
-import { buildShadowDay, clampInstant, defaultInstant, isToday } from '../utils/shadow/day'
+import { buildShadowDay, dayContaining, defaultInstant, followSpot, isToday } from '../utils/shadow/day'
+import { toLocalDateString } from '../utils/localDate'
 import type { ShadowMapLayers } from '../utils/shadow/mapLayers'
 
 definePageMeta({ fitViewport: true })
@@ -92,27 +93,40 @@ const now = useNow()
 const height = usePersistedRef<unknown>('shadow-height', HEIGHT_DEFAULT_M)
 const level = usePersistedRef<unknown>('shadow-level', 'flat')
 const heightValue = computed(() => clampHeight(height.value))
-const levelValue = computed(() => clampLevel(level.value))
+// Phase 1: only Flat is ready. A stored 'terrain' waits for Phase 2 and must
+// not light up the disabled Mountains button.
+const levelValue = computed<ShadowLevel>(() => 'flat')
 const setHeight = (value: number) => { height.value = clampHeight(value) }
 const setLevel = (value: ShadowLevel) => { level.value = clampLevel(value) }
 
-const day = computed(() => buildShadowDay(selectedDate.value, lat.value, lng.value))
-
 // The chosen moment. On today it follows the clock until the user takes the
 // needle; "Now" gives it back to the clock.
-const instant = ref(defaultInstant(day.value, selectedDate.value, lat.value, lng.value, new Date()))
+const startInstant = (t: Date) => isToday(selectedDate.value, t)
+  ? t.getTime()
+  : defaultInstant(buildShadowDay(selectedDate.value, lat.value, lng.value), selectedDate.value, lat.value, lng.value, t)
+const instant = ref(startInstant(new Date()))
 const live = ref(isToday(selectedDate.value, new Date()))
 
+// The bar shows the day whose span holds the instant. The span runs nadir to
+// nadir, so shortly after midnight "now" still belongs to yesterday's span.
+const day = computed(() => dayContaining(selectedDate.value, lat.value, lng.value, instant.value))
+
+// Only a new date resets the moment (spec 6).
 const reset = () => {
   const t = new Date()
-  instant.value = defaultInstant(day.value, selectedDate.value, lat.value, lng.value, t)
   live.value = isToday(selectedDate.value, t)
+  instant.value = startInstant(t)
 }
-watch([dateStr, lat, lng], reset)
+watch(dateStr, reset)
 onMounted(reset)
 
+// A new spot keeps the chosen time, or the clock when live.
+watch([lat, lng], () => {
+  instant.value = followSpot(day.value, instant.value, live.value, new Date())
+})
+
 watch(now, (t) => {
-  if (live.value) instant.value = clampInstant(day.value, t.getTime())
+  if (live.value) instant.value = t.getTime()
 })
 
 const onPick = (t: number) => {
@@ -122,9 +136,13 @@ const onPick = (t: number) => {
 const onDragging = (on: boolean) => {
   if (on) live.value = false
 }
+// "Now" on another date goes back to today; the date watch then resets.
 const goLive = () => {
+  const t = new Date()
+  const today = toLocalDateString(t)
+  if (dateStr.value !== today) { dateStr.value = today; return }
   live.value = true
-  instant.value = clampInstant(day.value, Date.now())
+  instant.value = t.getTime()
 }
 
 const sun = computed(() => sunCalc.getSunPosition(new Date(instant.value), lat.value, lng.value))
@@ -132,7 +150,7 @@ const shadow = computed(() => flatShadow(heightValue.value, sun.value))
 
 const azimuthAt = (time: Date | undefined) =>
   time && !isNaN(time.getTime()) ? sunCalc.getSunPosition(time, lat.value, lng.value).azimuth : null
-const times = computed(() => sunCalc.getSolarTimes(selectedDate.value, lat.value, lng.value))
+const times = computed(() => sunCalc.getSolarTimes(new Date((day.value.spanStart + day.value.spanEnd) / 2), lat.value, lng.value))
 
 const aboutOpen = ref(false)
 

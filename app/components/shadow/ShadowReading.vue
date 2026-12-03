@@ -37,15 +37,15 @@
     <div class="flex flex-col gap-1" aria-live="polite">
       <template v-if="shadow.sunUp">
         <p class="t-body-sm text-ink">
-          Sun <span class="t-num">{{ round(sun.azimuth) }}°</span> {{ compassPoint(sun.azimuth) }}
-          · <span class="t-num">{{ round(sun.altitude) }}°</span> up
+          Sun <span class="t-num">{{ degreesText(sun.azimuth) }}°</span> {{ compassPoint(sun.azimuth) }}
+          · <span class="t-num">{{ altitudeText(sun.altitude) }}°</span> up
         </p>
         <p class="t-body-sm text-ink">
           <template v-if="shadow.capped">Shadow over <span class="t-num">2 km</span></template>
           <template v-else-if="shadow.length === 0">No shadow from the ground itself</template>
-          <template v-else>Shadow <span class="t-num">{{ lengthText }}</span></template>
+          <template v-else>Shadow <span class="t-num">{{ lengthText(shadow.length) }}</span></template>
           <template v-if="shadow.length > 0">
-            toward <span class="t-num">{{ round(shadow.bearing) }}°</span> {{ compassPoint(shadow.bearing) }}
+            toward <span class="t-num">{{ degreesText(shadow.bearing) }}°</span> {{ compassPoint(shadow.bearing) }}
           </template>
         </p>
       </template>
@@ -97,11 +97,10 @@
  * What the shadow is doing at the chosen moment, the height of the thing that
  * casts it, and the step of the ladder.
  */
-import { computed } from 'vue'
 import { Info } from '@lucide/vue'
-import { clampHeight, compassPoint, type FlatShadow, type ShadowLevel } from '../../utils/shadow/flat'
+import { altitudeText, clampHeight, compassPoint, degreesText, lengthText, type FlatShadow, type ShadowLevel } from '../../utils/shadow/flat'
 
-const props = defineProps<{
+defineProps<{
   sun: { azimuth: number; altitude: number }
   shadow: FlatShadow
   height: number
@@ -125,15 +124,6 @@ const chips = [
   { label: 'Tree', value: 15 },
   { label: 'Drone', value: 120 }
 ]
-
-const round = (n: number) => Math.round(n)
-
-const lengthText = computed(() => {
-  const m = props.shadow.length
-  if (m < 10) return `${m.toFixed(1)} m`
-  if (m < 1000) return `${Math.round(m)} m`
-  return `${(m / 1000).toFixed(1)} km`
-})
 
 const onHeightInput = (event: Event) => {
   const input = event.target as HTMLInputElement

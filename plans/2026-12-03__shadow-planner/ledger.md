@@ -17,3 +17,25 @@ Task 6: Ruling: the height control is a label row with the number field, and the
 Task 6: Ruling: "Mountains" is aria-disabled (not disabled), so its tooltip "Mountains comes next" can show — a disabled button gets no pointer events — none.
 Task 6: Ruling: the needle has a round knob on the track's centre line besides the line — a bare 2 px line gave no grip for a finger — none.
 Task 5+6: complete (commit 7b11b6a, tests: npm test → 17 files, 202 passed, clampLevel RED "is not a function" then GREEN; browser /shadow at 390x844 and 1440x900, light and dark: no scroll, live needle, drag to 40 % → 09:41 and "Now", ArrowRight +5 min, PageDown -60 min, Home → "The sun is down.", first sun → "Shadow over 2 km", Tree 15 kept after reload, banana/3d → Person 2 and Flat, spot shared with /solar, no weather button, solar's weather-layer untouched, knob and ⓘ icon offsets 0.00 px, height number and unit same centre; 0 console errors; logs/task6-*.log)
+Task 7: Ruling: the plate picture is painted to public/cards/shadow-live.webp (new plate key 'shadow-live'), not over public/cards/shadow.webp — permission 1 (overwrite) was not given, and Robert's rule forbids overwriting without a yes — cost: two unused pictures in public/cards/ until Robert says they can go (CLEANUP.md).
+Task 7: Ruling: the stone of the plate painter is one smooth taper above and below the horizon — at 1200 px the old code showed a step at the horizon — this also changes how shadow.webp would look if it is painted again.
+Task 7: Ruling: public/cards/shadow-plate.webp (the first paint, with the step) stays — I made it, but the rule also protects my own files — listed in CLEANUP.md.
+Task 7: Ruling: the about text says "Mountains, the next step, will load …" instead of "Mountains loads …" — Mountains is not built yet; the plan's text would promise a button that is disabled — none.
+Task 7: Ruling: the backlog's shadow box stays unticked; a note says Phase 1 is built — the item asks for mountains and a 3D view — none.
+Task 7: complete (commit 04f05f7, tests: npm test → 17 files, 202 passed, tools test RED "expected undefined to be 'shadow'" then GREEN; npm run generate → exit 0 (no page is prerendered, as before; dist/cards holds shadow-live.webp); browser / at 390, 768, 1440: 1, 2, 3 columns for the tools and 2, 4, 4 for the planned plates, shadow plate links to /shadow with its animation and a 1200 px picture, 0 errors; logs/task7-start.log)
+Final review: fresh subagent on the whole branch (ce5d477..04f05f7) — "Ready to merge: With fixes", 3 Important, 9 Minor, 1 recommendation.
+Final: Ruling: minor 5 (rounding: "360°", "-1° up", "10.0 m", "1000 m") is fixed in the pass, re-graded Important — a person reads these numbers on screen every time — cost: none.
+Final: Ruling: minor 6 (a stored "terrain" lights up the disabled Mountains) is fixed in the pass, re-graded Important — the switch shows a step that does not work — cost: Phase 2 must turn the level back on (levelValue in app/pages/shadow.vue).
+Final: fixed "Now" on another date sets a wrong time — goLive goes back to today first; browser check checks/final-fixes.mjs: after Now the date is today, needle on the clock (−1 s), "Now" hidden — suite 210/210.
+Final: fixed live "now" clamped into a span that does not hold it — dayContaining tests RED ("is not a function") → GREEN, suite 210/210.
+Final: fixed a new spot resets the chosen time — followSpot tests RED ("is not a function") → GREEN; browser: 08:05 kept after a new spot — suite 210/210.
+Final: fixed reading rounding — degreesText, altitudeText, lengthText tests RED ("is not a function") → GREEN, suite 210/210.
+Final: fixed stored "terrain" checks Mountains — browser: stored "terrain" → Flat checked — suite 210/210.
+Final: minor (deferred): aria-live reading speaks every minute while live and on every drag step.
+Final: minor (deferred): the step switch and the height chips are 28 px high, under the 38 px tap size.
+Final: minor (deferred): the Mountains button uses a tooltip only; it has no sr-only reason.
+Final: minor (deferred): some numbers (guide share, head share, key minutes) live outside constants.ts.
+Final: minor (deferred): onMapReady has no catch when the map layers fail to load.
+Final: minor (deferred): AGENTS.md says location and date belong to solar.vue; they are now in useLaunchSite and useFollowedDate.
+Final: minor (deferred): public/cards/shadow.webp and shadow-plate.webp ship unused (waiting for Robert's yes in CLEANUP.md).
+Final: minor (deferred): recommendation — a zoom hint when the shadow arrow is too short to see.

@@ -68,3 +68,16 @@ export type ShadowLevel = 'flat' | 'terrain'
 
 /** A stored step: only 'terrain' stays, everything else is 'flat'. */
 export const clampLevel = (value: unknown): ShadowLevel => value === 'terrain' ? 'terrain' : 'flat'
+
+/** A bearing as a whole number of degrees, 0 to 359: 359.6° reads as 0°, not 360°. */
+export const degreesText = (deg: number): number => ((Math.round(deg) % 360) + 360) % 360
+
+/** The sun's height in whole degrees. A sun that is up (refraction) never reads below 0°. */
+export const altitudeText = (deg: number): number => Math.max(0, Math.round(deg))
+
+/** A shadow length with its unit. The unit is picked after rounding, so 9.97 m reads "10 m". */
+export const lengthText = (m: number): string => {
+  if (Math.round(m * 10) / 10 < 10) return `${m.toFixed(1)} m`
+  if (Math.round(m) < 1000) return `${Math.round(m)} m`
+  return `${(m / 1000).toFixed(1)} km`
+}

@@ -49,3 +49,22 @@ export const isToday = (date: Date, now: Date): boolean =>
   date.getFullYear() === now.getFullYear() &&
   date.getMonth() === now.getMonth() &&
   date.getDate() === now.getDate()
+
+const DAY_MS = 24 * HOUR_MS
+
+/**
+ * The shadow day whose span holds the moment t. The span runs nadir to nadir,
+ * so late at night or in a far time zone "now" can lie in the day before or
+ * after the calendar date. Falls back to the date's own day.
+ */
+export const dayContaining = (date: Date, lat: number, lng: number, t: number): ShadowDay => {
+  const day = buildShadowDay(date, lat, lng)
+  if (t >= day.spanStart && t <= day.spanEnd) return day
+  const step = t > day.spanEnd ? DAY_MS : -DAY_MS
+  const other = buildShadowDay(new Date(date.getTime() + step), lat, lng)
+  return t >= other.spanStart && t <= other.spanEnd ? other : day
+}
+
+/** The instant after the spot moves: the clock when live, else the chosen time, in the span. */
+export const followSpot = (day: ShadowDay, instant: number, live: boolean, now: Date): number =>
+  clampInstant(day, live ? now.getTime() : instant)

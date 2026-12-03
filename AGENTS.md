@@ -706,7 +706,11 @@ each remembered (`dpt:sky-bow`, `dpt:sky-planet`). Spec:
     on every read.
 *   The day bar (`ShadowBar.vue`) is a `role="slider"`: arrow keys move 5
     minutes, Page Up and Page Down 60, Home and End jump to the span's ends. On
-    today it follows the clock until the needle is taken; "Now" gives it back.
+    today it follows the clock until the needle is taken; "Now" gives it back
+    (on another date it first goes back to today). Only a new date resets the
+    moment; a new spot keeps it (`followSpot`). The bar shows the day whose
+    nadir-to-nadir span holds the moment (`dayContaining`), so shortly after
+    midnight "now" sits in yesterday's span instead of being pinned to an end.
 
 ## Routing
 

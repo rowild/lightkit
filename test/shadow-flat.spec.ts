@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clampHeight, clampLevel, compassPoint, destination, flatShadow, shadowBearing } from '../app/utils/shadow/flat'
+import { clampHeight, clampLevel, compassPoint, destination, flatShadow, shadowBearing, altitudeText, degreesText, lengthText } from '../app/utils/shadow/flat'
 
 describe('flatShadow', () => {
   it('gives the length of a shadow on flat ground', () => {
@@ -67,5 +67,23 @@ describe('clampLevel', () => {
     expect(clampLevel('3d')).toBe('flat')
     expect(clampLevel(null)).toBe('flat')
     expect(clampLevel(7)).toBe('flat')
+  })
+})
+
+describe('reading text', () => {
+  it('never shows 360°: a bearing rounds into 0..359', () => {
+    expect(degreesText(359.6)).toBe(0)
+    expect(degreesText(12.4)).toBe(12)
+    expect(degreesText(-0.4)).toBe(0)
+  })
+  it('never shows a sun that is up as below the horizon', () => {
+    expect(altitudeText(-0.5)).toBe(0)
+    expect(altitudeText(23.6)).toBe(24)
+  })
+  it('picks the unit from the rounded length', () => {
+    expect(lengthText(8.34)).toBe('8.3 m')
+    expect(lengthText(9.97)).toBe('10 m')
+    expect(lengthText(999.6)).toBe('1.0 km')
+    expect(lengthText(1543)).toBe('1.5 km')
   })
 })

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { useSun } from '../app/composables/useSun'
-import { buildShadowDay, clampInstant, defaultInstant, instantAt, isToday, shareOf, stepInstant } from '../app/utils/shadow/day'
+import { buildShadowDay, clampInstant, dayContaining, defaultInstant, followSpot, instantAt, isToday, shareOf, stepInstant } from '../app/utils/shadow/day'
 
 const INNSBRUCK = [47.27, 11.39] as const
 const june = new Date('2026-06-21T12:00:00')
@@ -47,5 +47,37 @@ describe('the chosen instant', () => {
   it('knows today on the device calendar', () => {
     expect(isToday(new Date('2026-06-21T12:00:00'), new Date('2026-06-21T23:59:00'))).toBe(true)
     expect(isToday(new Date('2026-06-21T12:00:00'), new Date('2026-06-22T00:01:00'))).toBe(false)
+  })
+})
+
+describe('dayContaining', () => {
+  const TOKYO = [35.68, 139.69] as const
+  it('is the day of the date when the moment lies in it', () => {
+    const day = buildShadowDay(june, ...TOKYO)
+    const t = (day.spanStart + day.spanEnd) / 2
+    expect(dayContaining(june, ...TOKYO, t)).toEqual(day)
+  })
+  it('moves to the next or the previous day when the moment lies outside', () => {
+    const day = buildShadowDay(june, ...TOKYO)
+    for (const t of [day.spanEnd + 3 * 3_600_000, day.spanStart - 3 * 3_600_000]) {
+      const found = dayContaining(june, ...TOKYO, t)
+      expect(found.spanStart).toBeLessThanOrEqual(t)
+      expect(found.spanEnd).toBeGreaterThanOrEqual(t)
+    }
+  })
+})
+
+describe('followSpot', () => {
+  const day = buildShadowDay(june, ...INNSBRUCK)
+  it('keeps a chosen time when the spot moves', () => {
+    const t = instantAt(day, 0.3)
+    expect(followSpot(day, t, false, new Date(instantAt(day, 0.9)))).toBe(t)
+  })
+  it('stays on the clock when live', () => {
+    const now = new Date(instantAt(day, 0.9))
+    expect(followSpot(day, instantAt(day, 0.3), true, now)).toBe(now.getTime())
+  })
+  it('clamps a chosen time into the new span', () => {
+    expect(followSpot(day, day.spanEnd + 60_000, false, new Date(day.spanStart))).toBe(day.spanEnd)
   })
 })
