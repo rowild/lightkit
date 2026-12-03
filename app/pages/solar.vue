@@ -71,12 +71,12 @@
 /**
  * The solar planner.
  *
- * Owns location, date and weather. These used to live in app.vue when one
- * component held every tool; they belong to this tool alone, so they moved here
- * with it. Only the resolved theme and the API key are shared, through their own
+ * Owns the weather. The launch site and the followed date come from
+ * useLaunchSite and useFollowedDate, because the Shadow Planner shares the same
+ * spot. The resolved theme and the API key are shared through their own
  * composables, because the layout needs them too.
  */
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { computed, watch, onMounted } from 'vue'
 import DaySchedule from '../components/DaySchedule.vue'
 import LightState from '../components/LightState.vue'
 import WeatherWidget from '../components/WeatherWidget.vue'
@@ -84,9 +84,8 @@ import WeatherStrip from '../components/WeatherStrip.vue'
 import LocationPicker from '../components/LocationPicker.vue'
 import { useWeather } from '../composables/useWeather'
 import { useTheme } from '../composables/useTheme'
-import { usePersistedRef, readPersisted } from '../composables/usePersistedRef'
-import { useNow } from '../composables/useNow'
-import { followToday, toLocalDateString } from '../utils/localDate'
+import { useLaunchSite } from '../composables/useLaunchSite'
+import { useFollowedDate } from '../composables/useFollowedDate'
 
 // This tool now fits one screen at every size, so the shell may cap its own
 // height and keep the footer on the bottom edge instead of below the fold.
@@ -97,37 +96,8 @@ useHead({ title: 'Solar Planner // LightKit' })
 const { isDark } = useTheme()
 
 // The date always opens on today; a remembered date would be stale by morning.
-// Today on the reader's own calendar, not in UTC (see toLocalDateString).
-const dateStr = ref(toLocalDateString(new Date()))
-
-// An open page follows today across midnight, but only while it is showing
-// today: a date picked on purpose stays (see followToday). Checked once a
-// minute, and as soon as a phone or laptop that slept shows the page again.
-let lastToday = dateStr.value
-const checkToday = () => {
-  const today = toLocalDateString(new Date())
-  if (today === lastToday) return
-  dateStr.value = followToday(dateStr.value, lastToday, today)
-  lastToday = today
-}
-watch(useNow(60_000), checkToday)
-const onVisibility = () => {
-  if (!document.hidden) checkToday()
-}
-onMounted(() => document.addEventListener('visibilitychange', onVisibility))
-onUnmounted(() => document.removeEventListener('visibilitychange', onVisibility))
-
-// Location is remembered, because picking a spot on the map is a real choice.
-// Default is Reykjavik, Iceland until the browser or the user says otherwise.
-const lat = usePersistedRef('lat', 64.1466)
-const lng = usePersistedRef('lng', -21.9426)
-const hasStoredLocation = readPersisted<number | null>('lat', null) !== null
-
-// Noon, so a timezone shift cannot move the reading to the previous day.
-const selectedDate = computed(() => {
-  if (!dateStr.value) return new Date()
-  return new Date(`${dateStr.value}T12:00:00`)
-})
+const { dateStr, selectedDate } = useFollowedDate()
+const { lat, lng, setLocation } = useLaunchSite()
 
 const weather = useWeather()
 const apiKey = computed(() => weather.apiKey.value)
@@ -136,10 +106,7 @@ const weatherError = computed(() => weather.error.value)
 const airQuality = computed(() => weather.airQuality.value)
 const activeWeather = computed(() => weather.getWeatherForDateTime(selectedDate.value))
 
-const onLocationUpdated = (newLat: number, newLng: number) => {
-  lat.value = newLat
-  lng.value = newLng
-}
+const onLocationUpdated = setLocation
 
 const triggerWeatherFetch = () => {
   if (apiKey.value) weather.fetchWeather(lat.value, lng.value)
@@ -147,41 +114,5 @@ const triggerWeatherFetch = () => {
 
 watch([lat, lng, apiKey], triggerWeatherFetch)
 
-/** Last resort when the browser will not give coordinates. */
-const fallbackToIpGeolocation = async () => {
-  for (const url of ['https://ipapi.co/json/', 'https://freeipapi.com/api/json']) {
-    try {
-      const response = await fetch(url)
-      if (!response.ok) continue
-      const data = await response.json()
-      if (typeof data?.latitude === 'number' && typeof data?.longitude === 'number') {
-        lat.value = data.latitude
-        lng.value = data.longitude
-        return
-      }
-    } catch (err) {
-      console.warn('[Location Startup] IP geolocation failed:', url, err)
-    }
-  }
-}
-
-onMounted(() => {
-  triggerWeatherFetch()
-
-  // A remembered location is a deliberate choice; overwriting it would be rude.
-  if (hasStoredLocation) return
-
-  if (navigator.geolocation) {
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        lat.value = position.coords.latitude
-        lng.value = position.coords.longitude
-      },
-      () => fallbackToIpGeolocation(),
-      { enableHighAccuracy: false, timeout: 3000 }
-    )
-  } else {
-    fallbackToIpGeolocation()
-  }
-})
+onMounted(triggerWeatherFetch)
 </script>
