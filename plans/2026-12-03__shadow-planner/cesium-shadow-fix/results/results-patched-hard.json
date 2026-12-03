@@ -1,0 +1,205 @@
+[
+  {
+    "query": "cam=top&fix=1&dx=5",
+    "result": {
+      "cesium": "1.148.1",
+      "patched": true,
+      "fix": true,
+      "cam": "top",
+      "dxKm": 5,
+      "ridgeDistance": 11261,
+      "casterDistance": 30000,
+      "maximumDistance": 5000,
+      "sunAltitude": 9.43,
+      "sunAzimuth": 100.47,
+      "ridgeAngle": 10.02,
+      "marginDeg": 0.59,
+      "expected": "SHADOW",
+      "ground": [
+        65,
+        63,
+        59
+      ],
+      "drawn": "SHADOW",
+      "tilesRendered": 106,
+      "casterOnlyTiles": 56,
+      "verdict": "CORRECT"
+    },
+    "errors": [],
+    "screenshot": "screenshots/patched-hard__cam-top-fix-1-dx-5.png"
+  },
+  {
+    "query": "cam=top&fix=1&dx=6.5",
+    "result": {
+      "cesium": "1.148.1",
+      "patched": true,
+      "fix": true,
+      "cam": "top",
+      "dxKm": 6.5,
+      "ridgeDistance": 12786,
+      "casterDistance": 30000,
+      "maximumDistance": 5000,
+      "sunAltitude": 9.42,
+      "sunAzimuth": 100.45,
+      "ridgeAngle": 8.83,
+      "marginDeg": -0.58,
+      "expected": "SUN",
+      "ground": [
+        216,
+        210,
+        196
+      ],
+      "drawn": "SUN",
+      "tilesRendered": 104,
+      "casterOnlyTiles": 59,
+      "verdict": "CORRECT"
+    },
+    "errors": [],
+    "screenshot": "screenshots/patched-hard__cam-top-fix-1-dx-6-5.png"
+  },
+  {
+    "query": "cam=oblique&fix=1&dx=5",
+    "result": {
+      "cesium": "1.148.1",
+      "patched": true,
+      "fix": true,
+      "cam": "oblique",
+      "dxKm": 5,
+      "ridgeDistance": 11261,
+      "casterDistance": 30000,
+      "maximumDistance": 5000,
+      "sunAltitude": 9.43,
+      "sunAzimuth": 100.47,
+      "ridgeAngle": 10.02,
+      "marginDeg": 0.59,
+      "expected": "SHADOW",
+      "ground": [
+        65,
+        63,
+        59
+      ],
+      "drawn": "SHADOW",
+      "tilesRendered": 337,
+      "casterOnlyTiles": 64,
+      "verdict": "CORRECT"
+    },
+    "errors": [],
+    "screenshot": "screenshots/patched-hard__cam-oblique-fix-1-dx-5.png"
+  },
+  {
+    "query": "cam=oblique&fix=1&dx=6.5",
+    "result": {
+      "cesium": "1.148.1",
+      "patched": true,
+      "fix": true,
+      "cam": "oblique",
+      "dxKm": 6.5,
+      "ridgeDistance": 12786,
+      "casterDistance": 30000,
+      "maximumDistance": 5000,
+      "sunAltitude": 9.42,
+      "sunAzimuth": 100.45,
+      "ridgeAngle": 8.83,
+      "marginDeg": -0.58,
+      "expected": "SUN",
+      "ground": [
+        216,
+        210,
+        196
+      ],
+      "drawn": "SUN",
+      "tilesRendered": 330,
+      "casterOnlyTiles": 68,
+      "verdict": "CORRECT"
+    },
+    "errors": [],
+    "screenshot": "screenshots/patched-hard__cam-oblique-fix-1-dx-6-5.png"
+  },
+  {
+    "query": "cam=top&fix=1&time=2026-03-20T09:00:00Z",
+    "result": {
+      "cesium": "1.148.1",
+      "patched": true,
+      "fix": true,
+      "cam": "top",
+      "dxKm": 0,
+      "ridgeDistance": 8646,
+      "casterDistance": 30000,
+      "maximumDistance": 5000,
+      "sunAltitude": 33.47,
+      "sunAzimuth": 135.38,
+      "ridgeAngle": 12.99,
+      "marginDeg": -20.48,
+      "expected": "SUN",
+      "ground": [
+        216,
+        210,
+        196
+      ],
+      "drawn": "SUN",
+      "tilesRendered": 127,
+      "casterOnlyTiles": 77,
+      "verdict": "CORRECT"
+    },
+    "errors": [],
+    "screenshot": "screenshots/patched-hard__cam-top-fix-1-time-2026-03-20T09-00-00Z.png"
+  },
+  {
+    "query": "cam=top&fix=1&caster=1000",
+    "result": {
+      "cesium": "1.148.1",
+      "patched": true,
+      "fix": true,
+      "cam": "top",
+      "dxKm": 0,
+      "ridgeDistance": 6177,
+      "casterDistance": 1000,
+      "maximumDistance": 5000,
+      "sunAltitude": 9.47,
+      "sunAzimuth": 100.52,
+      "ridgeAngle": 17.91,
+      "marginDeg": 8.44,
+      "expected": "SHADOW",
+      "ground": [
+        216,
+        210,
+        196
+      ],
+      "drawn": "SUN",
+      "tilesRendered": 101,
+      "casterOnlyTiles": 51,
+      "verdict": "WRONG"
+    },
+    "errors": [],
+    "screenshot": "screenshots/patched-hard__cam-top-fix-1-caster-1000.png"
+  },
+  {
+    "query": "cam=top&fix=0&caster=30000",
+    "result": {
+      "cesium": "1.148.1",
+      "patched": true,
+      "fix": false,
+      "cam": "top",
+      "dxKm": 0,
+      "ridgeDistance": 6177,
+      "casterDistance": 30000,
+      "maximumDistance": 5000,
+      "sunAltitude": 9.47,
+      "sunAzimuth": 100.52,
+      "ridgeAngle": 17.91,
+      "marginDeg": 8.44,
+      "expected": "SHADOW",
+      "ground": [
+        216,
+        210,
+        196
+      ],
+      "drawn": "SUN",
+      "tilesRendered": 50,
+      "casterOnlyTiles": 0,
+      "verdict": "WRONG"
+    },
+    "errors": [],
+    "screenshot": "screenshots/patched-hard__cam-top-fix-0-caster-30000.png"
+  }
+]

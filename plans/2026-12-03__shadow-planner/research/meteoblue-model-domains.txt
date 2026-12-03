@@ -1,0 +1,1026 @@
+Name | NEMS4 |
+Region | Central Europe |
+Time Resolution | hourly |
+Forecast Length | 72 |
+Spatial Resolution | 4.0 km |
+   F: Visibility | 20 | sfc |
+   F: Cloud Type | 70 | sfc |
+   F: Cloud Cover Total | 71 | 1000 mb, 975 mb, 950 mb, 925 mb, 900 mb, 875 mb, 850 mb, 800 mb, 750 mb, 700 mb, 650 mb, 600 mb, 550 mb, 500 mb, 450 mb, 400 mb, 350 mb, 300 mb, 250 mb, 200 mb, 150 mb |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+   F: Brigthness Index | 118 | nom. top |
+   F: Probability of Fog | 642 | sfc |
+   F: Low cloud layer 2 runs aggregated | 673 | low cld lay |
+   F: Mid cloud layer 2 runs aggregated | 674 | mid cld lay |
+Name | NEMS12 |
+Region | Europe |
+Time Resolution | hourly |
+Forecast Length | 180 |
+Spatial Resolution | 12.0 km |
+   F: Visibility | 20 | sfc |
+   F: Cloud Type | 70 | sfc |
+   F: Cloud Cover Total | 71 | 1000 mb, 975 mb, 950 mb, 925 mb, 900 mb, 875 mb, 850 mb, 800 mb, 750 mb, 700 mb, 650 mb, 600 mb, 550 mb, 500 mb, 450 mb, 400 mb, 350 mb, 300 mb, 250 mb, 200 mb, 150 mb |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+   F: Brigthness Index | 118 | nom. top |
+   F: Probability of Fog | 642 | sfc |
+   F: Low cloud layer 2 runs aggregated | 673 | low cld lay |
+   F: Mid cloud layer 2 runs aggregated | 674 | mid cld lay |
+Name | NEMSSA |
+Region | South America |
+Time Resolution | hourly |
+Forecast Length | 180 |
+Spatial Resolution | 10.0 km |
+   F: Visibility | 20 | sfc |
+   F: Cloud Type | 70 | sfc |
+   F: Cloud Cover Total | 71 | 1000 mb, 975 mb, 950 mb, 925 mb, 900 mb, 875 mb, 850 mb, 800 mb, 750 mb, 700 mb, 650 mb, 600 mb, 550 mb, 500 mb, 450 mb, 400 mb, 350 mb, 300 mb, 250 mb, 200 mb, 150 mb |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+   F: Brigthness Index | 118 | nom. top |
+   F: Probability of Fog | 642 | sfc |
+   F: Low cloud layer 2 runs aggregated | 673 | low cld lay |
+   F: Mid cloud layer 2 runs aggregated | 674 | mid cld lay |
+Name | NEMSAS02 |
+Region | Japan East Asia |
+Time Resolution | hourly |
+Forecast Length | 180 |
+Spatial Resolution | 8.0 km |
+   F: Visibility | 20 | sfc |
+   F: Cloud Type | 70 | sfc |
+   F: Cloud Cover Total | 71 | 1000 mb, 975 mb, 950 mb, 925 mb, 900 mb, 875 mb, 850 mb, 800 mb, 750 mb, 700 mb, 650 mb, 600 mb, 550 mb, 500 mb, 450 mb, 400 mb, 350 mb, 300 mb, 250 mb, 200 mb, 150 mb |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+   F: Brigthness Index | 118 | nom. top |
+   F: Probability of Fog | 642 | sfc |
+   F: Low cloud layer 2 runs aggregated | 673 | low cld lay |
+   F: Mid cloud layer 2 runs aggregated | 674 | mid cld lay |
+Name | NEMSNZ |
+Region | New Zealand |
+Time Resolution | hourly |
+Forecast Length | 180 |
+Spatial Resolution | 8.0 km |
+   F: Visibility | 20 | sfc |
+   F: Cloud Type | 70 | sfc |
+   F: Cloud Cover Total | 71 | 1000 mb, 975 mb, 950 mb, 925 mb, 900 mb, 875 mb, 850 mb, 800 mb, 750 mb, 700 mb, 650 mb, 600 mb, 550 mb, 500 mb, 450 mb, 400 mb, 350 mb, 300 mb, 250 mb, 200 mb, 150 mb |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+   F: Brigthness Index | 118 | nom. top |
+   F: Probability of Fog | 642 | sfc |
+   F: Low cloud layer 2 runs aggregated | 673 | low cld lay |
+   F: Mid cloud layer 2 runs aggregated | 674 | mid cld lay |
+Name | NEMSIN |
+Region | India |
+Time Resolution | hourly |
+Forecast Length | 180 |
+Spatial Resolution | 10.0 km |
+   F: Visibility | 20 | sfc |
+   F: Cloud Type | 70 | sfc |
+   F: Cloud Cover Total | 71 | 1000 mb, 975 mb, 950 mb, 925 mb, 900 mb, 875 mb, 850 mb, 800 mb, 750 mb, 700 mb, 650 mb, 600 mb, 550 mb, 500 mb, 450 mb, 400 mb, 350 mb, 300 mb, 250 mb, 200 mb, 150 mb |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+   F: Brigthness Index | 118 | nom. top |
+   F: Probability of Fog | 642 | sfc |
+   F: Low cloud layer 2 runs aggregated | 673 | low cld lay |
+   F: Mid cloud layer 2 runs aggregated | 674 | mid cld lay |
+Name | NEMSAF01 |
+Region | South Africa |
+Time Resolution | hourly |
+Forecast Length | 180 |
+Spatial Resolution | 10.0 km |
+   F: Visibility | 20 | sfc |
+   F: Cloud Type | 70 | sfc |
+   F: Cloud Cover Total | 71 | 1000 mb, 975 mb, 950 mb, 925 mb, 900 mb, 875 mb, 850 mb, 800 mb, 750 mb, 700 mb, 650 mb, 600 mb, 550 mb, 500 mb, 450 mb, 400 mb, 350 mb, 300 mb, 250 mb, 200 mb, 150 mb |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+   F: Brigthness Index | 118 | nom. top |
+   F: Probability of Fog | 642 | sfc |
+   F: Low cloud layer 2 runs aggregated | 673 | low cld lay |
+   F: Mid cloud layer 2 runs aggregated | 674 | mid cld lay |
+Name | NEMSCAM |
+Region | Central America |
+Time Resolution | hourly |
+Forecast Length | 180 |
+Spatial Resolution | 12.0 km |
+   F: Visibility | 20 | sfc |
+   F: Cloud Type | 70 | sfc |
+   F: Cloud Cover Total | 71 | 1000 mb, 975 mb, 950 mb, 925 mb, 900 mb, 875 mb, 850 mb, 800 mb, 750 mb, 700 mb, 650 mb, 600 mb, 550 mb, 500 mb, 450 mb, 400 mb, 350 mb, 300 mb, 250 mb, 200 mb, 150 mb |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+   F: Brigthness Index | 118 | nom. top |
+   F: Probability of Fog | 642 | sfc |
+   F: Low cloud layer 2 runs aggregated | 673 | low cld lay |
+   F: Mid cloud layer 2 runs aggregated | 674 | mid cld lay |
+Name | NEMSGLOBAL |
+Region | Global |
+Time Resolution | hourly |
+Forecast Length | 180 |
+Spatial Resolution | 30.0 km |
+   F: Visibility | 20 | sfc |
+   F: Cloud Type | 70 | sfc |
+   F: Cloud Cover Total | 71 | 1000 mb, 975 mb, 950 mb, 925 mb, 900 mb, 875 mb, 850 mb, 800 mb, 750 mb, 700 mb, 650 mb, 600 mb, 550 mb, 500 mb, 450 mb, 400 mb, 350 mb, 300 mb, 250 mb, 200 mb, 150 mb |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+   F: Brigthness Index | 118 | nom. top |
+   F: Probability of Fog | 642 | sfc |
+   F: Low cloud layer 2 runs aggregated | 673 | low cld lay |
+   F: Mid cloud layer 2 runs aggregated | 674 | mid cld lay |
+Name | NEMSAUTO |
+Region | Global |
+Time Resolution | hourly |
+Forecast Length | 180 |
+Spatial Resolution | 4-30 km |
+   F: Visibility | 20 | sfc |
+   F: Cloud Type | 70 | sfc |
+   F: Cloud Cover Total | 71 | 1000 mb, 975 mb, 950 mb, 925 mb, 900 mb, 875 mb, 850 mb, 800 mb, 750 mb, 700 mb, 650 mb, 600 mb, 550 mb, 500 mb, 450 mb, 400 mb, 350 mb, 300 mb, 250 mb, 200 mb, 150 mb |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+   F: Brigthness Index | 118 | nom. top |
+   F: Probability of Fog | 642 | sfc |
+   F: Low cloud layer 2 runs aggregated | 673 | low cld lay |
+   F: Mid cloud layer 2 runs aggregated | 674 | mid cld lay |
+Name | NEMS12_E |
+Region | Europe |
+Time Resolution | hourly |
+Forecast Length | 168 |
+Spatial Resolution | 12.0 km |
+   F: Visibility | 20 | sfc |
+   F: Cloud Type | 70 | sfc |
+   F: Cloud Cover Total | 71 | 1000 mb, 975 mb, 950 mb, 925 mb, 900 mb, 875 mb, 850 mb, 800 mb, 750 mb, 700 mb, 650 mb, 600 mb, 550 mb, 500 mb, 450 mb, 400 mb, 350 mb, 300 mb, 250 mb, 200 mb, 150 mb |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+   F: Brigthness Index | 118 | nom. top |
+   F: Probability of Fog | 642 | sfc |
+   F: Low cloud layer 2 runs aggregated | 673 | low cld lay |
+   F: Mid cloud layer 2 runs aggregated | 674 | mid cld lay |
+Name | NEMSGLOBAL_E |
+Region | Global |
+Time Resolution | hourly |
+Forecast Length | 168 |
+Spatial Resolution | 30.0 km |
+   F: Visibility | 20 | sfc |
+   F: Cloud Type | 70 | sfc |
+   F: Cloud Cover Total | 71 | 1000 mb, 975 mb, 950 mb, 925 mb, 900 mb, 875 mb, 850 mb, 800 mb, 750 mb, 700 mb, 650 mb, 600 mb, 550 mb, 500 mb, 450 mb, 400 mb, 350 mb, 300 mb, 250 mb, 200 mb, 150 mb |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+   F: Brigthness Index | 118 | nom. top |
+   F: Probability of Fog | 642 | sfc |
+   F: Low cloud layer 2 runs aggregated | 673 | low cld lay |
+   F: Mid cloud layer 2 runs aggregated | 674 | mid cld lay |
+Name | NMM4 |
+Region | Central Europe |
+Time Resolution | hourly |
+Forecast Length | 72 |
+Spatial Resolution | 4.0 km |
+   F: Visibility | 20 | sfc |
+   F: Cloud Cover Total | 71 | 1000 mb, 975 mb, 950 mb, 925 mb, 900 mb, 875 mb, 850 mb, 800 mb, 750 mb, 700 mb, 650 mb, 600 mb, 550 mb, 500 mb, 450 mb, 400 mb, 350 mb, 300 mb, 250 mb, 200 mb, 150 mb |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+   F: Brigthness Index | 118 | nom. top |
+   F: Probability of Fog | 642 | sfc |
+   F: Low cloud layer 2 runs aggregated | 673 | low cld lay |
+   F: Mid cloud layer 2 runs aggregated | 674 | mid cld lay |
+Name | NMM22 |
+Region | Europe |
+Time Resolution | hourly |
+Forecast Length | 180 |
+Spatial Resolution | 12.0 km |
+   F: Visibility | 20 | sfc |
+   F: Cloud Cover Total | 71 | 1000 mb, 975 mb, 950 mb, 925 mb, 900 mb, 875 mb, 850 mb, 800 mb, 750 mb, 700 mb, 650 mb, 600 mb, 550 mb, 500 mb, 450 mb, 400 mb, 350 mb, 300 mb, 250 mb, 200 mb, 150 mb |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+   F: Brigthness Index | 118 | nom. top |
+   F: Probability of Fog | 642 | sfc |
+   F: Low cloud layer 2 runs aggregated | 673 | low cld lay |
+   F: Mid cloud layer 2 runs aggregated | 674 | mid cld lay |
+Name | SA01 |
+Region | South America |
+Time Resolution | hourly |
+Forecast Length | 180 |
+Spatial Resolution | 18.0 km |
+   F: Visibility | 20 | sfc |
+   F: Cloud Cover Total | 71 | 1000 mb, 975 mb, 950 mb, 925 mb, 900 mb, 875 mb, 850 mb, 800 mb, 750 mb, 700 mb, 650 mb, 600 mb, 550 mb, 500 mb, 450 mb, 400 mb, 350 mb, 300 mb, 250 mb, 200 mb, 150 mb |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+   F: Brigthness Index | 118 | nom. top |
+   F: Probability of Fog | 642 | sfc |
+   F: Low cloud layer 2 runs aggregated | 673 | low cld lay |
+   F: Mid cloud layer 2 runs aggregated | 674 | mid cld lay |
+Name | AF01 |
+Region | South Africa |
+Time Resolution | hourly |
+Forecast Length | 180 |
+Spatial Resolution | 18.0 km |
+   F: Visibility | 20 | sfc |
+   F: Cloud Cover Total | 71 | 1000 mb, 975 mb, 950 mb, 925 mb, 900 mb, 875 mb, 850 mb, 800 mb, 750 mb, 700 mb, 650 mb, 600 mb, 550 mb, 500 mb, 450 mb, 400 mb, 350 mb, 300 mb, 250 mb, 200 mb, 150 mb |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+   F: Brigthness Index | 118 | nom. top |
+   F: Probability of Fog | 642 | sfc |
+   F: Low cloud layer 2 runs aggregated | 673 | low cld lay |
+   F: Mid cloud layer 2 runs aggregated | 674 | mid cld lay |
+Name | AS01 |
+Region | Southeast Asia |
+Time Resolution | hourly |
+Forecast Length | 180 |
+Spatial Resolution | 18.0 km |
+   F: Visibility | 20 | sfc |
+   F: Cloud Cover Total | 71 | 1000 mb, 975 mb, 950 mb, 925 mb, 900 mb, 875 mb, 850 mb, 800 mb, 750 mb, 700 mb, 650 mb, 600 mb, 550 mb, 500 mb, 450 mb, 400 mb, 350 mb, 300 mb, 250 mb, 200 mb, 150 mb |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+   F: Brigthness Index | 118 | nom. top |
+   F: Probability of Fog | 642 | sfc |
+   F: Low cloud layer 2 runs aggregated | 673 | low cld lay |
+   F: Mid cloud layer 2 runs aggregated | 674 | mid cld lay |
+Name | NAM12 |
+Region | North America |
+Time Resolution | _3hourly |
+Forecast Length | 84 |
+Spatial Resolution | 12.0 km |
+   F: Visibility | 20 | sfc |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+   F: Brigthness Index | 118 | nom. top |
+   F: Probability of Fog | 642 | sfc |
+Name | NAM5 |
+Region | North America |
+Time Resolution | hourly |
+Forecast Length | 48 |
+Spatial Resolution | 5.0 km |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+Name | NAM2 |
+Region | North America |
+Time Resolution | hourly |
+Forecast Length | 36 |
+Spatial Resolution | 2.0 km |
+Name | NAM3 |
+Region | North America |
+Time Resolution | hourly |
+Forecast Length | 60 |
+Spatial Resolution | 3.0 km |
+   F: Visibility | 20 | sfc |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+Name | NAMAK |
+Region | Alaska |
+Time Resolution | hourly |
+Forecast Length | 48 |
+Spatial Resolution | 5.0 km |
+Name | HRRR |
+Region | North America |
+Time Resolution | hourly |
+Forecast Length | 17 |
+Spatial Resolution | 3.0 km |
+   F: Visibility | 20 | sfc |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+Name | GFS05 |
+Region | Global |
+Time Resolution | _3hourly |
+Forecast Length | 180 |
+Spatial Resolution | 40.0 km |
+   F: Visibility | 20 | sfc |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+   F: Probability of Fog | 642 | sfc |
+Name | GFS025 |
+Region | Global |
+Time Resolution | _3hourly |
+Forecast Length | 180 |
+Spatial Resolution | 22.0 km |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+Name | GFS012 |
+Region | Global |
+Time Resolution | _3hourly |
+Forecast Length | 180 |
+Spatial Resolution | 12.0 km |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+Name | GFSENS05 |
+Region | Global |
+Time Resolution | _3hourly |
+Forecast Length | 384 |
+Spatial Resolution | 40.0 km |
+   F: Visibility | 20 | cntl@sfc |
+   F: Cloud Cover Total | 71 | mean @ atmos col, spread@atmoscol |
+   F: Cloud Cover Low | 73 | mean@lowcldlay, spread@lowcldlay, median@lowcldlay, cntl@midcldlay, member_001@midcldlay, member_002@midcldlay, member_003@midcldlay, member_004@midcldlay, member_005@midcldlay, member_006@midcldlay, member_
+   F: Cloud Cover Medium | 74 | mean@midcldlay, spread@midcldlay, median@midcldlay, cntl@lowcldlay, member_001@lowcldlay, member_002@lowcldlay, member_003@lowcldlay, member_004@lowcldlay, member_005@lowcldlay, member_006@lowcldlay, memb
+   F: Cloud Cover High | 75 | mean@highcldlay, spread@highcldlay, median@highcldlay, cntl@highcldlay, member_001@highcldlay, member_002@highcldlay, member_003@highcldlay, member_004@highcldlay, member_005@highcldlay, member_006@highcldl
+Name | IFSENS04 |
+Region | Global |
+Time Resolution | _3hourly |
+Forecast Length | 360 |
+Spatial Resolution | 30.0 km |
+Name | CMORPH |
+Region | Global |
+Time Resolution | hourly |
+Forecast Length | 24 |
+Spatial Resolution | 8.0 km |
+Name | METEOSAT |
+Region | Europe and Africa |
+Time Resolution | hourly |
+Forecast Length | 24 |
+Spatial Resolution | 18.0 km |
+Name | ERA5 |
+Region | Global |
+Time Resolution | hourly |
+Forecast Length | 24 |
+Spatial Resolution | 30.0 km |
+Name | ERA5T |
+Region | Global |
+Time Resolution | hourly |
+Forecast Length | 24 |
+Spatial Resolution | 30.0 km |
+Name | ERA5-OCEAN |
+Region | Global |
+Time Resolution | hourly |
+Forecast Length | 24 |
+Spatial Resolution | 40.0 km |
+Name | ERA5C |
+Region | Global |
+Time Resolution | monthly |
+Forecast Length | 24 |
+Spatial Resolution | 30.0 km |
+Name | CCSM4 |
+Region | Global |
+Time Resolution | monthly |
+Forecast Length | 1200 |
+Spatial Resolution | 100.0 km |
+Name | GEM |
+Region | Global |
+Time Resolution | _3hourly |
+Forecast Length | 168 |
+Spatial Resolution | 25.0 km |
+   F: Cloud Cover Low | 73 | low cld lay |
+Name | GEM15 |
+Region | Global |
+Time Resolution | _3hourly |
+Forecast Length | 168 |
+Spatial Resolution | 15.0 km |
+   F: Cloud Cover Low | 73 | low cld lay |
+Name | GEM2 |
+Region | North America |
+Time Resolution | hourly |
+Forecast Length | 48 |
+Spatial Resolution | 2.5 km |
+   F: Cloud Cover Low | 73 | low cld lay |
+Name | IFS04 |
+Region | Global |
+Time Resolution | _3hourly |
+Forecast Length | 144 |
+Spatial Resolution | 30.0 km |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+Name | IFS025 |
+Region | Global |
+Time Resolution | _3hourly |
+Forecast Length | 144 |
+Spatial Resolution | 20.0 km |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+Name | AIFS025 |
+Region | Global |
+Time Resolution | _3hourly |
+Forecast Length | 180 |
+Spatial Resolution | 25.0 km |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+Name | MFFR |
+Region | France |
+Time Resolution | hourly |
+Forecast Length | 42 |
+Spatial Resolution | 2.0 km |
+   F: Cloud Cover Total | 71 | 1000 mb, 950 mb, 925 mb, 900 mb, 850 mb, 800 mb, 750 mb, 700 mb, 650 mb, 600 mb, 550 mb, 500 mb, 450 mb, 400 mb, 350 mb, 300 mb, 250 mb, 200 mb, 150 mb |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+Name | MFEU |
+Region | Europe |
+Time Resolution | hourly |
+Forecast Length | 96 |
+Spatial Resolution | 11.0 km |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+Name | MFGLOBAL |
+Region | Global |
+Time Resolution | _3hourly |
+Forecast Length | 96 |
+Spatial Resolution | 40.0 km |
+   F: Cloud Cover Total | 71 | 1000 mb, 950 mb, 925 mb, 900 mb, 850 mb, 800 mb, 750 mb, 700 mb, 650 mb, 600 mb, 550 mb, 500 mb, 450 mb, 400 mb, 350 mb, 300 mb, 250 mb, 200 mb, 150 mb |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+Name | UMGLOBAL |
+Region | Global |
+Time Resolution | _3hourly |
+Forecast Length | 144 |
+Spatial Resolution | 17.0 km |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+Name | UMGLOBAL10 |
+Region | Global |
+Time Resolution | _3hourly |
+Forecast Length | 144 |
+Spatial Resolution | 10.0 km |
+   F: Visibility | 20 | sfc |
+   F: Cloud Cover Low | 73 | low cld lay, fog |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+Name | UKMO2 |
+Region | UK/France |
+Time Resolution | _3hourly |
+Forecast Length | 120 |
+Spatial Resolution | 2.0 km |
+   F: Visibility | 20 | sfc |
+   F: Cloud Cover Low | 73 | low cld lay, fog |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+Name | COSMOM5 |
+Region | Central Europe |
+Time Resolution | hourly |
+Forecast Length | 72 |
+Spatial Resolution | 5.0 km |
+   F: Cloud Cover Total | 71 | atmos col |
+Name | COSMOI2 |
+Region | Alps/Italy |
+Time Resolution | hourly |
+Forecast Length | 48 |
+Spatial Resolution | 2.0 km |
+   F: Cloud Cover Total | 71 | atmos col |
+Name | ICONEU_UNTIL20221123 |
+Region | Europe |
+Time Resolution | _3hourly |
+Forecast Length | 1 |
+Spatial Resolution | 7.0 km |
+Name | ICON |
+Region | Global |
+Time Resolution | _3hourly |
+Forecast Length | 180 |
+Spatial Resolution | 13.0 km |
+   F: Cloud Cover Total | 71 | 20 m above gnd, 64 m above gnd, 128 m above gnd, 210 m above gnd, 307 m above gnd, 420 m above gnd, 549 m above gnd, 692 m above gnd, 849 m above gnd, 1020 m above gnd, 1205 m above gnd, 1404 m above gnd, 
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+Name | ICONEU |
+Region | Europe |
+Time Resolution | _3hourly |
+Forecast Length | 120 |
+Spatial Resolution | 7.0 km |
+   F: Cloud Cover Total | 71 | 20 m above gnd, 64 m above gnd, 128 m above gnd, 210 m above gnd, 307 m above gnd, 420 m above gnd, 549 m above gnd, 692 m above gnd, 849 m above gnd, 1020 m above gnd, 1205 m above gnd, 1404 m above gnd, 
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+Name | ICONEU-RR |
+Region | Europe |
+Time Resolution | hourly |
+Forecast Length | 29 |
+Spatial Resolution | 7.0 km |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+Name | ICON-RR |
+Region | Global |
+Time Resolution | hourly |
+Forecast Length | 77 |
+Spatial Resolution | 13.0 km |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+Name | COSMODE |
+Region | Germany and Alps |
+Time Resolution | hourly |
+Forecast Length | 27 |
+Spatial Resolution | 2.2 km |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+Name | ICOND2 |
+Region | Germany and Alps |
+Time Resolution | hourly |
+Forecast Length | 48 |
+Spatial Resolution | 2.0 km |
+   F: Cloud Cover Total | 71 | 20 m above gnd, 45 m above gnd, 80 m above gnd, 128 m above gnd, 180 m above gnd, 210 m above gnd, 347 m above gnd, 485 m above gnd, 641 m above gnd, 814 m above gnd, 1002 m above gnd, 1208 m above gnd, 14
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+Name | MSM |
+Region | Japan |
+Time Resolution | hourly |
+Forecast Length | 78 |
+Spatial Resolution | 5.0 km |
+   F: Cloud Cover Low | 73 | low cld lay, fog |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+Name | WRFAMS |
+Region | South America |
+Time Resolution | hourly |
+Forecast Length | 168 |
+Spatial Resolution | 7.0 km |
+   F: Cloud Cover Low | 73 | low cld lay |
+Name | METNO |
+Region | Scandinavia |
+Time Resolution | hourly |
+Forecast Length | 54 |
+Spatial Resolution | 1.0 km |
+Name | UV |
+Region | Global |
+Time Resolution | hourly |
+Forecast Length | 384 |
+Spatial Resolution | 40.0 km |
+Name | HIREU11 |
+Region | Europe |
+Time Resolution | hourly |
+Forecast Length | 48 |
+Spatial Resolution | 11.0 km |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+Name | HIREU7 |
+Region | Europe |
+Time Resolution | hourly |
+Forecast Length | 54 |
+Spatial Resolution | 7.0 km |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+Name | HARMONIE |
+Region | Central Europe |
+Time Resolution | hourly |
+Forecast Length | 48 |
+Spatial Resolution | 5.0 km |
+   F: Cloud Cover Low | 73 | low cld lay |
+   F: Cloud Cover Medium | 74 | mid cld lay |
+   F: Cloud Cover High | 75 | high cld lay |
+Name | CAMSGLOBAL |
+Region | Global |
+Time Resolution | _3hourly |
+Forecast Length | 120 |
+Spatial Resolution | 40.0 km |
+Name | CAMSEU |
+Region | Europe |
+Time Resolution | hourly |
+Forecast Length | 96 |
+Spatial Resolution | 10.0 km |
+Name | RTOFS |
+Region | Global |
+Time Resolution | _3hourly |
+Forecast Length | 192 |
+Spatial Resolution | 9.0 km |
+Name | RTOFSlowres |
+Region | Global |
+Time Resolution | _3hourly |
+Forecast Length | 192 |
+Spatial Resolution | 18.0 km |
+Name | BOM |
+Region | Australia |
+Time Resolution | daily |
+Forecast Length | 24 |
+Spatial Resolution | 5.0 km |
+Name | METGRID |
+Region | USA |
+Time Resolution | daily |
+Forecast Length | 24 |
+Spatial Resolution | 4.0 km |
+Name | CHIRPS2 |
+Region | 50S-50N |
+Time Resolution | daily |
+Forecast Length | 24 |
+Spatial Resolution | 5.0 km |
+Name | ARC2 |
+Region | Africa |
+Time Resolution | daily |
+Forecast Length | 24 |
+Spatial Resolution | 10.0 km |
+Name | IMERG |
+Region | Global |
+Time Resolution | daily |
+Forecast Length | 24 |
+Spatial Resolution | 10.0 km |
+Name | IMERG-REALTIME |
+Region | Global |
+Time Resolution | daily |
+Forecast Length | 24 |
+Spatial Resolution | 10.0 km |
+Name | SMAP |
+Region | 60S-90N |
+Time Resolution | daily |
+Forecast Length | 24 |
+Spatial Resolution | 10.0 km |
+Name | VHP |
+Region | Global |
+Time Resolution | weekly52 |
+Forecast Length | 168 |
+Spatial Resolution | 4.0 km |
+Name | SOILGRIDS |
+Region | global |
+Time Resolution | _static |
+Forecast Length | 1 |
+Spatial Resolution | 0.25 km |
+Name | SOILGRIDS1000 |
+Region | global |
+Time Resolution | _static |
+Forecast Length | 1 |
+Spatial Resolution | 1.0 km |
+Name | SOILGRIDS2 |
+Region | global |
+Time Resolution | _static |
+Forecast Length | 1 |
+Spatial Resolution | 0.25 km |
+Name | SOILGRIDS2_1000 |
+Region | global |
+Time Resolution | _static |
+Forecast Length | 1 |
+Spatial Resolution | 1.0 km |
+Name | SOILGRIDS2_CROPLAND10 |
+Region | global |
+Time Resolution | _static |
+Forecast Length | 1 |
+Spatial Resolution | 1.0 km |
+Name | WISE30 |
+Region | global |
+Time Resolution | _static |
+Forecast Length | 1 |
+Spatial Resolution | 1.0 km |
+Name | GMTED250 |
+Region | Global |
+Time Resolution | _static |
+Forecast Length | 1 |
+Spatial Resolution | 0.25 km |
+Name | GMTED1000 |
+Region | Global |
+Time Resolution | _static |
+Forecast Length | 1 |
+Spatial Resolution | 1.0 km |
+Name | GFSAD30 |
+Region | global |
+Time Resolution | _static |
+Forecast Length | 1 |
+Spatial Resolution | 0.03 km |
+Name | GFSAD250 |
+Region | global |
+Time Resolution | _static |
+Forecast Length | 1 |
+Spatial Resolution | 0.25 km |
+Name | GFSAD1000 |
+Region | global |
+Time Resolution | _static |
+Forecast Length | 1 |
+Spatial Resolution | 1.0 km |
+Name | GFSAD4000 |
+Region | global |
+Time Resolution | _static |
+Forecast Length | 1 |
+Spatial Resolution | 4.0 km |
+Name | GTOPO250 |
+Region | global |
+Time Resolution | _static |
+Forecast Length | 1 |
+Spatial Resolution | 0.25 km |
+Name | GTOPO1000 |
+Region | global |
+Time Resolution | _static |
+Forecast Length | 1 |
+Spatial Resolution | 1.0 km |
+Name | GTOPO2000 |
+Region | global |
+Time Resolution | _static |
+Forecast Length | 1 |
+Spatial Resolution | 2.0 km |
+Name | GTOPO4000 |
+Region | global |
+Time Resolution | _static |
+Forecast Length | 1 |
+Spatial Resolution | 4.0 km |
+Name | GPW4 |
+Region | global |
+Time Resolution | _static |
+Forecast Length | 1 |
+Spatial Resolution | 1.0 km |
+Name | GLOBCOVER |
+Region | Global |
+Time Resolution | _static |
+Forecast Length | 1 |
+Spatial Resolution | 0.3 km |
+Name | DOWN_NMM4_ALPS |
+Region | Alps |
+Time Resolution | hourly |
+Forecast Length | 72 |
+Spatial Resolution | 0.8 km |
+Name | DOWN_NMM22_ALPS |
+Region | Alps |
+Time Resolution | hourly |
+Forecast Length | 180 |
+Spatial Resolution | 0.8 km |
+Name | DOWN_NEMS4_ALPS |
+Region | Alps |
+Time Resolution | hourly |
+Forecast Length | 72 |
+Spatial Resolution | 0.8 km |
+Name | DOWN_NEMS12_ALPS |
+Region | Alps |
+Time Resolution | hourly |
+Forecast Length | 180 |
+Spatial Resolution | 0.8 km |
+Name | WW3/GLOBAL |
+Region | Global |
+Time Resolution | _3hourly |
+Forecast Length | 168 |
+Spatial Resolution | 40.0 km |
+Name | WW3ENS |
+Region | Global |
+Time Resolution | _3hourly |
+Forecast Length | 180 |
+Spatial Resolution | 25.0 km |
+Name | GWAM |
+Region | Global |
+Time Resolution | _3hourly |
+Forecast Length | 174 |
+Spatial Resolution | 25.0 km |
+Name | EWAM |
+Region | Europe |
+Time Resolution | hourly |
+Forecast Length | 78 |
+Spatial Resolution | 5.0 km |
+Name | MFWAM |
+Region | Global |
+Time Resolution | _3hourly |
+Forecast Length | 228 |
+Spatial Resolution | 8.0 km |
+Name | BALWAM |
+Region | Baltic |
+Time Resolution | hourly |
+Forecast Length | 144 |
+Spatial Resolution | 2.0 km |
+Name | MEDWAM |
+Region | Mediterranean |
+Time Resolution | hourly |
+Forecast Length | 204 |
+Spatial Resolution | 4.0 km |
+Name | IBIWAM |
+Region | Iberian Biscay Irish |
+Time Resolution | hourly |
+Forecast Length | 216 |
+Spatial Resolution | 5.0 km |
+Name | WW3ARCTIC |
+Region | Baltic/Arctic |
+Time Resolution | hourly |
+Forecast Length | 72 |
+Spatial Resolution | 4.0 km |
+Name | LATAMCOSCH |
+Region | South/Central America |
+Time Resolution | daily |
+Forecast Length | 24 |
+Spatial Resolution | 25.0 km |
+Name | CPCGBAUS |
+Region | USA |
+Time Resolution | daily |
+Forecast Length | 24 |
+Spatial Resolution | 25.0 km |
+Name | CFS |
+Region | Global |
+Time Resolution | monthly |
+Forecast Length | 4320 |
+Spatial Resolution | 100.0 km |
+Name | REFSA-ECMWF |
+Region | Global |
+Time Resolution | monthly |
+Forecast Length | 8640 |
+Spatial Resolution | 100.0 km |
+   F: Cloud Cover Anomaly | 371 | atmos col |
+Name | SA-ECMWF |
+Region | Global |
+Time Resolution | monthly |
+Forecast Length | 4320 |
+Spatial Resolution | 100.0 km |
+   F: Cloud Cover Anomaly | 371 | anomaly @ atmos col |
+Name | SA-UKMO |
+Region | Global |
+Time Resolution | monthly |
+Forecast Length | 4320 |
+Spatial Resolution | 100.0 km |
+   F: Cloud Cover Anomaly | 371 | anomaly @ atmos col |
+Name | SA-CMCC |
+Region | Global |
+Time Resolution | monthly |
+Forecast Length | 4320 |
+Spatial Resolution | 100.0 km |
+   F: Cloud Cover Anomaly | 371 | anomaly @ atmos col |
+Name | SA-DWD |
+Region | Global |
+Time Resolution | monthly |
+Forecast Length | 4320 |
+Spatial Resolution | 100.0 km |
+   F: Cloud Cover Anomaly | 371 | anomaly @ atmos col |
+Name | SA-NCEP |
+Region | Global |
+Time Resolution | monthly |
+Forecast Length | 4320 |
+Spatial Resolution | 100.0 km |
+Name | SA-METEOFR |
+Region | Global |
+Time Resolution | monthly |
+Forecast Length | 4320 |
+Spatial Resolution | 100.0 km |
+   F: Cloud Cover Anomaly | 371 | anomaly @ atmos col |
+Name | SA-JMA |
+Region | Global |
+Time Resolution | monthly |
+Forecast Length | 4320 |
+Spatial Resolution | 100.0 km |
+   F: Cloud Cover Anomaly | 371 | anomaly @ atmos col |
+Name | SA-ENSEMBLE |
+Region | Global |
+Time Resolution | monthly |
+Forecast Length | 4320 |
+Spatial Resolution | 100.0 km |
+   F: Cloud Cover Anomaly | 371 | anomaly @ atmos col |
+Name | SD-ECMWF |
+Region | Global |
+Time Resolution | daily |
+Forecast Length | 4800 |
+Spatial Resolution | 100.0 km |
+Name | S6H-ECMWF |
+Region | Global |
+Time Resolution | _6hourly |
+Forecast Length | 4800 |
+Spatial Resolution | 100.0 km |
+Name | tropicalstorms_us |
+Region | North America |
+Time Resolution | hourly |
+Forecast Length | 0 |
+Spatial Resolution | 20.0 km |
+Name | tropicalstorms_indianpacific |
+Region | Pacific and Indian Ocean |
+Time Resolution | hourly |
+Forecast Length | 0 |
+Spatial Resolution | 20.0 km |
+Name | DRYAD_GDP |
+Region | Global |
+Time Resolution | _static |
+Forecast Length | 1 |
+Spatial Resolution | 1.0 km |
+Name | DRYAD10 |
+Region | Global |
+Time Resolution | yearly |
+Forecast Length | 1 |
+Spatial Resolution | 10.0 km |
+Name | SARAH |
+Region | Europe and Africa |
+Time Resolution | hourly |
+Forecast Length | 0 |
+Spatial Resolution | 5.0 km |
+Name | PDIRNOW |
+Region | 60S-60N |
+Time Resolution | daily |
+Forecast Length | 24 |
+Spatial Resolution | 4.0 km |
+Name | NBM |
+Region | North America |
+Time Resolution | _3hourly |
+Forecast Length | 180 |
+Spatial Resolution | 2.5 km |
+   F: Cloud Cover Total | 71 | atmos col |
+Name | NBM-RR |
+Region | North America |
+Time Resolution | hourly |
+Forecast Length | 36 |
+Spatial Resolution | 2.5 km |
+   F: Visibility | 20 | sfc |
+   F: Cloud Cover Total | 71 | atmos col |
+   F: Cloud Cover Total | 71 | atmos col |
+Name | FWI |
+Region | global |
+Time Resolution | _static |
+Forecast Length | 1 |
+Spatial Resolution | 30.0 km |
+Name | RADAR_UK01 |
+Region | UK |
+Time Resolution | _15min |
+Forecast Length | 1 |
+Spatial Resolution | 4.0 km |
+Name | RADAR_RO01 |
+Region | Romania |
+Time Resolution | _10min |
+Forecast Length | 1 |
+Spatial Resolution | 0.5 km |
+Name | RADAR_FR03 |
+Region | France |
+Time Resolution | _5min |
+Forecast Length | 1 |
+Spatial Resolution | 1.0 km |
+Name | RADAR_US01 |
+Region | United States |
+Time Resolution | _5min |
+Forecast Length | 2 |
+Spatial Resolution | 2.0 km |
+Name | RADAR_US03 |
+Region | United States |
+Time Resolution | hourly |
+Forecast Length | 1 |
+Spatial Resolution | 2.0 km |
+Name | RADAR_DE03 |
+Region | Germany |
+Time Resolution | _15min |
+Forecast Length | 1 |
+Spatial Resolution | 1.0 km |
+Name | RADAR_NL01 |
+Region | Netherlands |
+Time Resolution | _15min |
+Forecast Length | 1 |
+Spatial Resolution | 1.0 km |
+Name | RADAR_CH01 |
+Region | Switzerland |
+Time Resolution | _15min |
+Forecast Length | 1 |
+Spatial Resolution | 1.0 km |
+Name | RADAR_IT01 |
+Region | Italy |
+Time Resolution | _15min |
+Forecast Length | 1 |
+Spatial Resolution | 1.0 km |
+Name | RADAR_SCANDINAVIA2 |
+Region | Scandinavia |
+Time Resolution | _5min |
+Forecast Length | 1 |
+Spatial Resolution | 2.0 km |
+Name | RADAR_CZ01 |
+Region | CZ |
+Time Resolution | _10min |
+Forecast Length | 1 |
+Spatial Resolution | 4.0 km |
+Name | SAT_GOES |
+Region | North America / South America |
+Time Resolution | hourly |
+Forecast Length | 0 |
+Spatial Resolution | 4.0 km |
+   F: Cloud Cover Total | 71 | sfc |
+Name | SAT_HIMAWARI |
+Region | East Asia / Australia |
+Time Resolution | hourly |
+Forecast Length | 0 |
+Spatial Resolution | 4.0 km |
+   F: Cloud Cover Total | 71 | sfc |
+Name | SAT_IODC |
+Region | Asia / India |
+Time Resolution | hourly |
+Forecast Length | 0 |
+Spatial Resolution | 4.0 km |
+   F: Cloud Cover Total | 71 | sfc |
+Name | SAT_MSG4 |
+Region | Europe/Africa |
+Time Resolution | hourly |
+Forecast Length | 0 |
+Spatial Resolution | 4.0 km |
+   F: Cloud Cover Total | 71 | sfc |
+Name | SAT_MSG4EU_CLOUDTYPE |
+Region | Europe |
+Time Resolution | hourly |
+Forecast Length | 0 |
+Spatial Resolution | 4.0 km |
+   F: Cloud Type | 70 | sfc |
+   F: Cloud Cover Total | 71 | sfc |
+Name | SAT_NOAASWRAD |
+Region | Americas |
+Time Resolution | hourly |
+Forecast Length | 0 |
+Spatial Resolution | 5.0 km |
+Name | SAT_HIMAWARISWRAD |
+Region | Asia/Pacific |
+Time Resolution | hourly |
+Forecast Length | 0 |
+Spatial Resolution | 5.0 km |
+Name | SAT_IODCSWRAD |
+Region | India/Asia |
+Time Resolution | hourly |
+Forecast Length | 0 |
+Spatial Resolution | 5.0 km |

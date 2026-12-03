@@ -41,6 +41,17 @@ already — noted against each so nobody starts from scratch.
       whether flat ground plus object height is enough for what pilots actually
       ask.
 
+      **Planned on 2026-12-03:** `plans/2026-12-03__shadow-planner.md`, with the
+      design in `plans/2026-12-03__shadow-planner/spec.md`. The questions above
+      are answered there: the answer is calculated on height data (Mapterhorn,
+      no key), shown in steps (Flat, Mountains, 3D view, optional Cesium globe).
+      The August research table further down is replaced by
+      `plans/2026-12-03__shadow-planner/research.md`; Mapbox was missing from it
+      and CesiumJS has a shadow bug for exactly the valley case. A fix for that
+      bug is written and tested (see "Nice to have / nice to do" below). The
+      plan also holds an optional weather part (Phase 5): a cloud line for the
+      chosen time and the weather map on the shadow map.
+
 - [ ] **Cookie settings.** Note that the app currently sets **no cookies at
       all** — everything it remembers lives in `localStorage` under the `dpt:`
       namespace, plus `color-theme` and the OpenWeatherMap key. That is still a
@@ -56,6 +67,22 @@ already — noted against each so nobody starts from scratch.
       holds an API key, weather overlay strengths, a pre-flight checklist and
       system utilities, and the checklist in particular is reference material
       rather than a setting.
+
+## Nice to have / nice to do
+
+- [ ] **Offer our CesiumJS shadow fix to the Cesium project.** CesiumJS has an
+      open bug since 2021: terrain that the camera cannot see casts no shadow
+      into the view (https://github.com/CesiumGS/cesium/issues/9641). On
+      2026-12-03 a fix was written and tested against `cesium` 1.148.1. The
+      code, the test and the limits are in
+      `plans/2026-12-03__shadow-planner/cesium-shadow-fix/README.md`; the fix
+      itself is
+      `plans/2026-12-03__shadow-planner/cesium-shadow-fix/cesium-9641-offscreen-terrain-shadows.patch`.
+      Nothing was sent to Cesium. Before it can be offered: test it on real
+      terrain and on a phone (the plan's Task 19), skip the imagery of tiles
+      that only cast a shadow, add unit tests in Cesium's own test style, sign
+      Cesium's contributor agreement, and write the pull request. Talk it
+      through with Robert first.
 
 ## From the solar redesign — raised 2026-08-17
 

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Cesium terrain shadow test</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #111; color: #eee; font: 13px/1.4 ui-monospace, Menlo, monospace; }
+    #stage { position: absolute; inset: 0; }
+    #stage .cesium-widget, #stage canvas { display: block; width: 100%; height: 100%; }
+    #out { position: absolute; left: 8px; top: 8px; padding: 8px 10px; background: rgba(0,0,0,.72); white-space: pre; z-index: 2; }
+  </style>
+  <script>window.CESIUM_BASE_URL = '/node_modules/cesium/Build/Cesium/'</script>
+</head>
+<body>
+  <div id="stage"></div>
+  <div id="out">loading…</div>
+  <script type="module" src="/test/main.js"></script>
+</body>
+</html>

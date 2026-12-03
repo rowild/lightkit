@@ -1,0 +1,8 @@
+{
+  "name": "cesium-shadow-fix-spike",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "cesium": "1.148.1"
+  }
+}

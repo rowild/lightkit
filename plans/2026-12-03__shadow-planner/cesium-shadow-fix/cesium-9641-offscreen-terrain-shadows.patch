@@ -1,0 +1,172 @@
+--- a/packages/engine/Source/Scene/ShadowMap.js
++++ b/packages/engine/Source/Scene/ShadowMap.js
+@@ -70,6 +70,7 @@
+  * @privateParam {boolean} [options.cascadesEnabled=true] Use multiple shadow maps to cover different partitions of the view frustum.
+  * @privateParam {number} [options.numberOfCascades=4] The number of cascades to use for the shadow map. Supported values are one and four.
+  * @privateParam {number} [options.maximumDistance=5000.0] The maximum distance used for generating cascaded shadows. Lower values improve shadow quality.
++ * @privateParam {number} [options.casterDistance=1000.0] How far behind the view, toward the light, shadow casters are searched for, in meters. Only applicable for cascaded shadows.
+  * @privateParam {number} [options.size=2048] The width and height, in pixels, of each shadow map.
+  * @privateParam {boolean} [options.softShadows=false] Whether percentage-closer-filtering is enabled for producing softer shadows.
+  * @privateParam {number} [options.darkness=0.3] The shadow darkness.
+@@ -138,6 +139,18 @@
+    */
+   this.maximumDistance = options.maximumDistance ?? 5000.0;
+ 
++  /**
++   * How far behind the view, measured toward the light, the shadow map looks for shadow casters, in meters.
++   * Only applicable for cascaded shadows. Raise it when tall, distant objects such as mountains must cast
++   * shadows into the view: a ridge that stands <code>h</code> meters above the ground under a light at
++   * altitude <code>a</code> can be up to <code>h / sin(a)</code> meters away along the light direction.
++   * Larger distances lower the depth precision of the shadow map.
++   *
++   * @type {number}
++   * @default 1000.0
++   */
++  this.casterDistance = options.casterDistance ?? 1000.0;
++
+   this._outOfView = false;
+   this._outOfViewPrevious = false;
+   this._needsUpdate = true;
+@@ -1307,7 +1320,7 @@
+   }
+ 
+   // 2. Set bounding box back to include objects in the light's view
+-  max.z += 1000.0; // Note: in light space, a positive number is behind the camera
++  max.z += shadowMap.casterDistance; // Note: in light space, a positive number is behind the camera
+   min.z -= 10.0; // Extend the shadow volume forward slightly to avoid problems right at the edge
+ 
+   // 3. Adjust light view matrix so that it is centered on the bounding volume
+--- a/packages/engine/Source/Scene/GlobeSurfaceTile.js
++++ b/packages/engine/Source/Scene/GlobeSurfaceTile.js
+@@ -101,6 +101,14 @@
+     this.isClipped = true;
+ 
+     this.clippedByBoundaries = false;
++
++    /**
++     * True when the camera cannot see this tile, but the tile is kept for this frame
++     * because it is inside a shadow map and can cast a shadow into the view.
++     * Set by {@link GlobeSurfaceTileProvider#computeTileVisibility}.
++     * @type {boolean}
++     */
++    this.shadowCasterOnly = false;
+   }
+ 
+   /**
+--- a/packages/engine/Source/Scene/GlobeSurfaceTileProvider.js
++++ b/packages/engine/Source/Scene/GlobeSurfaceTileProvider.js
+@@ -114,6 +114,15 @@
+     this.vertexShadowDarkness = 0.3;
+ 
+     /**
++     * When true, terrain tiles that the camera cannot see are still selected and drawn into
++     * the shadow maps, if they are inside a shadow map's culling volume. When false, terrain
++     * outside the view casts no shadow into the view.
++     * @type {boolean}
++     * @default true
++     */
++    this.offscreenShadowCasters = true;
++
++    /**
+      * The color to use to highlight terrain fill tiles. If undefined, fill tiles are not
+      * highlighted at all. The alpha value is used to alpha blend with the tile's
+      * actual color. Because terrain fill tiles do not represent the actual terrain surface,
+@@ -768,6 +777,7 @@
+ 
+     const surfaceTile = /** @type {GlobeSurfaceTile} */ (tile.data);
+     const tileBoundingRegion = surfaceTile.tileBoundingRegion;
++    surfaceTile.shadowCasterOnly = false;
+ 
+     if (surfaceTile.boundingVolumeSourceTile === undefined) {
+       // We have no idea where this tile is, so let's just call it partially visible.
+@@ -862,6 +872,13 @@
+     const intersection = cullingVolume.computeVisibility(boundingVolume);
+ 
+     if (intersection === Intersect.OUTSIDE) {
++      if (isOffscreenShadowCaster(this, frameState, boundingVolume)) {
++        // The camera cannot see this tile, but a shadow map can: keep it, so that it
++        // casts its shadow into the view. The horizon test below is a test for the
++        // camera, so it does not apply.
++        surfaceTile.shadowCasterOnly = true;
++        return Visibility.PARTIAL;
++      }
+       visibility = Visibility.NONE;
+     } else if (intersection === Intersect.INTERSECTING) {
+       visibility = Visibility.PARTIAL;
+@@ -1582,10 +1599,52 @@
+ }
+ 
+ /**
++ * Tells whether a tile outside the camera's view is inside one of this frame's shadow maps,
++ * so that it can cast a shadow into the view.
++ * The scene updates its shadow maps before the globe selects its tiles, so the culling
++ * volumes read here belong to the current frame.
++ *
+  * @param {GlobeSurfaceTileProvider} tileProvider
+  * @param {FrameState} frameState
++ * @param {object} boundingVolume The bounding volume of the tile.
++ * @returns {boolean}
+  * @ignore
+  */
++function isOffscreenShadowCaster(tileProvider, frameState, boundingVolume) {
++  const shadowState = frameState.shadowState;
++  if (
++    !tileProvider.offscreenShadowCasters ||
++    frameState.mode !== SceneMode.SCENE3D ||
++    !defined(shadowState) ||
++    !shadowState.shadowsEnabled ||
++    !ShadowMode.castShadows(tileProvider.shadows) ||
++    frameState.globeTranslucencyState.translucent
++  ) {
++    return false;
++  }
++
++  const shadowMaps = shadowState.shadowMaps;
++  for (let i = 0; i < shadowMaps.length; ++i) {
++    const shadowMap = shadowMaps[i];
++    if (shadowMap.outOfView) {
++      continue;
++    }
++    const shadowVolume = shadowMap.shadowMapCullingVolume;
++    if (
++      defined(shadowVolume) &&
++      shadowVolume.computeVisibility(boundingVolume) !== Intersect.OUTSIDE
++    ) {
++      return true;
++    }
++  }
++  return false;
++}
++
++/**
++ * @param {GlobeSurfaceTileProvider} tileProvider
++ * @param {FrameState} frameState
++ * @ignore
++ */
+ function isUndergroundVisible(tileProvider, frameState) {
+   if (frameState.cameraUnderground) {
+     return true;
+@@ -2821,6 +2880,13 @@
+     }
+ 
+     command.owner = tile;
++
++    // Globe commands are not culled by the scene, because the tile selection has already
++    // tested them against the camera. A tile that is only a shadow caster did not pass that
++    // test: let the scene cull it from the color passes and test it against each cascade.
++    // Commands are pooled, so set this for every tile.
++    const shadowCasterOnly = surfaceTile.shadowCasterOnly === true;
++    command.cull = shadowCasterOnly;
+ 
+     ++tileProvider._usedDrawCommands;
+ 
+@@ -3290,7 +3356,8 @@
+       ? "vectorPickColorOver(vec4(0.0))"
+       : undefined;
+     command.castShadows = castShadows;
+-    command.receiveShadows = receiveShadows;
++    // A caster-only tile must not take part in the near and far fit of the shadow cascades.
++    command.receiveShadows = receiveShadows && !shadowCasterOnly;
+     command.renderState = renderState;
+     command.primitiveType = PrimitiveType.TRIANGLES;
+     command.vertexArray =

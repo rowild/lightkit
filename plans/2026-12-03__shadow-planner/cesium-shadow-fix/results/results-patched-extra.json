@@ -1,0 +1,89 @@
+[
+  {
+    "query": "cam=oblique&fix=1&maxd=20000",
+    "result": {
+      "cesium": "1.148.1",
+      "patched": true,
+      "fix": true,
+      "cam": "oblique",
+      "dxKm": 0,
+      "ridgeDistance": 6177,
+      "casterDistance": 30000,
+      "maximumDistance": 20000,
+      "sunAltitude": 9.47,
+      "sunAzimuth": 100.52,
+      "ridgeAngle": 17.91,
+      "marginDeg": 8.44,
+      "expected": "SHADOW",
+      "ground": [
+        65,
+        63,
+        59
+      ],
+      "drawn": "SHADOW",
+      "tilesRendered": 448,
+      "casterOnlyTiles": 179,
+      "verdict": "CORRECT"
+    },
+    "errors": [],
+    "screenshot": "screenshots/patched-extra__cam-oblique-fix-1-maxd-20000.png"
+  },
+  {
+    "query": "cam=top&fix=1&maxd=20000",
+    "result": {
+      "cesium": "1.148.1",
+      "patched": true,
+      "fix": true,
+      "cam": "top",
+      "dxKm": 0,
+      "ridgeDistance": 6177,
+      "casterDistance": 30000,
+      "maximumDistance": 20000,
+      "sunAltitude": 9.47,
+      "sunAzimuth": 100.52,
+      "ridgeAngle": 17.91,
+      "marginDeg": 8.44,
+      "expected": "SHADOW",
+      "ground": [
+        65,
+        63,
+        59
+      ],
+      "drawn": "SHADOW",
+      "tilesRendered": 108,
+      "casterOnlyTiles": 58,
+      "verdict": "CORRECT"
+    },
+    "errors": [],
+    "screenshot": "screenshots/patched-extra__cam-top-fix-1-maxd-20000.png"
+  },
+  {
+    "query": "cam=top&fix=1&time=2026-03-20T02:00:00Z",
+    "result": {
+      "cesium": "1.148.1",
+      "patched": true,
+      "fix": true,
+      "cam": "top",
+      "dxKm": 0,
+      "ridgeDistance": 8154,
+      "casterDistance": 30000,
+      "maximumDistance": 5000,
+      "sunAltitude": -32.13,
+      "sunAzimuth": 48.14,
+      "ridgeAngle": 13.75,
+      "marginDeg": 45.88,
+      "expected": "SHADOW",
+      "ground": [
+        216,
+        210,
+        196
+      ],
+      "drawn": "SUN",
+      "tilesRendered": 50,
+      "casterOnlyTiles": 0,
+      "verdict": "WRONG"
+    },
+    "errors": [],
+    "screenshot": "screenshots/patched-extra__cam-top-fix-1-time-2026-03-20T02-00-00Z.png"
+  }
+]

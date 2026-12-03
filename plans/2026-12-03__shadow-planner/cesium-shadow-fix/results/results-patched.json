@@ -1,0 +1,106 @@
+[
+  {
+    "query": "cam=top&fix=1",
+    "result": {
+      "cesium": "1.148.1",
+      "patched": true,
+      "fix": true,
+      "cam": "top",
+      "casterDistance": 30000,
+      "maximumDistance": 5000,
+      "sunAltitude": 9.47,
+      "sunAzimuth": 100.52,
+      "ridgeAngle": 18.24,
+      "expected": "SHADOW",
+      "ground": [
+        65,
+        63,
+        59
+      ],
+      "drawn": "SHADOW",
+      "tilesRendered": 108,
+      "casterOnlyTiles": 58,
+      "verdict": "CORRECT"
+    },
+    "errors": [],
+    "screenshot": "screenshots/patched__cam-top-fix-1.png"
+  },
+  {
+    "query": "cam=top&fix=0",
+    "result": {
+      "cesium": "1.148.1",
+      "patched": true,
+      "fix": false,
+      "cam": "top",
+      "casterDistance": 1000,
+      "maximumDistance": 5000,
+      "sunAltitude": 9.47,
+      "sunAzimuth": 100.52,
+      "ridgeAngle": 18.24,
+      "expected": "SHADOW",
+      "ground": [
+        216,
+        210,
+        196
+      ],
+      "drawn": "SUN",
+      "tilesRendered": 50,
+      "casterOnlyTiles": 0,
+      "verdict": "WRONG"
+    },
+    "errors": [],
+    "screenshot": "screenshots/patched__cam-top-fix-0.png"
+  },
+  {
+    "query": "cam=oblique&fix=1",
+    "result": {
+      "cesium": "1.148.1",
+      "patched": true,
+      "fix": true,
+      "cam": "oblique",
+      "casterDistance": 30000,
+      "maximumDistance": 5000,
+      "sunAltitude": 9.47,
+      "sunAzimuth": 100.52,
+      "ridgeAngle": 18.24,
+      "expected": "SHADOW",
+      "ground": [
+        65,
+        63,
+        59
+      ],
+      "drawn": "SHADOW",
+      "tilesRendered": 333,
+      "casterOnlyTiles": 64,
+      "verdict": "CORRECT"
+    },
+    "errors": [],
+    "screenshot": "screenshots/patched__cam-oblique-fix-1.png"
+  },
+  {
+    "query": "cam=oblique&fix=0",
+    "result": {
+      "cesium": "1.148.1",
+      "patched": true,
+      "fix": false,
+      "cam": "oblique",
+      "casterDistance": 1000,
+      "maximumDistance": 5000,
+      "sunAltitude": 9.47,
+      "sunAzimuth": 100.52,
+      "ridgeAngle": 18.24,
+      "expected": "SHADOW",
+      "ground": [
+        216,
+        210,
+        196
+      ],
+      "drawn": "SUN",
+      "tilesRendered": 269,
+      "casterOnlyTiles": 0,
+      "verdict": "WRONG"
+    },
+    "errors": [],
+    "screenshot": "screenshots/patched__cam-oblique-fix-0.png"
+  }
+]

@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.0.19] - 2026-12-03
+
+### Changed
+
+- **The Shadow Planner is planned,** in steps from a flat-ground arrow to real
+  mountain shadows, a 3D view, an optional Cesium globe and an optional cloud
+  forecast. The plan also holds a tested fix for a CesiumJS shadow bug. Nothing
+  in the app itself changed.
+
 ## [0.0.18] - 2026-12-03
 
 ### Changed

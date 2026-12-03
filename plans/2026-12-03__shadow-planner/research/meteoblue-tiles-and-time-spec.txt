@@ -1,0 +1,288 @@
+########## tiles
+# Overview
+The Tiles API provides observed radar and satellite imagery as tile-based layers for integration into map applications.
+Radar tiles show precipitation intensity derived from radar measurements and are returned as PNG. Satellite tiles show cloud cover and cloud structure and are returned as JPG.
+Tiles are requested using standard tile coordinates (zoom level, x, and y) and can be combined seamlessly in client-side mapping frameworks such as web or mobile applications.
+This allows users to build scalable, responsive map interfaces with continuous zooming, panning, and interaction.
+Available timestamps for the tiles can be retrieved with the [Time API](../time/redoc).
+
+For forecast-based weather maps such as temperature or wind, see the [Maps API documentation](../map/redoc).
+
+Learn more about the features and use cases of the [Maps API](https://business.meteoblue.com/products/weather-apis/weather-maps-api) on our website.
+Configure and send API requests using the [Maps API Configurator](https://www.meteoblue.com/en/weather-api/maps-api/).
+
+## Tile Rendering
+
+The Tiles API endpoints provide radar and satellite imagery in the form of individual tiles that can be combined to create a complete, interactive map.
+Each request returns a single tile corresponding to the specified coordinates, time and layer.
+Tiles are designed to be requested dynamically by client-side mapping frameworks, which load and display multiple tiles as users pan and zoom across the map.
+This approach enables efficient rendering of large geographic areas while maintaining performance and responsiveness.
+Unlike a single map image, tile-based rendering allows continuous interaction with the map, including zooming, panning, and real-time updates.
+
+## Concepts
+
+The Tiles API delivers weather map data as a collection of small, spatially organised tiles that together form a complete map view. Each tile represents a specific geographic area at a given zoom level and is requested individually based on its tile coordinates.
+A tile request is defined by the following key elements:
+
+- **Tile coordinates (`z`/`x`/`y`)**
+Define the position and zoom level of the tile within the global tile grid. The zoom level (z) determines the level of detail, while x and y specify the position of the tile.
+
+- **Time**
+Specifies the forecast or data timestamp for which the tile is requested.
+Available timestamps depend on the underlying data and can be retrieved via the [Time API](../time/redoc).
+
+Each tile is returned as part of a larger map structure and is designed to be combined with neighbouring tiles in client-side applications to create a continuous, interactive map.
+
+## Limitations
+
+The availability of tile data depends on the selected time and layer. Not all combinations may be available for all locations, zoom levels, or time steps.
+Tiles must be requested using valid tile coordinates (`zoom level`, `x`, and `y`) and supported configuration parameters.
+Requests that fall outside the supported data coverage or use invalid parameters will result in error responses.
+
+## Credits and Call Limits
+
+### API Keys and Access
+
+Access to the Tiles API is controlled via an API key. API keys are associated with a user account and are used to authenticate API requests.
+A user account may own multiple API keys, for example to separate usage across applications or environments. All API usage performed with an API key is attributed to the owning account.
+The API key itself has to be provided as a URL query parameter (`apikey=YOUR_API_KEY`).
+API keys should be stored securely and must not be exposed publicly.
+
+### Usage Accounting and Limits
+
+API usage is accounted for based on credits, not on fixed call limits.
+Each API request consumes 200 credits.
+Usage statistics are available to provide transparency on consumed credits and API usage over time.
+Daily credit limits may be applied at two levels:
+
+- Account-level limits, which can be set to ensure overall API stability
+
+- API key-level limits, which can be configured by the user to prevent accidental overuse
+
+If the configured daily credit limit is exceeded, subsequent API requests will result in an error response.
+
+**Without further agreement, we impose a rate limit of 500 calls per minute.** If you plan to make a lot of requests, please evenly distribute your calls over a few hours.
+
+#### PATH /v1/tiles/satellite_global/{date-value}/{date-time}/{z}/{x}/{y}.jpg
+  PARAM date-value path required | Date-Value to use, can be queried with the time API endpoint depending on the mode and domain. Usage of the time API is described in the
+[Time API documentation](../time/redoc). | schema: {"type": "string", "description": "Date-Value to use", "examples": ["20220421"], "pattern": "(?:19|20|21)\\d\\d\\d\\d\\d\\d"}
+  PARAM date-time path required | Date-Time-Value to use, can be queried with the time API endpoint depending on the mode and domain. Usage of the time API is described in the
+[Time API documentation](../time/redoc) | schema: {"type": "string", "description": "Date-Value to use", "examples": ["20220421_0315"], "pattern": "(?:19|20|21)\\d\\d\\d\\d\\d\\d_\\d\\d\\d\\d"}
+  PARAM z path required | The zoom-level controls how finely the world is subdivided into tiles. Each increase in zoom level doubles the number of tiles per side.
+
+| Zoom (z) | Tiles per side | Max `x` | Max `y` | Tile width @ 0° (km) | Tile width @ 23.5° (km) |
+|----------|----------------|---------|---------|----------------------|------------------------|
+| 2        | 4              | 3       | 3       | 10019                | 9187                   |
+| 4        | 16             | 15      | 15      | 2505                 | 2297                   |
+| 6        | 64             | 63      | 63      | 626                  | 574                    | | schema: {"type": "integer", "maximum": 6, "minimum": 2}
+  PARAM x path required | The x-coordinate of the tile (left to right). Valid values depend on the zoom-level `z` and range from `0` to `2^z -1`. (At zoom 0 there is only one tile, `x = 0`.) | schema: {"type": "integer", "maximum": 63, "minimum": 0}
+  PARAM y path required | The y-coordinate of the tile (top to bottom). Valid values depend on the zoom-level `z` and range from `0` to `2^z -1`. (At zoom 0 there is only one tile, `y = 0`.) | schema: {"type": "integer", "maximum": 63, "minimum": 0}
+== GET summary: Satellite Tile
+desc: This endpoint returns a satellite imagery tile for the specified date, time, and tile coordinates.
+The tile represents observed atmospheric conditions derived from satellite data, such as cloud cover and cloud structure.
+Unlike forecast-based layers, the data reflects real-world observations at the requested timestamp.
+Tiles are requested using standard tile coordinates (`zoom level`, `x`, and `y`) and can be integrated into interactive map applications alongside other tile layers.
+This allows satellite imagery to be visualised in combination with forecast data within a unified map interface.
+
+| Layer                | tileset                     | Description                                             | extensions | Example |
+|----------------------|-----------------------------|---------------------------------------------------------|------------|---------|
+| Global satellite     | `satellite_global`          | Global satellite image without forecast                 | `jpg`      | ![](https://maps-api.meteoblue.com/v1/tiles/satellite_global/20220421/20220421_1315/4/8/5.jpg?apikey=DEMOKEY&sig=2acf7656b059bff9bb1a34a677722cba) |
+
+  RESP 200 ['image/jpeg']
+   example: ["JPG"]
+  RESP 400 ['application/json']
+  RESP 403 ['application/json']
+  RESP 404 ['application/json']
+  RESP 422 ['application/json']
+  RESP 429 ['application/json']
+
+#### PATH /v1/tiles/precipitation_global/{date-value}/{date-time}/{z}/{x}/{y}.png
+  PARAM date-value path required | Date-Value to use, can be queried with the time API endpoint depending on the mode and domain. Usage of the time API is described in the
+[Time API documentation](../time/redoc). | schema: {"type": "string", "description": "Date-Value to use", "examples": ["20220421"], "pattern": "(?:19|20|21)\\d\\d\\d\\d\\d\\d"}
+  PARAM date-time path required | Date-Time-Value to use, can be queried with the time API endpoint depending on the mode and domain. Usage of the time API is described in the
+[Time API documentation](../time/redoc) | schema: {"type": "string", "description": "Date-Value to use", "examples": ["20220421_0315"], "pattern": "(?:19|20|21)\\d\\d\\d\\d\\d\\d_\\d\\d\\d\\d"}
+  PARAM z path required | The zoom-level controls how finely the world is subdivided into tiles. Each increase in zoom level doubles the number of tiles per side.
+
+| Zoom (z) | Tiles per side | Max `x` | Max `y` | Tile width @ 0° (km) | Tile width @ 23.5° (km) |
+|----------|----------------|---------|---------|----------------------|------------------------|
+| 2        | 4              | 3       | 3       | 10019                | 9187                   |
+| 4        | 16             | 15      | 15      | 2505                 | 2297                   |
+| 6        | 64             | 63      | 63      | 626                  | 574                    | | schema: {"type": "integer", "maximum": 6, "minimum": 2}
+  PARAM x path required | The x-coordinate of the tile (left to right). Valid values depend on the zoom-level `z` and range from `0` to `2^z -1`. (At zoom 0 there is only one tile, `x = 0`.) | schema: {"type": "integer", "maximum": 63, "minimum": 0}
+  PARAM y path required | The y-coordinate of the tile (top to bottom). Valid values depend on the zoom-level `z` and range from `0` to `2^z -1`. (At zoom 0 there is only one tile, `y = 0`.) | schema: {"type": "integer", "maximum": 63, "minimum": 0}
+== GET summary: Radar Tile
+desc: This endpoint returns a radar-based precipitation tile for the specified date, time, and tile coordinates.
+The tile represents observed precipitation intensity derived from radar measurements. Unlike forecast-based layers, the data reflects real-world observations at the requested timestamp.
+Tiles are requested using standard tile coordinates (`zoom level`, `x`, and `y`) and can be integrated into interactive map applications alongside other tile layers.
+This allows radar data to be visualised together with satellite imagery and forecast-based layers within a unified map interface.
+
+| Layer                | tileset                     | Description                                             | extensions | Example |
+|----------------------|-----------------------------|---------------------------------------------------------|------------|---------|
+| Global precipitation | `precipitation_global`      | Global radar image without forecast                     | `png`      | ![](https://maps-api.meteoblue.com/v1/tiles/precipitation_global/20220421/20220421_0900/2/1/1.png?apikey=DEMOKEY&sig=51d33e6601ea635024e223f1f7a2dba8) |
+
+  RESP 200 ['image/png']
+   example: ["PNG"]
+  RESP 400 ['application/json']
+  RESP 403 ['application/json']
+  RESP 404 ['application/json']
+  RESP 422 ['application/json']
+  RESP 429 ['application/json']
+########## time
+# Overview
+
+The Time API provides information about the available timestamps for weather map data used in the Maps API and Tiles API.
+It allows users to retrieve the temporal structure of datasets, including available dates and time steps for specific domains and layers.
+Weather data is inherently time-dependent, and not all timestamps are available for every dataset or location.
+The Time API enables users to query valid time values in advance, ensuring that subsequent requests to map or tile endpoints use supported timestamps.
+The API is designed to support applications that require time-aware visualisations, such as interactive maps or time-based animations.
+By retrieving available timestamps, users can synchronise map layers, build time sliders, or iterate through forecast and observation data in a consistent way.
+
+Learn more about the features and use cases of the [Maps API](https://business.meteoblue.com/products/weather-apis/weather-maps-api) on our website.
+Configure and send API requests using the [Maps API Configurator](https://www.meteoblue.com/en/weather-api/maps-api/).
+
+## Credits and Call Limits
+
+### Usage Accounting and Limits
+
+Requests to the Time API do not consume any credits.
+
+**Without further agreement, we impose a rate limit of 500 calls per minute.** If you plan to make a lot of requests, please evenly distribute your calls over a few hours.
+
+#### PATH /v1/time/hourly/{domain}
+  PARAM domain path required | Domain (Weather-Model) from which to get the data. | schema: {"type": "string", "enum": ["NEMS4", "NEMS12", "NEMSGLOBAL", "GFS05", "GFS025", "GFS012", "MFEU", "MFGLOBAL", "UMGLOBAL", "ICON", "ICONEU"]}
+== GET summary: Hourly Timestamps
+desc: The `Time API` endpoints provide access to available timestamps for weather map data.
+They allow users to retrieve valid time values that can be used when requesting map or tile data.
+This endpoint returns the available hourly timestamps for a specified domain.
+The response provides a list of valid time steps that can be used when requesting tile or map data.
+These timestamps represent the available temporal resolution of the underlying dataset and ensure that subsequent requests use supported values.
+The endpoint is typically used to retrieve valid time values before requesting tiles or maps,
+for example when building time-based visualisations or iterating through forecast or observational data and can be used to show non aggregated maps with an hourly or 3-hourly (depending on the domain) resolution.
+
+Example map: [Temperature 3-hourly](https://www.meteoblue.com/en/weather/maps/basel_switzerland_2661604#coords=4/47.56/7.57&map=temperature~hourly~auto~2%20m%20above%20gnd~none)
+  RESP 200 ['application/json']
+  RESP 400 ['application/json']
+  RESP 403 ['application/json']
+  RESP 429 ['application/json']
+
+#### PATH /v1/time/daily/{domain}
+  PARAM domain path required | Domain (Weather-Model) from which to get the data. | schema: {"type": "string", "enum": ["NEMS4", "NEMS12", "NEMSGLOBAL", "GFS05", "GFS025", "GFS012", "MFEU", "MFGLOBAL", "UMGLOBAL", "ICON", "ICONEU"]}
+  PARAM lang query  | Language to use for localisation purposes. | schema: {"type": "string", "enum": ["ar", "bg", "cs", "de", "da", "el", "en", "es", "fr", "hu", "it", "ja", "ka", "ko", "nl", "pl", "pt", "ro", "ru", "sk", "sl", "sr", "sv", "tr", "zh", "th", "uk", "hr", "ca", "fi", "id", "no", "vi"], "default": "en", "x-enumDescriptions": {"ar": "Arabic", "bg": "Bulgarian", "cs": "Czech", "de": "German", "da": "Danish", "el": "Greek", "en": "English", "es": "Spanish", "fr": "French", "hu": "Hungarian", "it": "Italian", "ja": "Japanese", "ka": "Georgian", "ko": "Korean", "nl": "Dutch", "pl": "Polish", "pt": "Portuguese", "ro": "Romanian", "ru": "Russian", "sk": "Slovak", "sl": "Slovene", "sr": "Serbian", "sv": "Swedish", "tr": "Turkish", "zh": "Chinese (Simplified)", "th": "Thai", "uk": "Ukranian", "hr": "Croatian", "ca": "Catalan", "fi": "Finnish", "id": "Indonesian", "no": "Norwegian", "vi": "Vietnamese"}}
+== GET summary: Daily Timestamps
+desc: This endpoint returns the available daily timestamps for a specified domain.
+The response provides a list of valid daily time steps that can be used when requesting tile or map data. These timestamps represent the available daily temporal resolution of the underlying dataset and help ensure that subsequent requests use supported values.
+The endpoint is typically used to retrieve valid daily time values before requesting tiles or maps, for example when building day-based visualisations or iterating through forecast or observational data.
+
+Example map: [Temperature Daily Max](https://www.meteoblue.com/en/weather/maps/basel_switzerland_2661604#coords=4/47.56/7.57&map=temperature~daily-max~auto~2%20m%20above%20gnd~none)
+  RESP 200 ['application/json']
+  RESP 400 ['application/json']
+  RESP 403 ['application/json']
+  RESP 429 ['application/json']
+
+#### PATH /v1/time/monthly/{domain}
+  PARAM domain path required | Domain (Weather-Model) from which to get the data. | schema: {"type": "string", "enum": ["NEMS4", "NEMS12", "NEMSGLOBAL", "GFS05", "GFS025", "GFS012", "MFEU", "MFGLOBAL", "UMGLOBAL", "ICON", "ICONEU"]}
+== GET summary: Monthly Timestamps
+desc: This endpoint returns the available monthly timestamps for a specified domain.
+The response provides a list of valid monthly time steps that can be used when requesting tile or map data. These timestamps represent the available monthly temporal resolution of the underlying dataset and help ensure that subsequent requests use supported values.
+The endpoint is typically used to retrieve valid monthly time values before requesting tiles or maps, for example when building long-term visualisations or iterating through aggregated forecast or observational data.
+
+Example map: [Wind Speed Anomaly](https://www.meteoblue.com/en/weather/maps/basel_switzerland_2661604#coords=4/47.56/7.57&map=windSpeedAnomaly~monthly~auto~sfc~none)
+  RESP 200 ['application/json']
+  RESP 400 ['application/json']
+  RESP 403 ['application/json']
+  RESP 429 ['application/json']
+
+#### PATH /v1/time/nexthours/{domain}
+  PARAM domain path required | Domain (Weather-Model) from which to get the data. | schema: {"type": "string", "enum": ["NEMS4", "NEMS12", "NEMSGLOBAL", "GFS05", "GFS025", "GFS012", "MFEU", "MFGLOBAL", "UMGLOBAL", "ICON", "ICONEU"]}
+  PARAM lang query  | Language to use for localisation purposes. | schema: {"type": "string", "enum": ["ar", "bg", "cs", "de", "da", "el", "en", "es", "fr", "hu", "it", "ja", "ka", "ko", "nl", "pl", "pt", "ro", "ru", "sk", "sl", "sr", "sv", "tr", "zh", "th", "uk", "hr", "ca", "fi", "id", "no", "vi"], "default": "en", "x-enumDescriptions": {"ar": "Arabic", "bg": "Bulgarian", "cs": "Czech", "de": "German", "da": "Danish", "el": "Greek", "en": "English", "es": "Spanish", "fr": "French", "hu": "Hungarian", "it": "Italian", "ja": "Japanese", "ka": "Georgian", "ko": "Korean", "nl": "Dutch", "pl": "Polish", "pt": "Portuguese", "ro": "Romanian", "ru": "Russian", "sk": "Slovak", "sl": "Slovene", "sr": "Serbian", "sv": "Swedish", "tr": "Turkish", "zh": "Chinese (Simplified)", "th": "Thai", "uk": "Ukranian", "hr": "Croatian", "ca": "Catalan", "fi": "Finnish", "id": "Indonesian", "no": "Norwegian", "vi": "Vietnamese"}}
+== GET summary: Next Hours
+desc: This endpoint returns the available timestamps for the next forecast hours for a specified domain.
+The response provides a list of valid short-range future time steps that can be used when requesting tile or map data. These timestamps represent the immediately available forecast horizon of the underlying dataset and help ensure that subsequent requests use supported values.
+The endpoint is typically used to retrieve upcoming valid time values before requesting tiles or maps, for example when building short-term forecast visualisations, animations, or time-based navigation for near-future weather data.
+
+Example map: [Accumulated Precipitation](https://www.meteoblue.com/en/weather/maps/basel_switzerland_2661604#coords=4/47.56/7.57&map=precipitationAccumulated~accumulated-hourly~auto~sfc~none)
+  RESP 200 ['application/json']
+  RESP 400 ['application/json']
+  RESP 403 ['application/json']
+  RESP 429 ['application/json']
+
+#### PATH /v1/time/lasthours/{domain}
+  PARAM domain path required | Domain (Weather-Model) from which to get the data. | schema: {"type": "string", "enum": ["NEMS4", "NEMS12", "NEMSGLOBAL", "GFS05", "GFS025", "GFS012", "MFEU", "MFGLOBAL", "UMGLOBAL", "ICON", "ICONEU"]}
+  PARAM lang query  | Language to use for localisation purposes. | schema: {"type": "string", "enum": ["ar", "bg", "cs", "de", "da", "el", "en", "es", "fr", "hu", "it", "ja", "ka", "ko", "nl", "pl", "pt", "ro", "ru", "sk", "sl", "sr", "sv", "tr", "zh", "th", "uk", "hr", "ca", "fi", "id", "no", "vi"], "default": "en", "x-enumDescriptions": {"ar": "Arabic", "bg": "Bulgarian", "cs": "Czech", "de": "German", "da": "Danish", "el": "Greek", "en": "English", "es": "Spanish", "fr": "French", "hu": "Hungarian", "it": "Italian", "ja": "Japanese", "ka": "Georgian", "ko": "Korean", "nl": "Dutch", "pl": "Polish", "pt": "Portuguese", "ro": "Romanian", "ru": "Russian", "sk": "Slovak", "sl": "Slovene", "sr": "Serbian", "sv": "Swedish", "tr": "Turkish", "zh": "Chinese (Simplified)", "th": "Thai", "uk": "Ukranian", "hr": "Croatian", "ca": "Catalan", "fi": "Finnish", "id": "Indonesian", "no": "Norwegian", "vi": "Vietnamese"}}
+== GET summary: Last Hours
+desc: This endpoint returns the available timestamps for the most recent past hours for a specified domain.
+The response provides a list of valid recent time steps that can be used when requesting tile or map data.
+These timestamps represent the latest available observation or recent forecast data from the underlying dataset and help ensure that subsequent requests use supported values.
+The endpoint is typically used to retrieve recent valid time values before requesting tiles or maps, for example when visualising recent weather developments, creating playback animations, or analysing short-term historical conditions.
+
+Example map: [Last Days Precipitation](https://www.meteoblue.com/en/weather/maps/basel_switzerland_2661604#coords=4/47.56/7.57&map=precipitationAccumulatedPastHours~accumulated-hourly~auto~sfc~none)
+  RESP 200 ['application/json']
+  RESP 400 ['application/json']
+  RESP 403 ['application/json']
+  RESP 429 ['application/json']
+
+#### PATH /v1/time/hourly_history/{domain}
+  PARAM domain path required | Domain (Weather-Model) from which to get the data. | schema: {"type": "string", "enum": ["NEMS4", "NEMS12", "NEMSGLOBAL", "GFS05", "GFS025", "GFS012", "MFEU", "MFGLOBAL", "UMGLOBAL", "ICON", "ICONEU"]}
+  PARAM start query required | Start of timerange of interest. | schema: {"type": "string", "format": "date-time", "examples": ["2025-01-01T00:00:00Z", "2025-01-01"], "pattern": "(?:19|20|21)\\d\\d-?\\d\\d-?\\d\\d(T\\d\\d(:\\d\\d(:\\d\\d)?)?)?Z?"}
+== GET summary: Hourly Timestamps (Historic)
+desc: This endpoint returns the available hourly timestamps for historical data of a specified domain.
+The response provides a list of valid time steps that can be used when requesting tile or map data. These timestamps represent the available temporal resolution of the underlying dataset and ensure that subsequent requests use supported values.
+The endpoint is typically used to retrieve valid historical time values before requesting tiles or maps, for example when visualising past weather conditions with an hourly or 3-hourly (depending on the domain) resolution.
+  RESP 200 ['application/json']
+  RESP 400 ['application/json']
+  RESP 403 ['application/json']
+  RESP 429 ['application/json']
+
+#### PATH /v1/time/daily_history/{domain}
+  PARAM domain path required | Domain (Weather-Model) from which to get the data. | schema: {"type": "string", "enum": ["NEMS4", "NEMS12", "NEMSGLOBAL", "GFS05", "GFS025", "GFS012", "MFEU", "MFGLOBAL", "UMGLOBAL", "ICON", "ICONEU"]}
+  PARAM start query required | Start of timerange of interest. | schema: {"type": "string", "format": "date-time", "examples": ["2025-01-01T00:00:00Z", "2025-01-01"], "pattern": "(?:19|20|21)\\d\\d-?\\d\\d-?\\d\\d(T\\d\\d(:\\d\\d(:\\d\\d)?)?)?Z?"}
+  PARAM lang query  | Language to use for localisation purposes. | schema: {"type": "string", "enum": ["ar", "bg", "cs", "de", "da", "el", "en", "es", "fr", "hu", "it", "ja", "ka", "ko", "nl", "pl", "pt", "ro", "ru", "sk", "sl", "sr", "sv", "tr", "zh", "th", "uk", "hr", "ca", "fi", "id", "no", "vi"], "default": "en", "x-enumDescriptions": {"ar": "Arabic", "bg": "Bulgarian", "cs": "Czech", "de": "German", "da": "Danish", "el": "Greek", "en": "English", "es": "Spanish", "fr": "French", "hu": "Hungarian", "it": "Italian", "ja": "Japanese", "ka": "Georgian", "ko": "Korean", "nl": "Dutch", "pl": "Polish", "pt": "Portuguese", "ro": "Romanian", "ru": "Russian", "sk": "Slovak", "sl": "Slovene", "sr": "Serbian", "sv": "Swedish", "tr": "Turkish", "zh": "Chinese (Simplified)", "th": "Thai", "uk": "Ukranian", "hr": "Croatian", "ca": "Catalan", "fi": "Finnish", "id": "Indonesian", "no": "Norwegian", "vi": "Vietnamese"}}
+== GET summary: Daily Timestamps (Historic)
+desc: This endpoint returns the available daily timestamps for historical data of a specified domain.
+The response provides a list of valid daily time steps that can be used when requesting tile or map data. These timestamps represent the available daily temporal resolution of the underlying dataset and help ensure that subsequent requests use supported values.
+The endpoint is typically used to retrieve valid historical daily time values before requesting tiles or maps, for example when building day-based visualisations of past weather conditions.
+  RESP 200 ['application/json']
+  RESP 400 ['application/json']
+  RESP 403 ['application/json']
+  RESP 429 ['application/json']
+
+#### PATH /v1/time/monthly_history/{domain}
+  PARAM domain path required | Domain (Weather-Model) from which to get the data. | schema: {"type": "string", "enum": ["NEMS4", "NEMS12", "NEMSGLOBAL", "GFS05", "GFS025", "GFS012", "MFEU", "MFGLOBAL", "UMGLOBAL", "ICON", "ICONEU"]}
+  PARAM start query required | Start of timerange of interest. | schema: {"type": "string", "format": "date-time", "examples": ["2025-01-01T00:00:00Z", "2025-01-01"], "pattern": "(?:19|20|21)\\d\\d-?\\d\\d-?\\d\\d(T\\d\\d(:\\d\\d(:\\d\\d)?)?)?Z?"}
+== GET summary: Monthly Timestamps (Historic)
+desc: This endpoint returns the available monthly timestamps for historical data of a specified domain.
+The response provides a list of valid monthly time steps that can be used when requesting tile or map data. These timestamps represent the available monthly temporal resolution of the underlying dataset and help ensure that subsequent requests use supported values.
+The endpoint is typically used to retrieve valid historical monthly time values before requesting tiles or maps, for example when building long-term visualisations of past conditions.
+  RESP 200 ['application/json']
+  RESP 400 ['application/json']
+  RESP 403 ['application/json']
+  RESP 429 ['application/json']
+
+#### PATH /v1/time/nexthours_history/{domain}
+  PARAM domain path required | Domain (Weather-Model) from which to get the data. | schema: {"type": "string", "enum": ["NEMS4", "NEMS12", "NEMSGLOBAL", "GFS05", "GFS025", "GFS012", "MFEU", "MFGLOBAL", "UMGLOBAL", "ICON", "ICONEU"]}
+  PARAM start query required | Start of timerange of interest. | schema: {"type": "string", "format": "date-time", "examples": ["2025-01-01T00:00:00Z", "2025-01-01"], "pattern": "(?:19|20|21)\\d\\d-?\\d\\d-?\\d\\d(T\\d\\d(:\\d\\d(:\\d\\d)?)?)?Z?"}
+  PARAM lang query  | Language to use for localisation purposes. | schema: {"type": "string", "enum": ["ar", "bg", "cs", "de", "da", "el", "en", "es", "fr", "hu", "it", "ja", "ka", "ko", "nl", "pl", "pt", "ro", "ru", "sk", "sl", "sr", "sv", "tr", "zh", "th", "uk", "hr", "ca", "fi", "id", "no", "vi"], "default": "en", "x-enumDescriptions": {"ar": "Arabic", "bg": "Bulgarian", "cs": "Czech", "de": "German", "da": "Danish", "el": "Greek", "en": "English", "es": "Spanish", "fr": "French", "hu": "Hungarian", "it": "Italian", "ja": "Japanese", "ka": "Georgian", "ko": "Korean", "nl": "Dutch", "pl": "Polish", "pt": "Portuguese", "ro": "Romanian", "ru": "Russian", "sk": "Slovak", "sl": "Slovene", "sr": "Serbian", "sv": "Swedish", "tr": "Turkish", "zh": "Chinese (Simplified)", "th": "Thai", "uk": "Ukranian", "hr": "Croatian", "ca": "Catalan", "fi": "Finnish", "id": "Indonesian", "no": "Norwegian", "vi": "Vietnamese"}}
+== GET summary: Next Hours (Historic)
+desc: This endpoint returns the available timestamps for historical next-hours accumulation data of a specified domain.
+The response provides a list of valid time steps that can be used when requesting tile or map data. These timestamps represent short accumulation periods (e.g. `Next 6h`, `Next 12h`, ...) anchored to the given `start` date and help ensure that subsequent requests use supported values.
+The endpoint is typically used to retrieve valid historical time values before requesting tiles or maps, for example when visualising past accumulated precipitation.
+  RESP 200 ['application/json']
+  RESP 400 ['application/json']
+  RESP 403 ['application/json']
+  RESP 429 ['application/json']
+
+#### PATH /v1/time/history/{tileset}
+  PARAM tileset path required | Tileset for which to get the data | schema: {"type": "string", "enum": ["satellite_global", "precipitation_global"]}
+  PARAM start query required | Start of timerange of interest. | schema: {"type": "string", "format": "date-time", "examples": ["2025-01-01T00:00:00Z", "2025-01-01"], "pattern": "(?:19|20|21)\\d\\d-?\\d\\d-?\\d\\d(T\\d\\d(:\\d\\d(:\\d\\d)?)?)?Z?"}
+  PARAM end query required | End of timerange of interest. | schema: {"type": "string", "format": "date-time", "examples": ["2025-01-02T00:00:00Z", "2025-01-02"], "pattern": "(?:19|20|21)\\d\\d-?\\d\\d-?\\d\\d(T\\d\\d(:\\d\\d(:\\d\\d)?)?)?Z?"}
+== GET summary: History
+desc: This endpoint returns the available timestamps for historical data for a specified tileset.
+The response provides a list of valid historical time steps that can be used when requesting tile or map data. These timestamps represent the available past data coverage of the selected tileset and help ensure that subsequent requests use supported values.
+The endpoint is typically used to retrieve valid historical time values before requesting tiles or maps, for example when visualising past weather conditions, building historical animations, or analysing earlier time periods.
+
+The time range between `start` and `end` may not exceed 30 days, otherwise a `400 Bad Request` is returned. To cover a longer period, split it into multiple requests of up to 30 days each.
+In addition, `start` cannot be before `2019-12-19T00:00Z` and `end` cannot be in the future.
+  RESP 200 ['application/json']
+  RESP 400 ['application/json']
+  RESP 403 ['application/json']
+  RESP 429 ['application/json']

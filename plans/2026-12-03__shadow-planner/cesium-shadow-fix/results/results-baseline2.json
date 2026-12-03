@@ -1,0 +1,80 @@
+[
+  {
+    "query": "cam=top",
+    "result": {
+      "cesium": "1.148.1",
+      "patched": false,
+      "fix": false,
+      "cam": "top",
+      "casterDistance": "1000 (fixed in source)",
+      "maximumDistance": 5000,
+      "sunAltitude": 9.47,
+      "sunAzimuth": 100.52,
+      "ridgeAngle": 18.24,
+      "expected": "SHADOW",
+      "ground": [
+        216,
+        210,
+        196
+      ],
+      "drawn": "SUN",
+      "tilesRendered": 6,
+      "casterOnlyTiles": 0,
+      "verdict": "WRONG"
+    },
+    "errors": [],
+    "screenshot": "screenshots/baseline2__cam-top.png"
+  },
+  {
+    "query": "cam=oblique",
+    "result": {
+      "cesium": "1.148.1",
+      "patched": false,
+      "fix": false,
+      "cam": "oblique",
+      "casterDistance": "1000 (fixed in source)",
+      "maximumDistance": 5000,
+      "sunAltitude": 9.47,
+      "sunAzimuth": 100.52,
+      "ridgeAngle": 18.24,
+      "expected": "SHADOW",
+      "ground": [
+        216,
+        210,
+        196
+      ],
+      "drawn": "SUN",
+      "tilesRendered": 44,
+      "casterOnlyTiles": 0,
+      "verdict": "WRONG"
+    },
+    "errors": [],
+    "screenshot": "screenshots/baseline2__cam-oblique.png"
+  },
+  {
+    "query": "cam=oblique&maxd=20000",
+    "result": {
+      "cesium": "1.148.1",
+      "patched": false,
+      "fix": false,
+      "cam": "oblique",
+      "casterDistance": "1000 (fixed in source)",
+      "maximumDistance": 20000,
+      "sunAltitude": 9.47,
+      "sunAzimuth": 100.52,
+      "ridgeAngle": 18.24,
+      "expected": "SHADOW",
+      "ground": [
+        65,
+        63,
+        59
+      ],
+      "drawn": "SHADOW",
+      "tilesRendered": 44,
+      "casterOnlyTiles": 0,
+      "verdict": "CORRECT"
+    },
+    "errors": [],
+    "screenshot": "screenshots/baseline2__cam-oblique-maxd-20000.png"
+  }
+]
