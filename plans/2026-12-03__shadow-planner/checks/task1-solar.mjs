@@ -1,0 +1,22 @@
+// Task 1: the solar page still works after the move.
+export default async function (page) {
+  await page.goto('http://localhost:4000/solar', { width: 1440, height: 900 })
+  await page.eval(`localStorage.setItem('dpt:lat','47.27'); localStorage.setItem('dpt:lng','11.39'); true`)
+  await page.goto('http://localhost:4000/solar', { width: 1440, height: 900 })
+  await page.waitFor(`!!document.querySelector('.ol-viewport canvas')`, 30000)
+  await page.wait(2500)
+  await page.key('Escape')
+  await page.wait(1200)
+  const coords = () => page.eval(`[localStorage.getItem('dpt:lat'), localStorage.getItem('dpt:lng')]`)
+  const firstSeg = () => page.eval(`document.querySelector('[aria-label*=" to "]')?.getAttribute('aria-label')`)
+  page.log('stored', await coords(), 'first segment', await firstSeg())
+  await page.shot('task1-solar-before')
+  const box = await page.eval(`(() => { const r = document.querySelector('.ol-viewport').getBoundingClientRect(); return [r.x, r.y, r.width, r.height] })()`)
+  await page.click(box[0] + box[2] * 0.3, box[1] + box[3] * 0.4)
+  await page.wait(1500)
+  page.log('after map tap', await coords(), 'first segment', await firstSeg())
+  await page.eval(`(() => { const i = document.querySelector('#flight-date'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, '2026-06-21'); i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); return i.value })()`)
+  await page.wait(800)
+  page.log('after date 2026-06-21', 'first segment', await firstSeg())
+  await page.shot('task1-solar-after')
+}

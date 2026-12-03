@@ -5,6 +5,7 @@ describe('toolForPath', () => {
   it('finds the tool a URL belongs to', () => {
     expect(toolForPath('/solar')?.id).toBe('solar')
     expect(toolForPath('/nd')?.id).toBe('nd')
+    expect(toolForPath('/shadow')?.id).toBe('shadow')
   })
 
   it('finds no tool on the start page', () => {

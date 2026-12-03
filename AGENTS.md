@@ -655,6 +655,59 @@ each remembered (`dpt:sky-bow`, `dpt:sky-planet`). Spec:
     `app/utils/sky/scene.ts`: a `SkyLayer` gets the model, the bow mode, the
     sun and the opening timeline, and glides with `Morph`.
 
+## Shadow Planner
+
+`/shadow`. The plan is `plans/2026-12-03__shadow-planner.md`, the design is
+`plans/2026-12-03__shadow-planner/spec.md`. Phase 1 (Flat) is built.
+
+### Product rules
+
+1. **The answer is calculated, never rendered.** "In sun" and "in shade" come
+   from `spotStateAt()` (Phase 2). No 3D engine's shadow map may decide them.
+2. **One sun.** Sun azimuth and altitude come from `useSun().getSunPosition()`.
+   The day bar's span and its segments come from `getSolarSegments()`. The tool
+   must never disagree with the Solar Planner's Day Schedule.
+3. **One height.** The user sets one number: the height of the thing at the
+   spot, 0 to 120 m (`dpt:shadow-height`, default 2). In Flat it is the object
+   that casts the arrow. In Mountains it is the height above the ground that
+   wants sun: 0 is the ground, 120 is a drone at the legal ceiling.
+4. **No download without a number.** Before any download above 0.5 MB the tool
+   asks, and the question names the megabytes for this place, that internet is
+   needed, and for 3D and Globe that a strong device is needed.
+5. **Say what the tool does not know.** Flat does not know mountains. Mountains
+   does not know trees, buildings, clouds or terrain farther than 40 km. The
+   times are good to a few minutes. This text lives behind the ⓘ button.
+6. **It shares the launch site.** The spot is `dpt:lat` / `dpt:lng`, the same
+   one the Solar Planner uses. Picking a spot here moves it there too.
+7. **The 3D stage explores; it never moves the page.** Same rule as the sky
+   view.
+8. **Every data source is credited** in the map's attribution dialog while it
+   is in use.
+
+### Engineering notes
+
+*   The math lives in `app/utils/shadow/` as plain TypeScript (no Vue, no
+    browser API) and is tested under node (`test/shadow-*.spec.ts`). Every
+    number of the tool is in `app/utils/shadow/constants.ts`.
+*   The launch site and the followed date are shared composables now:
+    `useLaunchSite()` and `useFollowedDate()`. The basemap list is
+    `app/data/basemaps.ts`.
+*   `LocationPicker` takes `weather` (default `true`; `false` hides the weather
+    button, builds no weather layer, turns off the wind gestures and never
+    writes `dpt:weather-layer`), `extraAttribution` (lines appended to the
+    attribution dialog) and emits `ready(map)` once, right after the map is
+    built, so a tool can add its own layers.
+*   The tool's own map layers are in `app/utils/shadow/mapLayers.ts`. Draw
+    order: weather 5, shadow mask 6, sun line and shadow arrow 8, marker 10.
+    The arrow is drawn to true ground length, with a light edge so a short
+    arrow still reads on the photo map.
+*   Persisted keys: `dpt:shadow-height` (0 to 120, else 2) and
+    `dpt:shadow-level` (`'flat' | 'terrain'`, else `'flat'`). Both are clamped
+    on every read.
+*   The day bar (`ShadowBar.vue`) is a `role="slider"`: arrow keys move 5
+    minutes, Page Up and Page Down 60, Home and End jump to the span's ends. On
+    today it follows the clock until the needle is taken; "Now" gives it back.
+
 ## Routing
 
 Each tool is a page under `app/pages/`, listed once in `app/data/tools.ts` with

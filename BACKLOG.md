@@ -52,6 +52,11 @@ already — noted against each so nobody starts from scratch.
       plan also holds an optional weather part (Phase 5): a cloud line for the
       chosen time and the weather map on the shadow map.
 
+      **Phase 1 (Flat) built on 2026-12-03** on the branch
+      `feat/shadow-planner`: `/shadow` with the day bar, the sun line and the
+      shadow arrow. The box stays open until the mountains and the 3D view
+      (Phases 2 and 3) are built, because they are what this item asks for.
+
 - [ ] **Cookie settings.** Note that the app currently sets **no cookies at
       all** — everything it remembers lives in `localStorage` under the `dpt:`
       namespace, plus `color-theme` and the OpenWeatherMap key. That is still a
@@ -67,6 +72,15 @@ already — noted against each so nobody starts from scratch.
       holds an API key, weather overlay strengths, a pre-flight checklist and
       system utilities, and the checklist in particular is reference material
       rather than a setting.
+
+## Offline map tiles and the providers' terms
+
+- [ ] **The service worker caches Esri and OpenStreetMap tiles for offline
+      use** ("Save offline map", and the `map-tiles` cache in `public/sw.js`).
+      Both providers' terms speak against storing their tiles in bulk. Found
+      again while planning the Shadow Planner (2026-12-03). Check the terms and
+      decide: keep, limit, or move to a source that allows offline use (for
+      imagery, EOX Sentinel-2 cloudless allows it under CC BY 4.0).
 
 ## Nice to have / nice to do
 
@@ -399,6 +413,10 @@ light, optical filters, and exposure tools.
   shaded ground.
 
 #### Research: 3D globe libraries that can render shadows
+
+> **Replaced on 2026-12-03** by `plans/2026-12-03__shadow-planner/research.md`.
+> This table missed Mapbox, and CesiumJS's terrain shadows have a bug for the
+> valley case (issue #9641). Kept here for its history only.
 
 Checked August 2026.
 

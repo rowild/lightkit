@@ -206,7 +206,14 @@ const paintShadow = (w, h) => (x, y) => {
   const u = x / w
   const v = y / h
   const horizon = 0.36 + fbm(u * 3, 2.2, 3) * 0.05
-  if (v < horizon && !(Math.abs(u - 0.62) < 0.016 && v > 0.24)) {
+  // One taper from top to foot, above and below the horizon alike.
+  const stoneTop = 0.24
+  const baseU = 0.62
+  const baseV = 0.56
+  const stoneWidth = mix(0.012, 0.03, clamp((v - stoneTop) / (baseV - stoneTop)))
+  const stone = Math.abs(u - baseU) < stoneWidth && v > stoneTop && v < baseV
+  if (stone) return hex('#120b10')
+  if (v < horizon) {
     let sky = mix3(hex('#3f2a3a'), EMBER, smooth(0, horizon, v) ** 2)
     sky = add3(sky, GOLD, Math.exp(-((u - 0.78) ** 2 * 12 + (v - horizon) ** 2 * 70)) * 1.1)
     return sky
@@ -217,8 +224,6 @@ const paintShadow = (w, h) => (x, y) => {
   let sand = mix3(hex('#6a3d1f'), hex('#d8914a'), 0.25 + ripple * 0.4 + (1 - depth) * 0.3)
   // The sun stands far right on the horizon, so the shadow runs the other way:
   // down and to the left, widening as it comes towards the viewer.
-  const baseU = 0.62
-  const baseV = 0.56
   const along = v - baseV
   if (along > -0.005) {
     const shadowU = baseU - along * 1.5
@@ -226,10 +231,7 @@ const paintShadow = (w, h) => (x, y) => {
     const inShadow = smooth(width, width * 0.6, Math.abs(u - shadowU))
     sand = sand.map(c => c * (1 - inShadow * 0.82))
   }
-  const stoneTop = 0.24
-  const stoneWidth = mix(0.012, 0.03, clamp((v - stoneTop) / (baseV - stoneTop)))
-  const stone = Math.abs(u - baseU) < stoneWidth && v > stoneTop && v < baseV
-  return stone ? hex('#120b10') : sand
+  return sand
 }
 
 /** The moon, lit from one side, on black. */
@@ -337,6 +339,9 @@ const plates = {
   solar: { paint: paintSolar, width: 1200, height: 1000, quality: 74 },
   nd: { paint: paintNd, width: 1200, height: 1000, quality: 74 },
   shadow: { paint: paintShadow, width: 480, height: 640, quality: 68 },
+  // The Shadow Planner as a live tool: the same painting at the size of an
+  // active plate. A new name, so the planned plate's picture stays as it was.
+  'shadow-live': { paint: paintShadow, width: 1200, height: 1000, quality: 74 },
   moon: { paint: paintMoon, width: 480, height: 640, quality: 68 },
   timelapse: { paint: paintTimelapse, width: 480, height: 640, quality: 68 },
   'long-exposure': { paint: paintLongExposure, width: 480, height: 640, quality: 68 },

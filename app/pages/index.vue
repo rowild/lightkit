@@ -14,11 +14,12 @@
     </section>
 
     <section aria-label="Tools">
-      <ul class="grid md:grid-cols-2 gap-3 md:gap-5">
+      <ul class="grid md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
         <li v-for="tool in tools" :key="tool.id" class="animate-panel">
           <ToolPlate :label="tool.label" :note="tool.note" :art="tool.art" :to="tool.path">
             <SolarOmen v-if="tool.id === 'solar'" />
             <NdOmen v-else-if="tool.id === 'nd'" />
+            <ShadowOmen v-else-if="tool.id === 'shadow'" />
           </ToolPlate>
         </li>
       </ul>
@@ -26,8 +27,8 @@
 
     <section aria-labelledby="planned-heading" class="animate-panel">
       <h2 id="planned-heading" class="t-label mb-3">On the workbench</h2>
-      <ul class="grid grid-cols-2 md:grid-cols-5 gap-3">
-        <li v-for="tool in plannedTools" :key="tool.id" class="last:col-span-2 md:last:col-span-1">
+      <ul class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <li v-for="tool in plannedTools" :key="tool.id">
           <ToolPlate :label="tool.label" :note="tool.note" :art="tool.art" />
         </li>
       </ul>
@@ -48,6 +49,7 @@ import ToolPlate from '../components/home/ToolPlate.vue'
 import HeroBow from '../components/home/HeroBow.vue'
 import SolarOmen from '../components/home/SolarOmen.vue'
 import NdOmen from '../components/home/NdOmen.vue'
+import ShadowOmen from '../components/home/ShadowOmen.vue'
 </script>
 
 <style scoped>

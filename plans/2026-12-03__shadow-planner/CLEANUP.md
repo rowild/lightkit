@@ -12,6 +12,19 @@ into "Can go" and the next `fin-patch` removes that row's file.
 | `plans/2026-12-03__shadow-planner/research/meteoblue-model-domains.txt` | Raw tool output of the weather survey: meteoblue's weather models. The findings are in `research/weather-overlay.md`. | after Robert has read `research/weather-overlay.md` |
 | `plans/2026-12-03__shadow-planner/research/open-meteo-sky-sample.json` | A real Open-Meteo answer (47° N, 11° E, 2026-12-03, 12 KB). Task 24 makes its test fixture from it. | keep until Task 24 is done |
 
+### Phase 1 build (branch `feat/shadow-planner`, 2026-12-03)
+
+| Path | What it is | Can go |
+|---|---|---|
+| `public/cards/shadow-plate.webp` | A first paint of the new plate picture. It had a step in the stone; `public/cards/shadow-live.webp` is the fixed one and the one in use. Nothing reads this file. | when Robert says |
+| `public/cards/shadow.webp` | The old portrait picture of the planned Shadow plate. Nothing reads it since the tool went live; the plate uses `shadow-live.webp`. `node scripts/build-card-art.mjs shadow` still paints it. | when Robert says |
+| `plans/2026-12-03__shadow-planner/browser` | Profile and temp files of the hidden test Chrome of `scripts/probe.mjs`. Git ignores it. The script makes a new one. | after Phase 1 is accepted |
+| `plans/2026-12-03__shadow-planner/screenshots` | Pictures of the Phase 1 browser checks and of the plate picture. | after Phase 1 is accepted |
+| `plans/2026-12-03__shadow-planner/logs` | Dev server log, build log and the logs of the browser checks. Git ignores it. | after Phase 1 is accepted |
+| `plans/2026-12-03__shadow-planner/checks` | The browser checks of Phase 1, run by `scripts/probe.mjs`. | keep while the tool is built |
+| `plans/2026-12-03__shadow-planner/scripts/probe.mjs` | Drives a hidden Chrome for the browser checks. | keep while the tool is built |
+| `plans/2026-12-03__shadow-planner/ledger.md` | The build record: each task, its tests and every decision I made. | keep while the tool is built |
+
 ### The Cesium shadow fix (`plans/2026-12-03__shadow-planner/cesium-shadow-fix/`)
 
 Keep: `cesium-9641-offscreen-terrain-shadows.patch` (the fix), `README.md`, `index.html`,

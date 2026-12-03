@@ -44,6 +44,18 @@ export const tools: Tool[] = [
       'It also shows how far that filter lands from your target and what every other strength would give you, so you can see your options at a glance.',
       'Pick your aircraft or camera and the list narrows to the filters sold for it. Every other strength stays one tap away.'
     ]
+  },
+  {
+    id: 'shadow',
+    path: '/shadow',
+    label: 'Shadow Planner',
+    note: 'See where the shadows fall at the hour you want to be there.',
+    art: '/cards/shadow-live.webp',
+    about: [
+      'Pick a spot and a time. The planner shows where the sun stands and which way a shadow falls there, and how long it is for a thing of your height.',
+      'Flat ground is the simple answer and needs no download. Mountains, the next step, will load the height data for the place, a few megabytes, and then know when a ridge hides the sun: it will tell you the hours of direct sun at your spot.',
+      'It does not know trees, buildings or clouds. Times in the mountains are good to a few minutes.'
+    ]
   }
 ]
 
@@ -55,12 +67,6 @@ export const tools: Tool[] = [
 export type PlannedTool = Pick<Tool, 'id' | 'label' | 'note' | 'art'>
 
 export const plannedTools: PlannedTool[] = [
-  {
-    id: 'shadow',
-    label: 'Shadow Planner',
-    note: 'See where the shadows fall at the hour you want to be there.',
-    art: '/cards/shadow.webp'
-  },
   {
     id: 'moon',
     label: 'Moon and Darkness',
