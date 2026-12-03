@@ -39,3 +39,4 @@ Final: minor (deferred): onMapReady has no catch when the map layers fail to loa
 Final: minor (deferred): AGENTS.md says location and date belong to solar.vue; they are now in useLaunchSite and useFollowedDate.
 Final: minor (deferred): public/cards/shadow.webp and shadow-plate.webp ship unused (waiting for Robert's yes in CLEANUP.md).
 Final: minor (deferred): recommendation — a zoom hint when the shadow arrow is too short to see.
+Decision (Robert, 2026-12-03): no meteoblue; only OpenWeather (plus the keyless Open-Meteo Sky line). The key is entered in the existing settings drawer (Menu → Settings → "Weather API key"), shared with Solar; checked on /shadow (screenshots/settings-key-on-shadow.png). Plan Task 27 dropped; spec decision 3 and section 13.4 rewritten.

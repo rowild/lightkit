@@ -20,6 +20,8 @@ into "Can go" and the next `fin-patch` removes that row's file.
 | `public/cards/shadow.webp` | The old portrait picture of the planned Shadow plate. Nothing reads it since the tool went live; the plate uses `shadow-live.webp`. `node scripts/build-card-art.mjs shadow` still paints it. | when Robert says |
 | `plans/2026-12-03__shadow-planner/checks/final-fixes.mjs` | Browser check of the final review fixes, for `scripts/probe.mjs`. | after Phase 1 is accepted |
 | `plans/2026-12-03__shadow-planner/screenshots/final-fixes-1440-light.png` | Screenshot of that check. | after Phase 1 is accepted |
+| `plans/2026-12-03__shadow-planner/checks/settings-key.mjs` | Browser check: the OpenWeather key field opens on /shadow. | after Phase 1 is accepted |
+| `plans/2026-12-03__shadow-planner/screenshots/settings-key-on-shadow.png` | Screenshot of that check. | after Phase 1 is accepted |
 | `plans/2026-12-03__shadow-planner/browser` | Profile and temp files of the hidden test Chrome of `scripts/probe.mjs`. Git ignores it. The script makes a new one. | after Phase 1 is accepted |
 | `plans/2026-12-03__shadow-planner/screenshots` | Pictures of the Phase 1 browser checks and of the plate picture. | after Phase 1 is accepted |
 | `plans/2026-12-03__shadow-planner/logs` | Dev server log, build log and the logs of the browser checks. Git ignores it. | after Phase 1 is accepted |

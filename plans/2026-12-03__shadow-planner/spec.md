@@ -366,14 +366,9 @@ See also section 13 (weather), which is not part of the ladder.
 2. **Imagery in the 3D view.** Default: EOX Sentinel-2 cloudless 2017 (10 m per
    pixel, CC BY 4.0, offline allowed). Sharper for Austria later: basemap.at
    Orthofoto (CC BY 4.0). This goes into `BACKLOG.md`, not into this plan.
-3. **meteoblue: point data only, or also its map?** Asked for on 2026-12-03:
-   "Optional weather overlay (openweather, meteoblue)". The check showed that
-   meteoblue's map tiles are not in the free plan (Enterprise only, from
-   100 EUR a month, 200 credits per tile, no caching). Planned (A): meteoblue
-   gives the Sky line with the user's own free key; the weather **map** comes
-   from OpenWeather and shows now. Alternative (B): also build the meteoblue
-   cloud map for the chosen time, for users who have a meteoblue Maps key.
-   Recommended: A. B can not be tested without such a key.
+3. ~~meteoblue~~ — decided 2026-12-03 by Robert: "We will NOT use meteoblue! Only
+   openweather". The OpenWeather key is entered in the settings drawer, as on
+   the Solar Planner.
 4. **Should the Cesium fix go into the app?** Only if Phase 4 is built and the
    spike confirms it on real terrain. Offering it to the Cesium project is in
    `BACKLOG.md` under "Nice to have / nice to do".
@@ -388,12 +383,10 @@ Facts and sources: `research/weather-overlay.md`.
 |---|---|---|---|
 | **Sky line** in the reading card | Open-Meteo forecast | none | the hour of the chosen time; 16 days ahead |
 | **Weather map** on the shadow map | OpenWeather tiles (clouds, rain, pressure, temperature) and the wind field, as on the solar page | the OpenWeather key of the settings drawer; wind needs none | **now** only |
-| **meteoblue Sky line** | meteoblue Forecast API, package `clouds-3h` | the user's own meteoblue key | the 3 hours of the chosen time; 7 days ahead |
 
 Why this split: a pilot who plans tomorrow 15:00 needs the forecast **for
 15:00**. Only point forecasts give that for free. The free map tiles of
-OpenWeather show the present state. meteoblue's map can show a chosen time, but
-it is a paid product.
+OpenWeather show the present state. meteoblue is not used (decision 3).
 
 ### 13.2 The Sky line
 
@@ -423,21 +416,16 @@ it is a paid product.
 - While a layer is on and the needle is not live, a chip says
   `Weather map shows now`.
 
-### 13.4 meteoblue
+### 13.4 The OpenWeather key
 
-- A second, optional key in the settings drawer (`METEOBLUE_API_KEY` in
-  `localStorage`; it stays in the browser).
-- The free key holds about 1,250 requests in its one year. So LightKit asks
-  meteoblue only when the user taps `Ask meteoblue`, and keeps the answer for
-  6 hours per spot (`dpt:shadow-sky-meteoblue`).
-- A valid meteoblue answer wins over Open-Meteo for the Sky line, and the row
-  names meteoblue beside the data, as its terms ask.
-- It adds a real fog probability. Its steps are 3 hours, its range 7 days.
-- meteoblue map tiles: not built (open decision 3).
+- There is one key field: the settings drawer of every tool (Menu → Settings →
+  "Weather API key", `localStorage` `OWM_API_KEY`). The Shadow Planner uses the
+  same key as the Solar Planner. No second field is built.
+- Without a key, the weather menu asks for it, as on the Solar Planner. Wind
+  and the Sky line work without a key.
 
 ### 13.5 Credits
 
 - Open-Meteo: `Cloud forecast: Open-Meteo (CC BY 4.0)` in the attribution
   dialog while the forecast is on, and the link beside the Sky line.
 - OpenWeather: as on the solar page.
-- meteoblue: the name and link beside the Sky line.

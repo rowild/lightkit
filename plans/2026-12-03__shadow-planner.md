@@ -18,7 +18,7 @@
 | 2 | **Mountains**: height data, sun or shade for the spot, sun hours, shadow mask on the map | 8–13 | fin-patch, stop, show Robert |
 | 3 | **3D view**: the terrain and the calculated shadow as a three.js scene | 14–18 | fin-patch, stop, show Robert |
 | 4 | **Globe** (optional): CesiumJS. Starts with a spike and a go/no-go from Robert | 19–23 | decided by the spike |
-| 5 | **Weather** (optional): a cloud line for the chosen time, the weather map on the shadow map, meteoblue with the user's own key | 24–28 | fin-patch, stop, show Robert |
+| 5 | **Weather** (optional): a cloud line for the chosen time, the weather map on the shadow map with the user's OpenWeather key | 24, 25, 26, 28 | fin-patch, stop, show Robert |
 
 Each phase is working software by itself. Do not start a phase before Robert has seen the one before it. Phase 5 does not need Phases 2 to 4: it can run at any time after Phase 1. Robert says when.
 
@@ -28,7 +28,7 @@ Each phase is working software by itself. Do not start a phase before Robert has
 - Read `AGENTS.md` before touching a component. Its rules bind: `.tap` rules, no `title` attribute (use `v-tooltip`), secondary text behind an ⓘ in `InfoModal`, type role classes, `--color-ink*` colours, theme on `data-theme`.
 - Anything centred is centred exactly. Measure it in the browser (under 0.5 px) before saying it is done.
 - No new npm dependency in Phases 1 to 3 and in Phase 5.
-- Secrets: never open, print, log or commit a key or a token (OpenWeather, meteoblue, Cesium ion). Name the variable or the storage key only. A URL that holds a key is never logged.
+- Secrets: never open, print, log or commit a key or a token (OpenWeather, Cesium ion). Name the variable or the storage key only. A URL that holds a key is never logged.
 - Sun position only from `useSun().getSunPosition()`. Day span and segments only from `useSun().getSolarSegments()`.
 - Constants only from `app/utils/shadow/constants.ts` (spec 7.1). No magic numbers elsewhere.
 - Persisted keys (through `usePersistedRef`, so they get the `dpt:` prefix): `shadow-level` (`'flat' | 'terrain'`, default `'flat'`), `shadow-height` (number, default 2). Values are clamped on read: a bad level becomes `'flat'`, a bad height becomes 0 to 120.
@@ -44,7 +44,7 @@ Each phase is working software by itself. Do not start a phase before Robert has
 
 1. Task 7 runs `node scripts/build-card-art.mjs shadow`, which **overwrites** `public/cards/shadow.webp` (the plate picture grows from 480 × 640 to 1200 × 1000).
 2. Tasks 4 and 26 change `app/components/LocationPicker.vue`, which the Solar Planner uses.
-3. Task 27 changes `app/components/ApiKeyModal.vue` (the settings drawer of every tool). It also needs a meteoblue key that **Robert** creates; the task waits for it.
+3. ~~Task 27 (meteoblue)~~ is dropped (Robert, 2026-12-03: "We will NOT use meteoblue"). Phase 5 uses only the OpenWeather key that already sits in the settings drawer (Menu → Settings → "Weather API key"); `ApiKeyModal.vue` does not change.
 
 ## Review Focus
 
@@ -88,14 +88,13 @@ app/composables/
   useFollowedDate.ts    the date that follows today (moved out of solar.vue)
   useShadowTerrain.ts   Mountains state: ask, load, ready; spot day; mask
   useShadowSky.ts       the cloud forecast for the spot: on/off, fetch, cache (Phase 5)
-  useMeteoblueKey.ts    the user's meteoblue key, like useApiKey.ts (Phase 5)
 app/data/basemaps.ts    the basemap list (moved out of LocationPicker.vue)
 app/components/shadow/
   ShadowBar.vue  ShadowReading.vue  ShadowLoadDialog.vue  AboutShadow.vue  ShadowStage.vue
 app/components/home/ShadowOmen.vue
 app/pages/shadow.vue
 test/shadow-*.spec.ts
-test/fixtures/open-meteo-sky.json, test/fixtures/meteoblue-clouds-3h.json   real answers, cut short (Phase 5)
+test/fixtures/open-meteo-sky.json   a real answer, cut short (Phase 5)
 ```
 
 ---
@@ -1308,15 +1307,14 @@ These are fixed by what GEO-MOVER taught (research section 5) and by the spec (s
 
 Independent of Phases 2 to 4. Read spec section 13 and `plans/2026-12-03__shadow-planner/research/weather-overlay.md` first.
 
-Three parts. Each is useful by itself.
+Two parts. Each is useful by itself. The OpenWeather key is the one in the settings drawer (Menu → Settings → "Weather API key"), shared with the Solar Planner; no new key field is built.
 
 | Part | Source | Key | Shows |
 |---|---|---|---|
 | **Sky line** (Tasks 24, 25) | Open-Meteo forecast | none | the cloud forecast at the spot **for the chosen time**: hourly, 16 days |
 | **Weather map** (Task 26) | the app's existing layers: OpenWeather tiles, and the wind field | the OpenWeather key from the settings drawer (wind: none) | clouds, rain, wind, pressure and temperature of **now** on the shadow map |
-| **meteoblue sky line** (Task 27) | meteoblue Forecast API, package `clouds-3h` | the user's own meteoblue key | low cloud and fog probability for the chosen time: 3-hour steps, 7 days |
 
-Not built: **meteoblue map tiles.** They need a paid Maps API plan (Enterprise, 200 credits per tile, no caching). Task 28 puts the facts into `BACKLOG.md`.
+Not used: **meteoblue** (Robert, 2026-12-03). The research stays in `research/weather-overlay.md` for the record.
 
 ### Task 24: Sky math
 
@@ -1326,11 +1324,11 @@ Not built: **meteoblue map tiles.** They need a paid Maps API plan (Enterprise, 
 - Test: `test/shadow-sky.spec.ts`
 
 **Interfaces:**
-- Produces, in `constants.ts`: `SKY_CLEAR_BELOW = 30`, `SKY_BLOCKED_FROM = 70`, `SKY_FOG_PROBABILITY = 50`, `SKY_FOG_VISIBILITY_M = 1000`, `SKY_CACHE_MS = 3_600_000`, `SKY_CACHE_SPOTS = 20`, `SKY_DEBOUNCE_MS = 400`, `SKY_METEOBLUE_CACHE_MS = 21_600_000`, `SKY_METEOBLUE_SPOTS = 5`.
+- Produces, in `constants.ts`: `SKY_CLEAR_BELOW = 30`, `SKY_BLOCKED_FROM = 70`, `SKY_FOG_PROBABILITY = 50`, `SKY_FOG_VISIBILITY_M = 1000`, `SKY_CACHE_MS = 3_600_000`, `SKY_CACHE_SPOTS = 20`, `SKY_DEBOUNCE_MS = 400`.
 - Produces, in `sky.ts`:
 
 ```ts
-export type SkySource = 'open-meteo' | 'meteoblue'
+export type SkySource = 'open-meteo'
 export interface SkySample {
   start: number                   // epoch ms, the first instant of the step
   end: number                     // epoch ms, the first instant after the step
@@ -1515,7 +1513,7 @@ Decisions:
 - The Sky row in `ShadowReading.vue`, a `.row-kv` under the shadow lines, label `Sky`:
   - `off`: a text button `Show the cloud forecast` (emits `update:sky-enabled`, `true`).
   - `loading`: `Loading the forecast…`
-  - `ready`: `skyText`, then the source as a link in secondary type: `Open-Meteo` → `https://open-meteo.com/`, or `meteoblue` → `https://www.meteoblue.com/` (Task 27).
+  - `ready`: `skyText`, then the source as a link in secondary type: `Open-Meteo` → `https://open-meteo.com/`.
   - `none`: `No forecast for this time`
   - `error`: `No forecast (no connection)` and a text button `Retry` (emits `sky-retry`).
   - In every state but `off`: a small icon button at the row's end, tooltip `Hide the cloud forecast` (emits `update:sky-enabled`, `false`). Its icon is centred exactly; measure it.
@@ -1569,55 +1567,20 @@ Decisions:
   - The attribution dialog names the weather source while a layer is on.
 - [ ] **Step 4:** Commit: `feat(shadow): the weather map on the shadow map, with its own choice`
 
-### Task 27: meteoblue for the Sky line (the user's own key)
+### Task 27: dropped
 
-meteoblue gives what Open-Meteo does not: a fog probability, and its own model for the Alps. The free key holds about 1,250 requests in its one year, so the app asks meteoblue **only on a tap**.
-
-**This task waits for Robert** (permission 3): he creates a free key at meteoblue and pastes it into the settings drawer of his own browser. The agent never sees the key. If the account offers "Origin/Referrer protection", Robert allows `https://lightkit.pages.dev` and `http://localhost:4000`.
-
-**Files:**
-- Create: `app/composables/useMeteoblueKey.ts`, `test/fixtures/meteoblue-clouds-3h.json`
-- Modify: `app/utils/shadow/sky.ts`, `test/shadow-sky.spec.ts`, `app/composables/useShadowSky.ts`, `app/components/ApiKeyModal.vue`, `app/layouts/default.vue`, `app/components/shadow/ShadowReading.vue`, `app/components/shadow/AboutShadow.vue`
-
-**Interfaces:**
-- Produces:
-  - `useMeteoblueKey()`: the same shape as `useApiKey()` (`apiKey`, `restore`, `setApiKey`, `clearApiKey`), `localStorage` key `METEOBLUE_API_KEY`, `useState` key `meteoblue-api-key`.
-  - `meteoblueSkyUrl(lat: number, lng: number, key: string): string` → `https://my.meteoblue.com/packages/clouds-3h?lat=<4 decimals>&lon=<4 decimals>&format=json&apikey=<encodeURIComponent(key)>`.
-  - `parseMeteoblue(json: unknown, fetchedAt: number): SkySeries` with `source: 'meteoblue'`. It reads the 3-hour block of the answer: `lowclouds` → `low`, `midclouds` → `mid`, `highclouds` → `high`, `totalcloudcover` → `total`, `fog_probability` → `fogProbability`, `visibility` → `visibility`. It throws an `Error` whose message starts with `meteoblue` on an answer without that block.
-  - `useShadowSky` returns two more members: `meteoblue: { available: ComputedRef<boolean>; status: Ref<'idle' | 'loading' | 'refused' | 'empty' | 'error'>; ask(): void }`.
-
-Not verified, because no key was at hand on 2026-12-03 (research file, "Not verified"). **The first real answer decides**, not this plan:
-- the name of the 3-hour block (expected: `data_3h`) and the format of its `time` entries;
-- whether a time stamp names the start or the end of its 3 hours (read https://docs.meteoblue.com/en/weather-apis/forecast-api/overview and write the answer as a comment in `parseMeteoblue`);
-- the status codes for a refused key and for used-up credits.
-
-Decisions:
-- A request leaves only when the user taps `Ask meteoblue` in the Sky row. The button shows when a key is stored and the forecast is on.
-- The answer is cached in `localStorage` under `dpt:shadow-sky-meteoblue`: a JSON object from `spotKey` to `SkySeries`, at most `SKY_METEOBLUE_SPOTS` spots, each valid for `SKY_METEOBLUE_CACHE_MS`. A stored value that does not parse, or has the wrong shape, is ignored (Review Focus 6).
-- While a valid meteoblue series for the spot has a sample for `instant`, the Sky line uses it and names `meteoblue` as the source, beside the text (meteoblue terms 9.05: a visible reference close to the data). Else the line uses Open-Meteo.
-- meteoblue's status under the row, only when it is not `idle`: `refused` → `meteoblue did not accept the key`; `empty` → `meteoblue has no requests left`; `error` → `No answer from meteoblue`. The Open-Meteo line stays in each case.
-- The URL holds the key: never log it, never put it into an error text or a screenshot of the Network panel.
-- `ApiKeyModal.vue`: a second field `meteoblue key (optional)` under the OpenWeather key, with the same save and clear behaviour, fed from `default.vue`. Its help text sits behind the modal's ⓘ: `With a meteoblue key the Sky line can ask meteoblue for low cloud and fog. A free key holds about 1,250 requests in one year, so LightKit asks only when you tap "Ask meteoblue". The key stays in this browser.`
-- `AboutShadow.vue`: add `meteoblue answers in steps of three hours, for seven days.`
-
-- [ ] **Step 1:** Add tests for `meteoblueSkyUrl` (4 decimals; a key `a b&c` arrives as `a%20b%26c`) and run them: FAIL. Implement: PASS.
-- [ ] **Step 2:** Build `useMeteoblueKey.ts` and the settings field. Browser: save a dummy key `test`, reload, it is still there; clear it; the OpenWeather key is untouched in both steps.
-- [ ] **Step 3 (with Robert):** Robert saves his key and taps `Ask meteoblue` at 47° N, 11° E. Copy the **response body** from the Network panel into `test/fixtures/meteoblue-clouds-3h.json`. Before saving, search the body for the key; it must not be inside. Cut the arrays to 16 entries.
-- [ ] **Step 4:** Write the `parseMeteoblue` tests against the fixture (16 samples; each 3 hours long; `source` `meteoblue`; `low` and `fogProbability` are numbers from 0 to 100; a broken answer throws `/^meteoblue/`). FAIL, implement, PASS.
-- [ ] **Step 5:** Finish `useShadowSky` and the row. `npm test`: all pass.
-- [ ] **Step 6:** Browser, with Robert: one tap sends one request; a second tap within 6 hours at the same spot sends none; the row names `meteoblue`; a time 8 days ahead falls back to Open-Meteo; with the dummy key `test` the row says `meteoblue did not accept the key` and the Open-Meteo line stays.
-- [ ] **Step 7:** Commit: `feat(shadow): ask meteoblue for low cloud and fog with your own key`
+meteoblue is not used (Robert, 2026-12-03). The task number stays free so the other numbers do not move.
 
 ### Task 28: Close Phase 5
 
-- [ ] **Step 1:** `AGENTS.md`, section Shadow Planner: add product rule 9 of the spec; the three weather parts and their sources; the stored keys (`dpt:shadow-sky`, `dpt:shadow-weather-layer`, `dpt:shadow-sky-meteoblue`, `METEOBLUE_API_KEY`); "meteoblue only on a tap"; "the weather map shows now and says so"; `LocationPicker`'s `weatherStorageKey` and `weather-layer`.
-- [ ] **Step 2:** `README.md`: one feature bullet for the cloud forecast and the weather map on the Shadow Planner; in Requirements, name the optional meteoblue key beside the OpenWeather key.
-- [ ] **Step 3:** `BACKLOG.md`, two new items, each with a pointer to `plans/2026-12-03__shadow-planner/research/weather-overlay.md`: "meteoblue cloud map for the chosen time (needs a meteoblue Maps API plan: Enterprise, 200 credits per tile, tiles may not be cached)" and "OpenWeather cloud map for the chosen time (Weather Maps 2.0, layer `CL`, needs the Developer plan)".
+- [ ] **Step 1:** `AGENTS.md`, section Shadow Planner: add product rule 9 of the spec; the three weather parts and their sources; the stored keys (`dpt:shadow-sky`, `dpt:shadow-weather-layer`; the OpenWeather key is the shared `OWM_API_KEY`); "the weather map shows now and says so"; `LocationPicker`'s `weatherStorageKey` and `weather-layer`.
+- [ ] **Step 2:** `README.md`: one feature bullet for the cloud forecast and the weather map on the Shadow Planner; in Requirements, say that the weather map uses the same OpenWeather key as the Solar Planner.
+- [ ] **Step 3:** `BACKLOG.md`, one new item, with a pointer to `plans/2026-12-03__shadow-planner/research/weather-overlay.md`: "OpenWeather cloud map for the chosen time (Weather Maps 2.0, layer `CL`, needs the Developer plan)".
 - [ ] **Step 4:** `npm test`, `npm run generate`. Run the `rowild-fin-patch` skill. Stop. Tell Robert that Phase 5 is ready to look at.
 
 ---
 
 ## Self-review notes
 
-- Spec coverage: section 3 → Phases 1 to 4; section 4 rules → Task 7 (copied to `AGENTS.md`) and enforced in Tasks 6, 12, 17; section 5 → Tasks 6, 12, 17; section 6 → Tasks 3, 6; section 7 → Tasks 2, 8, 9, 10, 11; section 8 → Tasks 9, 12; section 9 → Tasks 14 to 17; section 10 → Tasks 19 to 23; section 11 → every task and Task 13; section 13 (weather) → Tasks 24 to 28, rule 9 → Tasks 25 and 28.
+- Spec coverage: section 3 → Phases 1 to 4; section 4 rules → Task 7 (copied to `AGENTS.md`) and enforced in Tasks 6, 12, 17; section 5 → Tasks 6, 12, 17; section 6 → Tasks 3, 6; section 7 → Tasks 2, 8, 9, 10, 11; section 8 → Tasks 9, 12; section 9 → Tasks 14 to 17; section 10 → Tasks 19 to 23; section 11 → every task and Task 13; section 13 (weather) → Tasks 24, 25, 26 and 28 (27 dropped), rule 9 → Tasks 25 and 28.
 - Names used across tasks: `FlatShadow`, `ShadowDay`, `TilePlan`, `DemSource`, `DemPlan`, `DemGrid`, `Observer`, `SpotState`, `SpotDay`, `MaskRequest`, `ShadowEngine`, `TerrainMeshRequest`, `TerrainMesh`, `ImageryPlan`, `ShadowMapLayers`, `ShadowScene`, `TerrainStatus`, `SkySample`, `SkySeries`, `SkyReading`, `SkyStatus`.
