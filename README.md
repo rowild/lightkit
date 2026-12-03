@@ -18,7 +18,7 @@ The toolkit helps identify golden- and blue-hour windows for a selected place an
 - Current conditions and five-day forecast data from OpenWeatherMap
 - Wind, gust, cloud cover, precipitation, humidity, six-hour pressure trend,
   visibility, fog risk, air quality, source time and flyability indicators
-- Shadow Planner: drag through the day and see where the sun stands, which way a shadow falls and how long it is for a thing of your height, drawn on the map. Mountains loads the height data for the place (about 5 MB, then offline) and tells you when a ridge hides the sun: in sun or in shade, the hours of direct sun, and the mountain shadows on the map
+- Shadow Planner: drag through the day and see where the sun stands, which way a shadow falls and how long it is for a thing of your height, drawn on the map. Mountains loads the height data for the place (about 5 MB, then offline) and tells you when a ridge hides the sun: in sun or in shade, the hours of direct sun, and the mountain shadows on the map. The 3D view shows the same ground and calculated shadow from any side, with satellite pictures
 - ND-filter calculator: enter the exposure your camera meters and the frame rate you want, and it tells you which filter to fit
 - Gear list of 20 aircraft and 30 camera bodies, each with a cited source, narrowing the filter choice to what is sold for your model
 - Each tool has its own URL, so it can be bookmarked and shared

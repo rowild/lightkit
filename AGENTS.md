@@ -658,7 +658,8 @@ each remembered (`dpt:sky-bow`, `dpt:sky-planet`). Spec:
 ## Shadow Planner
 
 `/shadow`. The plan is `plans/2026-12-03__shadow-planner.md`, the design is
-`plans/2026-12-03__shadow-planner/spec.md`. Phase 1 (Flat) is built.
+`plans/2026-12-03__shadow-planner/spec.md`. Phases 1 (Flat), 2 (Mountains) and
+3 (3D view) are built.
 
 ### Product rules
 
@@ -738,6 +739,34 @@ each remembered (`dpt:sky-bow`, `dpt:sky-planet`). Spec:
     PVGIS. At CPU 4× slower: horizon 70 ms, drag mask (128 cells) 97 ms, rest
     mask (384 cells) about 760 ms. DevTools CPU throttling does not reach a
     worker: time the worker's code on the main thread.
+*   **The 3D view (Phase 3)** is `ShadowStage.vue` (a full-screen dialog like
+    the sky view) and `scene3d.ts` (three.js, reached only through `import()`,
+    so the 576 KB of three.js stay out of the page's chunk). **No three.js
+    shadow map: the mask is the shadow** (rule 1). Each ring is one
+    `ShaderMaterial`: imagery × `mix(0.55, 1.0, max(dot(n, sun), 0))` ×
+    `mix(1.0, 0.45, shade)`, × 0.35 with the sun down.
+*   **Render on demand.** One frame after a control change, a setter or a
+    resize; nothing while nothing moves (measured: 0 draw calls in 3 s idle).
+    `dispose()` frees every geometry and texture, the renderer and its context
+    (`forceContextLoss`).
+*   The meshes come from the worker (`mesh3d.ts`, `engine.mesh()`), in km, x
+    east, y up, z south, the spot's ground at the origin, the far ground
+    dropped by the earth's curve. Near: 512 quads per edge (384 on a coarse
+    pointer) and a 200 m skirt. Far: 256 quads with a hole of ±4.5 km, drawn
+    with `polygonOffset` so the near ring wins where they overlap. Normals come
+    from the terrain triangles only (`terrainIndexCount`).
+*   Imagery: Sentinel-2 cloudless 2017 by EOX (`imagery.ts`), zoom 14 near and
+    11 far at latitude 47, 6 tiles at a time into `shadow-imagery`; a missing
+    tile is a flat `#3a4a3f` square. Credit: `Imagery: Sentinel-2 cloudless by
+    EOX IT Services GmbH (contains modified Copernicus Sentinel data 2017)`,
+    short under the stage's bar, whole behind its ⓘ. The height grid is larger
+    than its picture: the shader does not draw a ring where it has no picture.
+*   The far ring's mask (`MASK_SIZE_FAR`, 192 cells) is asked only at rest and
+    only while the stage is open (`useShadowTerrain({ stage })`).
+*   Measured on 2026-12-04 (desktop, Chrome): a new place opens in about 2 s
+    after Load, a saved one in 0.5 s; on the real build the heap grows 8.9 %
+    over 10 openings and 2.9 % over the next 10. No phone was measured yet
+    (`plans/2026-12-03__shadow-planner/measurements/phase-3-phone.md`).
 
 ## Routing
 

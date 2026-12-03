@@ -11,6 +11,10 @@
       does not know trees, buildings, clouds or ground farther away than 40 km.
     </p>
     <p class="t-body-sm">
+      The 3D view shows the same ground and the same calculated shadow from any
+      side. It adds the satellite pictures of the place, about 1.5 MB.
+    </p>
+    <p class="t-body-sm">
       The times are good to a few minutes. Plan with a little room on either side.
     </p>
   </div>

@@ -57,8 +57,16 @@ already — noted against each so nobody starts from scratch.
       shadow arrow. **Phase 2 (Mountains) built on 2026-12-03** on the same
       branch: sun or shade for the spot, sun hours and the shadow mask on the
       map, checked against PVGIS (`plans/2026-12-03__shadow-planner/
-      measurements/phase-2-validation.md`). The box stays open until the 3D
-      view (Phase 3) is built.
+      measurements/phase-2-validation.md`). **Phase 3 (3D view) built on
+      2026-12-04** on the same branch. The box stays open until Robert has
+      decided about the Globe (Phase 4, spec section 12) and the weather
+      (Phase 5).
+
+- [ ] **Sharper 3D pictures inside Austria: basemap.at Orthofoto.** The 3D
+      view uses Sentinel-2 cloudless (10 m per pixel, summer 2017). basemap.at
+      has an orthophoto of about 0.3 m per pixel for Austria, free with a
+      credit. It would need its own tile plan (it is a different grid) and a
+      rule for places at the border.
 
 - [ ] **Cookie settings.** Note that the app currently sets **no cookies at
       all** — everything it remembers lives in `localStorage` under the `dpt:`
