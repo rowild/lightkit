@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.0.20] - 2026-12-03
+
+### Added
+
+- **The Shadow Planner, step one: Flat.** Pick a spot and a moment on the day
+  bar. The map shows where the sun stands and where the shadow of a person, a
+  tree or a drone falls on flat ground, with its length and direction. The
+  needle follows the clock on today; "Now" brings it back. The start page has
+  a new Shadow Planner card. Mountains come in the next step.
+- **The Solar Planner and the Shadow Planner share the spot,** so a place picked
+  in one tool is open in the other.
+
 ## [0.0.19] - 2026-12-03
 
 ### Changed
