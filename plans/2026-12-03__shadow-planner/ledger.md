@@ -86,3 +86,7 @@ Phase 3 start: Robert said "go on with Phase 3" (2026-12-03). BASE bccf9e9.
 Task 14: Ruling: TerrainMesh gets a `terrainIndexCount` — the scene computes normals from the terrain triangles only, so the 200 m skirt does not bend the light at the edge — none, one more number in the answer.
 Task 14: Ruling: both rings take `baseHeight` from the ground at the spot (near grid, else far), not only the far one — the two rings then always meet at the same zero — none.
 Task 14: Ruling: engine.mesh() answers null when new grids arrived meanwhile (same generation rule as the horizon) — a stale mesh never reaches the scene — none.
+Task 14: complete (commits bccf9e9..356103e, tests: npx vitest run → 282/282).
+Task 15: EOX checked 2026-12-03: 200, 13200 bytes, CORS echoes https://lightkit.pages.dev.
+Task 15: Ruling: imagery.ts also holds estimateImageryBytes, missingImagery and loadImageryRing (the plan names the 3D button's byte sum and the 6-at-a-time load but no function) — the stage stays thin — none.
+Task 15: Ruling: the 6 parallel loads and the #3a4a3f fill sit in the IMAGERY object, next to the source they belong to, as DEM_SOURCES does — none.
