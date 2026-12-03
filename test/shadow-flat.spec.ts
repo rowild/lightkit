@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clampHeight, compassPoint, destination, flatShadow, shadowBearing } from '../app/utils/shadow/flat'
+import { clampHeight, clampLevel, compassPoint, destination, flatShadow, shadowBearing } from '../app/utils/shadow/flat'
 
 describe('flatShadow', () => {
   it('gives the length of a shadow on flat ground', () => {
@@ -57,5 +57,15 @@ describe('clampHeight', () => {
     expect(clampHeight(-4)).toBe(0)
     expect(clampHeight('banana')).toBe(2)
     expect(clampHeight(NaN)).toBe(2)
+  })
+})
+
+describe('clampLevel', () => {
+  it('keeps only a step that exists', () => {
+    expect(clampLevel('terrain')).toBe('terrain')
+    expect(clampLevel('flat')).toBe('flat')
+    expect(clampLevel('3d')).toBe('flat')
+    expect(clampLevel(null)).toBe('flat')
+    expect(clampLevel(7)).toBe('flat')
   })
 })

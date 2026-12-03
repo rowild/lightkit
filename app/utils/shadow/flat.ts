@@ -62,3 +62,9 @@ export const clampHeight = (value: unknown): number => {
   if (typeof value !== 'number' || !Number.isFinite(value)) return HEIGHT_DEFAULT_M
   return Math.min(HEIGHT_MAX_M, Math.max(HEIGHT_MIN_M, value))
 }
+
+/** The steps of the ladder that this version can show. */
+export type ShadowLevel = 'flat' | 'terrain'
+
+/** A stored step: only 'terrain' stays, everything else is 'flat'. */
+export const clampLevel = (value: unknown): ShadowLevel => value === 'terrain' ? 'terrain' : 'flat'

@@ -1,0 +1,167 @@
+<template>
+  <!-- The solar page's grid: on a phone the bar, the map and the reading stack
+       in that order and fill the screen; from lg the map takes 7 columns on the
+       left and the bar and the reading stack in 5 on the right. -->
+  <main class="flex flex-col gap-3 sm:gap-4 lg:grid lg:grid-cols-12 lg:gap-6 items-stretch grow min-h-0 h-0">
+
+    <div class="contents lg:order-2 lg:col-span-5 lg:flex lg:flex-col lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pr-2 lg:pb-1 lg:gap-4">
+      <div class="order-1 shrink-0 animate-panel">
+        <ClientOnly>
+          <ShadowBar
+            :day="day"
+            :instant="instant"
+            :live="live"
+            @update:instant="onPick"
+            @dragging="onDragging"
+            @now="goLive"
+          />
+        </ClientOnly>
+      </div>
+
+      <div class="order-3 shrink-0 animate-panel">
+        <ClientOnly>
+          <ShadowReading
+            :sun="sun"
+            :shadow="shadow"
+            :height="heightValue"
+            :level="levelValue"
+            @update:height="setHeight"
+            @update:level="setLevel"
+            @open-about="aboutOpen = true"
+          />
+        </ClientOnly>
+      </div>
+    </div>
+
+    <div class="order-2 lg:order-1 lg:col-span-7 flex flex-col grow min-h-0 lg:h-full animate-panel">
+      <ClientOnly>
+        <LocationPicker
+          v-model:dateStr="dateStr"
+          :lat="lat"
+          :lng="lng"
+          :isDark="isDark"
+          :apiKey="null"
+          :weather="false"
+          @update:location="setLocation"
+          @ready="onMapReady"
+        />
+      </ClientOnly>
+    </div>
+
+    <InfoModal v-model:open="aboutOpen" title="About the Shadow Planner">
+      <AboutShadow />
+    </InfoModal>
+  </main>
+</template>
+
+<script setup lang="ts">
+/**
+ * The Shadow Planner, Phase 1: Flat.
+ *
+ * One instant on one day at one spot. The sun's position comes from useSun, as
+ * everywhere in LightKit; the shadow on flat ground is plain math in
+ * app/utils/shadow/. The map only draws the result.
+ */
+import { computed, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue'
+import ShadowBar from '../components/shadow/ShadowBar.vue'
+import ShadowReading from '../components/shadow/ShadowReading.vue'
+import AboutShadow from '../components/shadow/AboutShadow.vue'
+import InfoModal from '../components/InfoModal.vue'
+import LocationPicker from '../components/LocationPicker.vue'
+import { useTheme } from '../composables/useTheme'
+import { useSun } from '../composables/useSun'
+import { useNow } from '../composables/useNow'
+import { usePersistedRef } from '../composables/usePersistedRef'
+import { useLaunchSite } from '../composables/useLaunchSite'
+import { useFollowedDate } from '../composables/useFollowedDate'
+import { HEIGHT_DEFAULT_M } from '../utils/shadow/constants'
+import { clampHeight, clampLevel, flatShadow, type ShadowLevel } from '../utils/shadow/flat'
+import { buildShadowDay, clampInstant, defaultInstant, isToday } from '../utils/shadow/day'
+import type { ShadowMapLayers } from '../utils/shadow/mapLayers'
+
+definePageMeta({ fitViewport: true })
+useHead({ title: 'Shadow Planner // LightKit' })
+
+const { isDark } = useTheme()
+const { dateStr, selectedDate } = useFollowedDate()
+const { lat, lng, setLocation } = useLaunchSite()
+const sunCalc = useSun()
+const now = useNow()
+
+// Stored values are clamped on every read: localStorage is user-writable.
+const height = usePersistedRef<unknown>('shadow-height', HEIGHT_DEFAULT_M)
+const level = usePersistedRef<unknown>('shadow-level', 'flat')
+const heightValue = computed(() => clampHeight(height.value))
+const levelValue = computed(() => clampLevel(level.value))
+const setHeight = (value: number) => { height.value = clampHeight(value) }
+const setLevel = (value: ShadowLevel) => { level.value = clampLevel(value) }
+
+const day = computed(() => buildShadowDay(selectedDate.value, lat.value, lng.value))
+
+// The chosen moment. On today it follows the clock until the user takes the
+// needle; "Now" gives it back to the clock.
+const instant = ref(defaultInstant(day.value, selectedDate.value, lat.value, lng.value, new Date()))
+const live = ref(isToday(selectedDate.value, new Date()))
+
+const reset = () => {
+  const t = new Date()
+  instant.value = defaultInstant(day.value, selectedDate.value, lat.value, lng.value, t)
+  live.value = isToday(selectedDate.value, t)
+}
+watch([dateStr, lat, lng], reset)
+onMounted(reset)
+
+watch(now, (t) => {
+  if (live.value) instant.value = clampInstant(day.value, t.getTime())
+})
+
+const onPick = (t: number) => {
+  live.value = false
+  instant.value = t
+}
+const onDragging = (on: boolean) => {
+  if (on) live.value = false
+}
+const goLive = () => {
+  live.value = true
+  instant.value = clampInstant(day.value, Date.now())
+}
+
+const sun = computed(() => sunCalc.getSunPosition(new Date(instant.value), lat.value, lng.value))
+const shadow = computed(() => flatShadow(heightValue.value, sun.value))
+
+const azimuthAt = (time: Date | undefined) =>
+  time && !isNaN(time.getTime()) ? sunCalc.getSunPosition(time, lat.value, lng.value).azimuth : null
+const times = computed(() => sunCalc.getSolarTimes(selectedDate.value, lat.value, lng.value))
+
+const aboutOpen = ref(false)
+
+// The map's own layers, once the map exists.
+let layers: ShadowMapLayers | null = null
+let disposed = false
+const onMapReady = async (map: any) => {
+  const { createShadowMapLayers } = await import('../utils/shadow/mapLayers')
+  const created = await createShadowMapLayers(map)
+  if (disposed) { created.dispose(); return }
+  layers = created
+  drawFlat()
+}
+const flatDrawing = computed(() => ({
+  spot: { lat: lat.value, lng: lng.value },
+  sunAzimuth: sun.value.azimuth,
+  shadow: shadow.value,
+  sunriseAzimuth: azimuthAt(times.value.sunrise),
+  sunsetAzimuth: azimuthAt(times.value.sunset)
+}))
+// Read the drawing before the guard, so the effect tracks it from the start.
+const drawFlat = () => {
+  const drawing = flatDrawing.value
+  layers?.setFlat(drawing)
+}
+watchEffect(drawFlat)
+onBeforeUnmount(() => {
+  disposed = true
+  layers?.dispose()
+  layers = null
+})
+</script>
