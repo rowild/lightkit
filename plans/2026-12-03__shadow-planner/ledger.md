@@ -109,3 +109,21 @@ Task 17: Ruling: the memory check counts on the real build (serve-dist.mjs): dev
 Task 17: browser (dev, 1440×900): dialog 5.8 MB, ready 2.2 s, reopen 0.5 s without a question, 0 draw calls in 3 s idle, 104 after one turn, touch turns, offline opens, no-WebGL note and Close work, night dark with no sun. 390×844 and 844×390: buttons on screen, icons centred 0.00 px, bar tap works. Real build: three.js (576 KB) only in a chunk loaded by import(); the page chunk is 44 KB.
 Task 18: no phone connected; plans/2026-12-03__shadow-planner/measurements/phase-3-phone.md says so, with the desktop numbers and the steps for a phone. Near segments on a coarse pointer stay 384.
 Task 16, 17: complete (commits a5b23cc..e537092, tests: npx vitest run → 290/290, generate exit 0).
+Final (Phase 3): fresh reviewer (opus) over bccf9e9..ccf765d: 0 Critical, 3 Important, 3 Minor plus 4 smaller items, 5 declined to judge.
+Final: fixed the 3D view drawing a frame every second while live — sunMovedFor3d (0.05°) — "ignores a live clock tick" and "redraws for a real move…" RED→GREEN; browser 39 → 0 draw calls in 3 s idle on today; suite 293/293.
+Final: fixed a new spot while the stage is open keeping the old terrain, and loading the new place without its own question — the stage rebuilds on a spot change with a new canvas (a disposed scene's context is lost), the page clears stageApproved — browser check task17-review.mjs RED (stage stayed ready, no dialog) → GREEN (Zermatt: "Load the mountains? … 3.4 MB", then ready); suite 293/293.
+Final: fixed the mask size when the worker fails (engine cuts to 128, the size said 384/192; also skewed the 2D map since Phase 2) — size from the answer's length — "takes the mask size from the answer" RED→GREEN; suite 293/293.
+Final: fixed (re-graded Minor → Important: every first 3D opening of a keyboard user) the focus after closing a stage opened through the dialog — back to "3D view" — browser RED (body) → GREEN (3D view button).
+Final: fixed (re-graded Minor → Important: a screen reader read the clock every minute while live) — only the state is aria-live — browser RED (live text held "00:10") → GREEN.
+Final: browser after the fixes: task17-stage.mjs gives the same results (ready 1.1 s, reopen 0.3 s, 0 errors).
+Final: minor (deferred): bitmaps stay open on an interrupted opening until garbage collection (up to ~25 MB for a moment).
+Final: minor (deferred): "Load" in the 3D dialog does not restart a failed or offline Mountains load; the stage shows the failure without its own "Try again".
+Final: minor (deferred): a quick close and reopen together with an engine change could, in theory, start two builds (building flag cleared before the session check).
+Final: minor (deferred): without the Cache API the 3D dialog says "about 0.1 MB".
+Final: minor (deferred): `pool` in demLoader.ts lost its doc comment (missingPlaceBytes sits between).
+Final: minor (deferred): after a spot change in the stage, the new place's heights question names only the heights (3.4 MB); its pictures (~1.5 MB) then load without their own number.
+Final: Ruling: overlap band 4.5–5 km, where a coarse far ring can rise above the near ring in a narrow valley — stands: cosmetic, no crack seen from any tested angle — cost if wrong: a coarse patch at the near ring's edge.
+Final: Ruling: both mosaic canvases (~25 MB) stay referenced while the stage is open — stands: the textures need them; freed on close — cost if wrong: memory on an old phone.
+Final: Ruling: near mosaic over 4096 px at high latitudes — stands: three.js scales it down — cost if wrong: memory, not a wrong picture.
+Final: Ruling: the "offline" path opens the stage, which then fetches pictures if navigator.onLine lied — stands: heights are not loaded offline, so no build starts unless they are saved; rare — cost if wrong: ~1.5 MB without a question.
+Final: Ruling: a mesh request cannot be cancelled — stands: a quick close costs a few hundred ms of worker time — none for the answer.

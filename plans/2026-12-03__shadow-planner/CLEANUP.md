@@ -78,7 +78,7 @@ content is copied or summarised inside the project.
 | `plans/2026-12-03__shadow-planner/measurements/pvgis-horizon-hallstatt.json`, `measurements/task13-raw.json` | Raw data of the validation. | after Phase 2 ships |
 | `plans/2026-12-03__shadow-planner/measurements/phase-2-validation.md` | The validation results. | keep |
 | `plans/2026-12-03__shadow-planner/logs/final2-*.log`, `logs/task13-*.log`, `logs/generate-phase2.log`, `logs/measure-tiles.log` | Console output of the Phase 2 checks. Git ignores it. | after Phase 2 is accepted |
-| `plans/2026-12-03__shadow-planner/checks/task17-stage.mjs`, `task17-checks.mjs`, `task17-checks-dist.mjs`, `task17-small.mjs` | Browser checks of Task 17 (the 3D view): dialog, build, 2D against 3D, idle frames, memory, offline, no WebGL, phone sizes. | after Phase 3 is accepted |
+| `plans/2026-12-03__shadow-planner/checks/task17-stage.mjs`, `task17-checks.mjs`, `task17-checks-dist.mjs`, `task17-small.mjs`, `task17-review.mjs` | Browser checks of Task 17 (the 3D view): dialog, build, 2D against 3D, idle frames, memory, offline, no WebGL, phone sizes. | after Phase 3 is accepted |
 | `plans/2026-12-03__shadow-planner/measurements/phase-3-phone.md` | Phase 3 phone note: no phone measured yet, and the steps to do it. | keep |
 | `plans/2026-12-03__shadow-planner/scripts/serve-dist.mjs` | Serves `dist/` on port 4100 for checks of the real build. | keep |
 | `plans/2026-12-03__shadow-planner/screenshots/task17-*.png` | Pictures of the Task 17 checks (no suffix and `-2`: dev server; `-3`: the real build). | after Phase 3 is accepted |

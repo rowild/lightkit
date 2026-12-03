@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { AUTO_LOAD_LIMIT_BYTES } from '../app/utils/shadow/constants'
-import { decideLoad, durationText, mayBeSlowIn3d, nextChangeText, shadeBands, spotStateText, stageLine } from '../app/utils/shadow/terrainText'
+import { decideLoad, durationText, mayBeSlowIn3d, nextChangeText, shadeBands, spotStateText, stageLine, sunMovedFor3d } from '../app/utils/shadow/terrainText'
 import type { SpotDay } from '../app/utils/shadow/spotTimeline'
 
 describe('decideLoad (spec 8.2, 8.3)', () => {
@@ -76,5 +76,18 @@ describe('the 3D stage (spec 5, plan Task 17)', () => {
     expect(mayBeSlowIn3d({ deviceMemory: 8, hardwareConcurrency: 8 })).toBe(false)
     // Safari and Firefox do not tell the memory: no warning from a missing number.
     expect(mayBeSlowIn3d({ hardwareConcurrency: 8 })).toBe(false)
+  })
+})
+
+describe('the 3D stage redraws the sun only when it moved (review finding 1)', () => {
+  const sun = { azimuth: 180, altitude: 20 }
+  it('ignores a live clock tick', () => {
+    // One second moves the sun by about 0.004°.
+    expect(sunMovedFor3d(sun, { azimuth: 180.004, altitude: 20.001 })).toBe(false)
+  })
+  it('redraws for a real move, a first sun, and the sun setting', () => {
+    expect(sunMovedFor3d(sun, { azimuth: 180.1, altitude: 20 })).toBe(true)
+    expect(sunMovedFor3d(null, sun)).toBe(true)
+    expect(sunMovedFor3d({ azimuth: 240, altitude: -0.83 }, { azimuth: 240.001, altitude: -0.834 })).toBe(true)
   })
 })

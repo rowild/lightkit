@@ -112,7 +112,8 @@ export const useShadowTerrain = (opts: {
     try {
       const data = await e.mask({ ring: 'near', sunAzimuth: sun.azimuth, sunAltitude: sun.altitude, size, height: height.value })
       if (data === undefined || mine !== request || status.value !== 'ready') return
-      mask.value = data ? { data, size, extent: e.extent('near') } : null
+      // The answer's own size: without a worker the engine cuts every mask to MASK_SIZE_DRAG.
+      mask.value = data ? { data, size: Math.round(Math.sqrt(data.length)), extent: e.extent('near') } : null
       lastMask = { azimuth: sun.azimuth, altitude: sun.altitude, height: height.value, size }
     } catch {
       // A failed mask leaves the last one; the next change asks again.
@@ -148,7 +149,7 @@ export const useShadowTerrain = (opts: {
     try {
       const data = await e.mask({ ring: 'far', sunAzimuth: sun.azimuth, sunAltitude: sun.altitude, size: MASK_SIZE_FAR, height: height.value })
       if (data === undefined || mine !== request || status.value !== 'ready' || !stageOpen()) return
-      farMask.value = data ? { data, size: MASK_SIZE_FAR, extent: e.extent('far') } : null
+      farMask.value = data ? { data, size: Math.round(Math.sqrt(data.length)), extent: e.extent('far') } : null
       lastFar = { azimuth: sun.azimuth, altitude: sun.altitude, height: height.value }
     } catch {
       // As the near mask: the next change asks again.

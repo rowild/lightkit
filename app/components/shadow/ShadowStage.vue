@@ -24,7 +24,9 @@
             class="absolute inset-0 transition-opacity duration-500"
             :class="status === 'ready' ? 'opacity-100' : 'opacity-0'"
           >
-            <canvas ref="canvasEl" class="block w-full h-full touch-none" aria-hidden="true"></canvas>
+            <!-- A new canvas for each build: a disposed scene gives its context
+                 up (forceContextLoss), and a lost context cannot draw again. -->
+            <canvas :key="canvasKey" ref="canvasEl" class="block w-full h-full touch-none" aria-hidden="true"></canvas>
           </div>
 
           <div v-if="status !== 'ready'" class="absolute inset-0 grid place-items-center pointer-events-none" aria-live="polite">
@@ -63,9 +65,11 @@
           <!-- The same day bar and moment as the page; the state at the spot. -->
           <div class="relative z-10 flex flex-col gap-2 px-3 sm:px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] w-full max-w-2xl mx-auto">
             <div class="glass-panel rounded-xl px-3 py-2 flex items-center justify-between gap-3">
-              <p class="t-body-sm text-ink" aria-live="polite" data-stage-line>
+              <!-- Only the state is live: the clock changes every minute and
+                   would be read out every minute. -->
+              <p class="t-body-sm text-ink" data-stage-line>
                 <span class="t-num">{{ timeText }}</span>
-                <template v-if="lineText"> · {{ lineText }}</template>
+                <span aria-live="polite"><template v-if="lineText"> · {{ lineText }}</template></span>
               </p>
               <button
                 v-if="!live"
@@ -127,7 +131,7 @@ import type { ShadowEngine } from '../../utils/shadow/engine'
 import { IMAGERY } from '../../utils/shadow/imagery'
 import type { ShadowScene } from '../../utils/shadow/scene3d'
 import type { SpotDay, SpotState } from '../../utils/shadow/spotTimeline'
-import { shadeBands, stageLine } from '../../utils/shadow/terrainText'
+import { shadeBands, stageLine, sunMovedFor3d } from '../../utils/shadow/terrainText'
 
 const props = defineProps<{
   open: boolean
@@ -163,6 +167,7 @@ const rootEl = ref<HTMLElement | null>(null)
 const canvasEl = ref<HTMLCanvasElement | null>(null)
 const closeEl = ref<HTMLButtonElement | null>(null)
 const aboutOpen = ref(false)
+const canvasKey = ref(0)
 
 type Status = 'loading' | 'ready' | 'no-webgl'
 const status = ref<Status>('loading')
@@ -186,6 +191,10 @@ const waitText = computed(() => {
 const creditLine = 'Imagery © EOX (Sentinel-2 cloudless 2017) · Terrain © Mapterhorn, Mapzen'
 
 let scene: ShadowScene | null = null
+/** The sun the scene shows; a live clock tick that moves it by less draws nothing. */
+let shownSun: { azimuth: number; altitude: number } | null = null
+/** The spot the scene is built for. */
+const spotKey = () => `${props.lat},${props.lng}`
 let session = 0
 let building = false
 let controller: AbortController | null = null
@@ -202,6 +211,7 @@ const stop = () => {
   resizeObserver = null
   scene?.dispose()
   scene = null
+  shownSun = null
 }
 
 const sunAt = (t: number) => sunCalc.getSunPosition(new Date(t), props.lat, props.lng)
@@ -226,6 +236,7 @@ const build = async () => {
       import('../../utils/shadow/scene3d'),
       import('../../utils/shadow/imagery')
     ])
+    const builtFor = spotKey()
     const coarse = window.matchMedia('(pointer: coarse)').matches
     const centre = { lat: props.lat, lng: props.lng }
     const plan = imagery.planImagery(props.lat, props.lng)
@@ -236,7 +247,7 @@ const build = async () => {
       imagery.loadImageryRing(urls.near, ctrl.signal),
       imagery.loadImageryRing(urls.far, ctrl.signal)
     ])
-    if (id !== session || !canvasEl.value) return
+    if (id !== session || !canvasEl.value || builtFor !== spotKey()) return
     // New grids arrived meanwhile: the next "ready" builds again.
     if (!nearMesh || !farMesh) { building = false; return }
     try {
@@ -252,7 +263,7 @@ const build = async () => {
     })
     scene.setTerrain(ring(nearMesh, plan.near, nearTiles, 'near'), ring(farMesh, plan.far, farTiles, 'far'))
     scene.setSpotHeight(props.height)
-    scene.setSun(sunAt(props.instant))
+    showSun(props.instant)
     scene.setMask('near', props.mask)
     scene.setMask('far', props.farMask)
     resizeObserver = new ResizeObserver(() => scene?.resize())
@@ -267,7 +278,24 @@ const build = async () => {
 }
 
 watch(() => [props.open, props.terrainStatus, props.engine] as const, () => { build() })
-watch(() => props.instant, (t) => scene?.setSun(sunAt(t)))
+const showSun = (t: number) => {
+  if (!scene) return
+  const sun = sunAt(t)
+  if (!sunMovedFor3d(shownSun, sun)) return
+  shownSun = sun
+  scene.setSun(sun)
+}
+watch(() => props.instant, showSun)
+// A new spot while open (a late first location, for example): the old
+// terrain goes, and the stage builds again once the new place is ready.
+watch(spotKey, async () => {
+  if (!props.open) return
+  stop()
+  status.value = 'loading'
+  canvasKey.value++
+  await nextTick()
+  build()
+})
 watch(() => props.mask, (m) => scene?.setMask('near', m))
 watch(() => props.farMask, (m) => scene?.setMask('far', m))
 watch(() => props.height, (h) => scene?.setSpotHeight(h))
@@ -283,7 +311,10 @@ const onKeydown = (event: KeyboardEvent) => {
 let returnFocusTo: HTMLElement | null = null
 watch(() => props.open, async (isOpen) => {
   if (!isOpen) {
-    returnFocusTo?.focus()
+    // Opened through "Load the 3D view?": that dialog's button is gone, so
+    // the focus goes back to the door it came from.
+    const back = returnFocusTo?.isConnected ? returnFocusTo : document.querySelector<HTMLElement>('[data-open-3d]')
+    back?.focus()
     returnFocusTo = null
     return
   }

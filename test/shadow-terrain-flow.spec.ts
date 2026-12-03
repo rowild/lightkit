@@ -153,12 +153,29 @@ describe('useShadowTerrain', () => {
     await vi.advanceTimersByTimeAsync(200)
     expect(farCalls()).toHaveLength(1)
     expect((farCalls()[0]![0] as { size: number }).size).toBe(MASK_SIZE_REST / 2)
-    engine.masks.forEach(m => m.resolve(new Uint8Array(4)))
+    engine.masks.forEach(m => m.resolve(new Uint8Array((MASK_SIZE_REST / 2) ** 2)))
     await settle()
     expect(t.terrain.farMask.value?.size).toBe(MASK_SIZE_REST / 2)
     t.stage.value = false
     await settle()
     expect(t.terrain.farMask.value).toBeNull()
+    t.scope.stop()
+  })
+
+  it('takes the mask size from the answer, not from the request (review finding 3)', async () => {
+    const t = setup()
+    await settle()
+    await vi.advanceTimersByTimeAsync(200)
+    // Without a worker the engine cuts every mask to 128 cells.
+    engine.masks.forEach(m => m.resolve(new Uint8Array(128 * 128)))
+    await settle()
+    expect(t.terrain.mask.value?.size).toBe(128)
+    t.stage.value = true
+    await settle()
+    await vi.advanceTimersByTimeAsync(200)
+    engine.masks.forEach(m => m.resolve(new Uint8Array(128 * 128)))
+    await settle()
+    expect(t.terrain.farMask.value?.size).toBe(128)
     t.scope.stop()
   })
 

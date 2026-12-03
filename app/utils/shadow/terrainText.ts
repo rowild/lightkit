@@ -2,7 +2,7 @@
  * Mountains: when to load without asking (spec 8.2, 8.3), and the words the
  * reading card uses (spec 5). Plain functions, node-tested.
  */
-import { AUTO_LOAD_LIMIT_BYTES } from './constants'
+import { AUTO_LOAD_LIMIT_BYTES, SUN_DOWN_ALT_DEG } from './constants'
 import { nextChange, type SpotDay, type SpotState } from './spotTimeline'
 import { MAX_TILE_LAT } from './tiles'
 
@@ -52,3 +52,15 @@ const SLOW_DEVICE_CORES = 4
 export const mayBeSlowIn3d = (device: { deviceMemory?: number; hardwareConcurrency?: number }): boolean =>
   (device.deviceMemory !== undefined && device.deviceMemory <= SLOW_DEVICE_GB) ||
   (device.hardwareConcurrency !== undefined && device.hardwareConcurrency <= SLOW_DEVICE_CORES)
+
+/** The 3D scene draws a new sun only after it moved this far: a live clock ticks every second. */
+const STAGE_SUN_STEP_DEG = 0.05
+
+type Sun = { azimuth: number; altitude: number }
+/** Does the 3D view need a new frame for this sun? Always when it rises or sets. */
+export const sunMovedFor3d = (last: Sun | null, next: Sun): boolean => {
+  if (!last) return true
+  if ((last.altitude <= SUN_DOWN_ALT_DEG) !== (next.altitude <= SUN_DOWN_ALT_DEG)) return true
+  const dAz = Math.abs(((next.azimuth - last.azimuth + 540) % 360) - 180)
+  return dAz >= STAGE_SUN_STEP_DEG || Math.abs(next.altitude - last.altitude) >= STAGE_SUN_STEP_DEG
+}

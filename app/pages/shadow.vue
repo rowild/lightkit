@@ -261,6 +261,8 @@ const approveStage = () => {
   stageApproved.value = true
   stageOpen.value = true
 }
+// The "Load" was for one place: a new spot asks its own question.
+watch([lat, lng], () => { stageApproved.value = false })
 // The user already said Load for the 3D view: answer the heights' question for them.
 watch(() => terrain.status.value, (status) => {
   if (status === 'ask' && stageOpen.value && stageApproved.value) terrain.confirm()
