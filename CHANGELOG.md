@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.0.18] - 2026-12-03
+
+### Changed
+
+- **The README names the live address,** `https://lightkit.pages.dev/`. Nothing
+  in the app itself changed.
+
 ## [0.0.17] - 2026-11-01
 
 ### Changed

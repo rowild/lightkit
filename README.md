@@ -1,5 +1,7 @@
 # LightKit
 
+**Live:** https://lightkit.pages.dev/ (Cloudflare Pages)
+
 LightKit is a browser-based light and exposure planner for drone pilots, photographers and filmmakers. It brings solar timing, location planning, weather conditions, and neutral-density filter calculations into one responsive interface.
 
 The toolkit helps identify golden- and blue-hour windows for a selected place and date. Weather data adds wind, gust, cloud, precipitation, humidity, pressure movement, and basic flyability guidance so pilots can make a more informed go/no-go assessment. It is a planning aid only; always verify local airspace rules, weather, and aircraft limitations before flying.

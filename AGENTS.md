@@ -15,6 +15,11 @@ that version with the available version manager (`nvm use` in this workspace),
 and verify that `node --version` matches. The ambient shell runtime is not
 authoritative.
 
+## Where the app lives
+
+*   **Live site**: https://lightkit.pages.dev/ (Cloudflare Pages, free plan).
+*   **Code**: `git@github.com:rowild/lightkit.git` (GitHub, remote `origin`).
+
 ## Fonts
 
 Three faces, each with one job. **Josefin is the voice, Plex is what you read,
