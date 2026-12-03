@@ -45,3 +45,6 @@ Task 9: Ruling: spec 8.1's "Assumed KB per tile" column now holds the measured m
 Task 9: Ruling: browser parts (tileStore, demLoader, decodeTileImage) have no node test — they need the Cache API, fetch and createImageBitmap; the plan tests them in the Task 12 browser check; both hosts answer `Access-Control-Allow-Origin: *` (curl) — cost if wrong: a loader bug shows up only in Task 12.
 Task 9: complete (commit 4f4a389, tests: npm test → 21 files, 229 passed; dem-grid and sources tests RED "Cannot find module" then GREEN; measure-tiles.mjs: Innsbruck Mapterhorn 4.91 MB, AWS 4.32 MB, measurements/tiles.md)
 Task 10: complete (tests: npm test →  Test Files 23 passed (23)  Tests 247 passed (247) ; horizon and timeline tests RED "Cannot find module" then GREEN)
+Task 11: Ruling: the worker's logic lives in app/utils/shadow/engineCore.ts, node-tested (test/shadow-engine-core.spec.ts); the worker and the main-thread fallback both run it — the plan has no test for the worker at all — none.
+Task 11: Ruling: ShadowEngine has no mesh() yet — its types (TerrainMeshRequest, TerrainMesh) come with Task 14 in Phase 3; adding it then — none.
+Task 11: complete (tests: npm test →  Test Files 25 passed (25)  Tests 256 passed (256) ; mask and engine-core tests RED "Cannot find module" then GREEN; the worker itself is checked in the browser in Task 12)
