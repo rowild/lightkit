@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [0.0.22] - 2026-12-04
+
+### Added
+
+- **The Shadow Planner, step three: the 3D view.** Tap "3D view" beside the
+  step switch. It shows the ground round your spot in 3D, with satellite
+  pictures, and the same calculated mountain shadow as the map. Drag to turn,
+  pinch or scroll to come closer. The day bar at the bottom moves the sun and
+  the shadow. The first time for a place it asks before it loads (heights and
+  pictures, about 6 MB); after that it opens offline.
+
 ## [0.0.21] - 2026-12-03
 
 ### Added

@@ -127,3 +127,4 @@ Final: Ruling: both mosaic canvases (~25 MB) stay referenced while the stage is 
 Final: Ruling: near mosaic over 4096 px at high latitudes — stands: three.js scales it down — cost if wrong: memory, not a wrong picture.
 Final: Ruling: the "offline" path opens the stage, which then fetches pictures if navigator.onLine lied — stands: heights are not loaded offline, so no build starts unless they are saved; rare — cost if wrong: ~1.5 MB without a question.
 Final: Ruling: a mesh request cannot be cancelled — stands: a quick close costs a few hundred ms of worker time — none for the answer.
+Final: fin-patch 0.0.21 → 0.0.22; tests 293/293, generate exit 0.
