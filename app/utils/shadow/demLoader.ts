@@ -36,22 +36,59 @@ export const missingTiles = async (plan: DemPlan): Promise<{ near: number; far: 
 
 const isAbort = (error: unknown) => (error as { name?: string })?.name === 'AbortError'
 
-/** Runs the jobs with at most `limit` at a time, results in job order. */
-const pool = async <T>(jobs: (() => Promise<T>)[], limit: number, signal: AbortSignal): Promise<T[]> => {
+/**
+ * Runs the jobs with at most `limit` at a time, results in job order. After
+ * the first failure no new job starts: a source that failed must not go on
+ * downloading in the background.
+ */
+export const pool = async <T>(jobs: (() => Promise<T>)[], limit: number, signal: AbortSignal): Promise<T[]> => {
   const results: T[] = new Array(jobs.length)
   let next = 0
+  let failed = false
   const worker = async () => {
-    while (next < jobs.length) {
+    while (next < jobs.length && !failed) {
       signal.throwIfAborted()
       const k = next++
-      results[k] = await jobs[k]!()
+      try {
+        results[k] = await jobs[k]!()
+      } catch (error) {
+        failed = true
+        throw error
+      }
     }
   }
   await Promise.all(Array.from({ length: Math.min(limit, jobs.length) }, worker))
   return results
 }
 
+/** A source that holds every tile of the place goes first, so nothing is downloaded again. */
+export const orderSources = (sources: DemSource[], complete: boolean[]): DemSource[] =>
+  [...sources.filter((_, k) => complete[k]), ...sources.filter((_, k) => !complete[k])]
+
 const loadSource = async (
+  lat: number,
+  lng: number,
+  source: DemSource,
+  outer: { signal: AbortSignal; onProgress: (loadedBytes: number, totalBytes: number) => void }
+) => {
+  // Its own signal: it follows the user's, and the first failed tile stops
+  // every other download of this source.
+  const ctrl = new AbortController()
+  const follow = () => ctrl.abort(outer.signal.reason)
+  if (outer.signal.aborted) follow()
+  else outer.signal.addEventListener('abort', follow, { once: true })
+  const opts = { signal: ctrl.signal, onProgress: outer.onProgress }
+  try {
+    return await loadSourceWith(lat, lng, source, opts)
+  } catch (error) {
+    ctrl.abort()
+    throw error
+  } finally {
+    outer.signal.removeEventListener('abort', follow)
+  }
+}
+
+const loadSourceWith = async (
   lat: number,
   lng: number,
   source: DemSource,
@@ -97,7 +134,11 @@ export const loadDem = async (
   opts: { signal: AbortSignal; onProgress: (loadedBytes: number, totalBytes: number) => void }
 ): Promise<{ near: DemGrid; far: DemGrid; source: DemSource }> => {
   let lastError: unknown = new Error('No height source')
-  for (const source of DEM_SOURCES) {
+  const complete = await Promise.all(DEM_SOURCES.map(async s => {
+    const m = await missingTiles(planDem(lat, lng, s))
+    return m.near + m.far === 0
+  }))
+  for (const source of orderSources(DEM_SOURCES, complete)) {
     try {
       return await loadSource(lat, lng, source, opts)
     } catch (error) {

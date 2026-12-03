@@ -51,7 +51,7 @@
         </p>
         <button type="button" class="tap-sm px-2 rounded-lg border border-brand-petrol-800/25 dark:border-brand-green-800/40 t-label-xs cursor-pointer" @click="emit('cancel')">Cancel</button>
       </div>
-      <p v-else-if="terrainStatus === 'ready'" class="t-body-sm text-ink-faint">Reading the mountains …</p>
+      <p v-else-if="terrainStatus === 'ready' || terrainStatus === 'checking'" class="t-body-sm text-ink-faint">Reading the mountains …</p>
       <p v-else-if="terrainStatus === 'ask'" class="t-body-sm text-ink-faint">Mountains waits for your answer.</p>
       <p v-else-if="terrainStatus === 'offline'" class="t-body-sm text-ink">Mountains needs internet the first time for a place.</p>
       <div v-else-if="terrainStatus === 'failed'" class="flex items-center justify-between gap-3">

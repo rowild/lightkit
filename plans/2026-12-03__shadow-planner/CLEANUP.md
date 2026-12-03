@@ -77,3 +77,4 @@ content is copied or summarised inside the project.
 | `plans/2026-12-03__shadow-planner/scripts/pvgis-first-sun.mjs` | First sun from the PVGIS horizon. Run it again to re-check. | keep |
 | `plans/2026-12-03__shadow-planner/measurements/pvgis-horizon-hallstatt.json`, `measurements/task13-raw.json` | Raw data of the validation. | after Phase 2 ships |
 | `plans/2026-12-03__shadow-planner/measurements/phase-2-validation.md` | The validation results. | keep |
+| `plans/2026-12-03__shadow-planner/logs/final2-*.log`, `logs/task13-*.log`, `logs/generate-phase2.log`, `logs/measure-tiles.log` | Console output of the Phase 2 checks. Git ignores it. | after Phase 2 is accepted |

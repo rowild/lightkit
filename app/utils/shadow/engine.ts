@@ -33,7 +33,7 @@ export const createShadowEngine = (): ShadowEngine => {
   } catch {
     worker = null
   }
-  const local = worker ? null : createEngineCore()
+  let local = worker ? null : createEngineCore()
 
   const pending = new Map<number, Pending>()
   let disposed = false
@@ -51,7 +51,14 @@ export const createShadowEngine = (): ShadowEngine => {
       if (event.data.error !== undefined) p.reject(new Error(event.data.error))
       else p.resolve(event.data.result ?? null)
     }
+    // A worker script that does not load (404, offline, wrong type) does not
+    // throw in `new Worker`; it fires this. Move to the main thread for good:
+    // the grids it held are lost, so the open requests fail and the next
+    // setGrids starts over here.
     worker.onerror = (event) => {
+      worker?.terminate()
+      worker = null
+      local = createEngineCore()
       for (const p of pending.values()) p.reject(new Error(event.message || 'Shadow worker failed'))
       pending.clear()
     }

@@ -62,3 +62,20 @@ Task 13: Ruling: step 3 compares with PVGIS's horizon + SunCalc (2 min apart), n
 Task 13: Ruling: speed is timed on the main thread with the worker's own code — DevTools CPU throttling does not reach a worker (measured 28 ms with and without 4×) — none.
 Task 13: Ruling: MASK_SIZE_REST 512 → 384 (the plan's own rule) and MASK_SIZE_DRAG 192 → 128 (the same rule, not in the plan: 192 took 195 ms at 4×, target 120) — spec 7.1 and 7.6 updated — cost: a coarser mask (26 m cells at rest, 78 m while dragging).
 Task 13: complete (tests: npm test →  Test Files 26 passed (26)  Tests 264 passed (264) ; npm run generate → exit 0, dist/_nuxt/shadow.worker-*.js built; validation: summits −3.1 m and +3.2 m at the real tops, Hallstatt horizon 38/48 within 2° of PVGIS, first sun 21 Dec 11:04 vs 11:06 (PVGIS); speed at CPU 4×: horizon 70 ms, mask 128 97 ms, mask 384 745–792 ms; measurements/phase-2-validation.md)
+Phase 2 final review: fresh subagent (Opus) on df0b846..69e4a2e — "Ready to merge: With fixes", 0 Critical, 6 Important, 7 Minor.
+Final: fixed the day at the spot rebuilt on every moment (1440 sun positions per clock tick) — "rebuilds the day at the spot only when the day changes" RED→GREEN, suite 273/273.
+Final: fixed the worker queue of drag masks — one mask in flight, newest wish only — "keeps one mask in flight while dragging" RED→GREEN, suite 273/273.
+Final: fixed a live clock asking a 384 mask every second — a new rest mask only when the sun moved 0.25° — "while live, asks for a new rest mask only when the sun has moved" (passed before the fix only because the flow never reached "ready" in node; GREEN after), suite 273/273.
+Final: fixed "Try again" hanging when the worker script does not load — the engine moves to the main thread on the worker's error event — "moves to the main thread when the worker fails to load" RED (timeout) →GREEN, suite 273/273.
+Final: fixed a new spot keeping "ready" for the old grids, and a stuck status when the check fails — status "checking" at once, a request counter, try/catch → "failed" — two tests RED→GREEN, suite 273/273.
+Final: fixed a failed source going on downloading — pool starts no job after a failure, each source has its own abort — "starts no new job after one has failed" RED→GREEN, suite 273/273.
+Final: fixed a place saved from AWS counting as not saved — any complete source counts, a complete source is tried first — two tests RED→GREEN, suite 273/273.
+Final: browser after the fixes: checks/task12-mountains.mjs and task12-network.mjs give the same results as before (logs/final2-*.log), 0 new console errors.
+Final: Ruling: useShadowTerrain uses onScopeDispose instead of onBeforeUnmount — works in a component and in a test scope — none.
+Final: minor (deferred): Flat → Mountains on the same spot loads and decodes the place again; the card flashes "Loading · 0.0 of 0.1 MB".
+Final: minor (deferred): a full storage makes cache.put throw, so a downloaded tile counts as failed.
+Final: minor (deferred): a damaged cached tile is never fetched again.
+Final: minor (deferred): Settings "Saved mountains" has no error handling; Clear during a load leaves tiles in a deleted cache.
+Final: minor (deferred): nothing re-checks when the device comes back online.
+Final: minor (deferred): the refraction cut at −2° jumps about 1° (only a high observer with a horizon below −1°).
+Final: minor (deferred): a new canvas for every mask answer (garbage, not a leak).
