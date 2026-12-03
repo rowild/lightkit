@@ -172,6 +172,30 @@
                     </div>
                 </AccordionItem>
 
+                <!-- SAVED MOUNTAINS: the Shadow Planner's height and imagery
+                     tiles (spec 8.4). The number is read when the section opens. -->
+                <AccordionItem
+                  title="Saved mountains"
+                  :open="activeSection === 'mountains'"
+                  class="border-b border-brand-petrol-800/10 dark:border-brand-green-800/10 pb-4"
+                  @update:open="toggleSection('mountains')"
+                >
+                  <template #icon><MountainSnow :size="14" :stroke-width="1.5" /></template>
+                  <div class="mt-2 flex flex-col gap-3 pl-6 t-body-sm">
+                    <p>The Shadow Planner keeps the height data of every place you load, so it works offline there.</p>
+                    <div class="flex items-center justify-between gap-3">
+                      <span>Saved mountains: <span class="t-num" data-saved-mountains>{{ savedMountains }}</span></span>
+                      <button
+                        type="button"
+                        class="tap px-4 py-2 border border-brand-petrol-800/25 dark:border-brand-green-800/40 rounded-lg t-label-xs hover:bg-brand-petrol-800/8 dark:hover:bg-brand-green-950/30 transition-colors cursor-pointer"
+                        @click="clearMountains"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                  </div>
+                </AccordionItem>
+
                 <!-- ACCORDION 4: SYSTEM CACHE & RESET -->
                 <AccordionItem
                   title="System utilities"
@@ -212,7 +236,8 @@ import {
   ShieldCheck,
   RotateCcw,
   Sun,
-  Cloud
+  Cloud,
+  MountainSnow
 } from '@lucide/vue'
 import AccordionItem from './AccordionItem.vue'
 import { useWeatherOverlay, WEATHER_LAYERS } from '../composables/useWeatherOverlay'
@@ -266,6 +291,22 @@ onMounted(() => {
 
 const toggleSection = (section: string) => {
   activeSection.value = activeSection.value === section ? null : section
+  if (activeSection.value === 'mountains') readSavedMountains()
+}
+
+const savedMountains = ref('…')
+const readSavedMountains = async () => {
+  const [{ cacheBytes, DEM_CACHE, IMAGERY_CACHE }, { formatMegabytes }] = await Promise.all([
+    import('../utils/shadow/tileStore'),
+    import('../utils/shadow/demSources')
+  ])
+  const bytes = await cacheBytes([DEM_CACHE, IMAGERY_CACHE])
+  savedMountains.value = bytes === 0 ? '0.0 MB' : formatMegabytes(bytes)
+}
+const clearMountains = async () => {
+  const { clearCaches, DEM_CACHE, IMAGERY_CACHE } = await import('../utils/shadow/tileStore')
+  await clearCaches([DEM_CACHE, IMAGERY_CACHE])
+  await readSavedMountains()
 }
 
 const saveKey = () => {

@@ -11,6 +11,7 @@
             :day="day"
             :instant="instant"
             :live="live"
+            :shade="shadeBands(terrain.spotDay.value)"
             @update:instant="onPick"
             @dragging="onDragging"
             @now="goLive"
@@ -25,9 +26,16 @@
             :shadow="shadow"
             :height="heightValue"
             :level="levelValue"
+            :terrain-status="terrain.status.value"
+            :spot-state="terrain.state.value"
+            :spot-day="terrain.spotDay.value"
+            :instant="instant"
+            :progress="terrain.progress.value"
             @update:height="setHeight"
             @update:level="setLevel"
             @open-about="aboutOpen = true"
+            @retry="terrain.retry"
+            @cancel="onCancelLoad"
           />
         </ClientOnly>
       </div>
@@ -42,11 +50,19 @@
           :isDark="isDark"
           :apiKey="null"
           :weather="false"
+          :extra-attribution="terrain.attribution.value"
           @update:location="setLocation"
           @ready="onMapReady"
         />
       </ClientOnly>
     </div>
+
+    <ShadowLoadDialog
+      :open="terrain.status.value === 'ask'"
+      :bytes="terrain.missingBytes.value"
+      @confirm="terrain.confirm"
+      @decline="onDeclineLoad"
+    />
 
     <InfoModal v-model:open="aboutOpen" title="About the Shadow Planner">
       <AboutShadow />
@@ -56,7 +72,7 @@
 
 <script setup lang="ts">
 /**
- * The Shadow Planner, Phase 1: Flat.
+ * The Shadow Planner: Flat and Mountains.
  *
  * One instant on one day at one spot. The sun's position comes from useSun, as
  * everywhere in LightKit; the shadow on flat ground is plain math in
@@ -66,6 +82,9 @@ import { computed, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'v
 import ShadowBar from '../components/shadow/ShadowBar.vue'
 import ShadowReading from '../components/shadow/ShadowReading.vue'
 import AboutShadow from '../components/shadow/AboutShadow.vue'
+import ShadowLoadDialog from '../components/shadow/ShadowLoadDialog.vue'
+import { useShadowTerrain } from '../composables/useShadowTerrain'
+import { shadeBands } from '../utils/shadow/terrainText'
 import InfoModal from '../components/InfoModal.vue'
 import LocationPicker from '../components/LocationPicker.vue'
 import { useTheme } from '../composables/useTheme'
@@ -93,9 +112,7 @@ const now = useNow()
 const height = usePersistedRef<unknown>('shadow-height', HEIGHT_DEFAULT_M)
 const level = usePersistedRef<unknown>('shadow-level', 'flat')
 const heightValue = computed(() => clampHeight(height.value))
-// Phase 1: only Flat is ready. A stored 'terrain' waits for Phase 2 and must
-// not light up the disabled Mountains button.
-const levelValue = computed<ShadowLevel>(() => 'flat')
+const levelValue = computed(() => clampLevel(level.value))
 const setHeight = (value: number) => { height.value = clampHeight(value) }
 const setLevel = (value: ShadowLevel) => { level.value = clampLevel(value) }
 
@@ -133,7 +150,9 @@ const onPick = (t: number) => {
   live.value = false
   instant.value = t
 }
+const dragging = ref(false)
 const onDragging = (on: boolean) => {
+  dragging.value = on
   if (on) live.value = false
 }
 // "Now" on another date goes back to today; the date watch then resets.
@@ -144,6 +163,27 @@ const goLive = () => {
   live.value = true
   instant.value = t.getTime()
 }
+
+// Mountains (spec 8.2). A remembered 'terrain' follows the same rules as a
+// tap: it may open the dialog, it never downloads above the limit by itself.
+const terrain = useShadowTerrain({
+  wanted: computed(() => levelValue.value === 'terrain'),
+  lat,
+  lng,
+  height: heightValue,
+  day,
+  instant,
+  dragging
+})
+const onDeclineLoad = () => {
+  terrain.decline()
+  setLevel('flat')
+}
+const onCancelLoad = () => {
+  terrain.cancel()
+  setLevel('flat')
+}
+const terrainReady = computed(() => levelValue.value === 'terrain' && terrain.status.value === 'ready')
 
 const sun = computed(() => sunCalc.getSunPosition(new Date(instant.value), lat.value, lng.value))
 const shadow = computed(() => flatShadow(heightValue.value, sun.value))
@@ -163,13 +203,16 @@ const onMapReady = async (map: any) => {
   if (disposed) { created.dispose(); return }
   layers = created
   drawFlat()
+  drawMask()
 }
+// In Mountains the mask answers for the ground: the flat arrow and the
+// sunrise and sunset lines go; the sun line stays.
 const flatDrawing = computed(() => ({
   spot: { lat: lat.value, lng: lng.value },
   sunAzimuth: sun.value.azimuth,
-  shadow: shadow.value,
-  sunriseAzimuth: azimuthAt(times.value.sunrise),
-  sunsetAzimuth: azimuthAt(times.value.sunset)
+  shadow: terrainReady.value ? { ...shadow.value, length: 0 } : shadow.value,
+  sunriseAzimuth: terrainReady.value ? null : azimuthAt(times.value.sunrise),
+  sunsetAzimuth: terrainReady.value ? null : azimuthAt(times.value.sunset)
 }))
 // Read the drawing before the guard, so the effect tracks it from the start.
 const drawFlat = () => {
@@ -177,6 +220,26 @@ const drawFlat = () => {
   layers?.setFlat(drawing)
 }
 watchEffect(drawFlat)
+
+/** Shade is a dark veil, sun is clear (spec 5). */
+const MASK_SHADE_RGBA = [8, 16, 32, 128] as const
+const drawMask = () => {
+  const m = terrainReady.value ? terrain.mask.value : null
+  if (!layers) return
+  if (!m) { layers.setMask(null); return }
+  const canvas = document.createElement('canvas')
+  canvas.width = m.size
+  canvas.height = m.size
+  const ctx = canvas.getContext('2d')!
+  const image = ctx.createImageData(m.size, m.size)
+  for (let k = 0; k < m.data.length; k++) {
+    if (m.data[k] !== 255) continue
+    image.data.set(MASK_SHADE_RGBA, k * 4)
+  }
+  ctx.putImageData(image, 0, 0)
+  layers.setMask({ canvas, extent: m.extent })
+}
+watchEffect(drawMask)
 onBeforeUnmount(() => {
   disposed = true
   layers?.dispose()

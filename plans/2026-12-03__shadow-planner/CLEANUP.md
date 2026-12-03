@@ -70,3 +70,6 @@ content is copied or summarised inside the project.
 | `plans/2026-12-03__shadow-planner/scripts/measure-tiles.mjs` | Measures the real height tile sizes. Run it again when a source changes. | keep |
 | `plans/2026-12-03__shadow-planner/measurements/tiles.md` | The measured tile sizes of 2026-12-03. | after Phase 2 ships |
 | `plans/2026-12-03__shadow-planner/logs/measure-tiles.log` | Console output of that run. Git ignores it. | after Phase 2 ships |
+| `plans/2026-12-03__shadow-planner/checks/task12-mountains.mjs`, `checks/task12-network.mjs` | Browser checks of Task 12. | after Phase 2 is accepted |
+| `plans/2026-12-03__shadow-planner/screenshots/task12-*.png` | Screenshots of those checks (dialog, ready, noon, settings, phone, failed). | after Phase 2 is accepted |
+| `plans/2026-12-03__shadow-planner/logs/task12-*.log` | Their console output. Git ignores it. | after Phase 2 is accepted |

@@ -10,6 +10,7 @@
 //   shot(name)                           save screenshots/<name>.png (never overwrites)
 //   errors                               console errors and exceptions so far
 //   log(...)                             print a line
+//   cdp(method, params)                  a raw DevTools command
 //
 // Chrome's profile, temp files and screenshots all stay inside the plan folder.
 import { spawn } from 'node:child_process'
@@ -66,6 +67,8 @@ await send('Page.enable'); await send('Runtime.enable')
 let size = { width: 390, height: 844 }
 const page = {
   errors,
+  /** A raw DevTools command, for example Network.setBlockedURLs. */
+  cdp: send,
   log: (...a) => console.log(...a),
   wait: sleep,
   async goto (url, { width = 390, height = 844, dark = false } = {}) {

@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest'
+import { AUTO_LOAD_LIMIT_BYTES } from '../app/utils/shadow/constants'
+import { decideLoad, durationText, nextChangeText, shadeBands, spotStateText } from '../app/utils/shadow/terrainText'
+import type { SpotDay } from '../app/utils/shadow/spotTimeline'
+
+describe('decideLoad (spec 8.2, 8.3)', () => {
+  const base = { lat: 47.27, bytes: 4_000_000, saveData: false, online: true }
+  it('offers no height data near the pole', () => {
+    expect(decideLoad({ ...base, lat: 85 })).toBe('unavailable')
+    expect(decideLoad({ ...base, lat: -84.5 })).toBe('unavailable')
+  })
+  it('loads a place that is cached, or small', () => {
+    expect(decideLoad({ ...base, bytes: 0 })).toBe('load')
+    expect(decideLoad({ ...base, bytes: 0, online: false })).toBe('load')
+    expect(decideLoad({ ...base, bytes: AUTO_LOAD_LIMIT_BYTES - 1 })).toBe('load')
+  })
+  it('asks before a big download, and always when data is saved', () => {
+    expect(decideLoad(base)).toBe('ask')
+    expect(decideLoad({ ...base, bytes: 1000, saveData: true })).toBe('ask')
+  })
+  it('says offline when something is missing and there is no internet', () => {
+    expect(decideLoad({ ...base, online: false })).toBe('offline')
+    expect(decideLoad({ ...base, bytes: 1000, online: false })).toBe('offline')
+  })
+})
+
+const H = 3_600_000
+const day: SpotDay = {
+  intervals: [
+    { state: 'down', start: 0, end: 7 * H },
+    { state: 'shade', start: 7 * H, end: 9 * H },
+    { state: 'sun', start: 9 * H, end: 15 * H },
+    { state: 'shade', start: 15 * H, end: 16 * H },
+    { state: 'down', start: 16 * H, end: 24 * H }
+  ],
+  firstSun: 9 * H,
+  lastSun: 15 * H,
+  sunMinutes: 360
+}
+
+describe('reading text in Mountains (spec 5)', () => {
+  it('names the state', () => {
+    expect(spotStateText('sun')).toBe('In sun')
+    expect(spotStateText('shade')).toBe('In shade')
+    expect(spotStateText('down')).toBe('The sun is down')
+  })
+  it('writes a duration in hours and minutes', () => {
+    expect(durationText(328)).toBe('5 h 28 min')
+    expect(durationText(45)).toBe('45 min')
+    expect(durationText(120)).toBe('2 h')
+  })
+  it('names the next change', () => {
+    const fmt = (t: number) => `${t / H}h`
+    expect(nextChangeText(day, 10 * H, fmt)).toBe('Shade begins 15h')
+    expect(nextChangeText(day, 8 * H, fmt)).toBe('Sun begins 9h')
+    expect(nextChangeText(day, 15.5 * H, fmt)).toBe('The sun sets 16h')
+    expect(nextChangeText(day, 20 * H, fmt)).toBeNull()
+  })
+  it('hatches only the shade while the sun is up', () => {
+    expect(shadeBands(day)).toEqual([{ start: 7 * H, end: 9 * H }, { start: 15 * H, end: 16 * H }])
+    expect(shadeBands(null)).toEqual([])
+  })
+})

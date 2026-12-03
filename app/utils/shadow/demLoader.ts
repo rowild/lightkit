@@ -58,7 +58,14 @@ const loadSource = async (
   opts: { signal: AbortSignal; onProgress: (loadedBytes: number, totalBytes: number) => void }
 ) => {
   const plan = planDem(lat, lng, source)
-  const totalBytes = estimateBytes(plan, await missingTiles(plan))
+  const urls = demUrls(plan)
+  // Only tiles that are not cached yet count toward the progress.
+  const missing = new Set<string>()
+  for (const url of [...urls.near, ...urls.far]) if (!(await hasTile(DEM_CACHE, url))) missing.add(url)
+  const totalBytes = estimateBytes(plan, {
+    near: urls.near.filter(u => missing.has(u)).length,
+    far: urls.far.filter(u => missing.has(u)).length
+  })
   let loadedBytes = 0
   opts.onProgress(0, totalBytes)
   const fetchOne = async (url: string): Promise<Float32Array> => {
@@ -69,11 +76,12 @@ const loadSource = async (
       if (isAbort(error)) throw error
       blob = await getTile(DEM_CACHE, url, opts.signal) // one retry
     }
-    loadedBytes += blob.size
-    opts.onProgress(loadedBytes, totalBytes)
+    if (missing.has(url)) {
+      loadedBytes += blob.size
+      opts.onProgress(loadedBytes, Math.max(totalBytes, loadedBytes))
+    }
     return decodeTileImage(blob, source.tileSize)
   }
-  const urls = demUrls(plan)
   const near = await pool(urls.near.map(u => () => fetchOne(u)), PARALLEL, opts.signal)
   const far = await pool(urls.far.map(u => () => fetchOne(u)), PARALLEL, opts.signal)
   return {

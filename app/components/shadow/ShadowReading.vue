@@ -33,8 +33,37 @@
       </button>
     </div>
 
-    <!-- The reading: two short lines, numbers in the digit face. -->
-    <div class="flex flex-col gap-1" aria-live="polite">
+    <!-- Mountains: the state at the spot, its sun hours and the next change
+         (spec 5), or what stands in the way (spec 8.3). -->
+    <div v-if="level === 'terrain' && terrainStatus !== 'off'" class="flex flex-col gap-1" aria-live="polite">
+      <template v-if="terrainStatus === 'ready' && spotState && spotDay">
+        <p class="t-title text-ink" data-spot-state>{{ spotStateText(spotState) }}</p>
+        <p v-if="spotDay.firstSun !== null && spotDay.lastSun !== null" class="t-body-sm text-ink">
+          Sun here <span class="t-num">{{ clock(spotDay.firstSun) }}</span> to <span class="t-num">{{ clock(spotDay.lastSun) }}</span>
+          · <span class="t-num">{{ durationText(spotDay.sunMinutes) }}</span>
+        </p>
+        <p v-else class="t-body-sm text-ink">No direct sun here today</p>
+        <p v-if="changeText" class="t-body-sm text-ink-faint">{{ changeText }}</p>
+      </template>
+      <div v-else-if="terrainStatus === 'loading'" class="flex items-center justify-between gap-3">
+        <p class="t-body-sm text-ink">
+          Loading mountains · <span class="t-num">{{ mb(progress?.loaded ?? 0) }}</span> of <span class="t-num">{{ formatMegabytes(progress?.total ?? 0) }}</span>
+        </p>
+        <button type="button" class="tap-sm px-2 rounded-lg border border-brand-petrol-800/25 dark:border-brand-green-800/40 t-label-xs cursor-pointer" @click="emit('cancel')">Cancel</button>
+      </div>
+      <p v-else-if="terrainStatus === 'ready'" class="t-body-sm text-ink-faint">Reading the mountains …</p>
+      <p v-else-if="terrainStatus === 'ask'" class="t-body-sm text-ink-faint">Mountains waits for your answer.</p>
+      <p v-else-if="terrainStatus === 'offline'" class="t-body-sm text-ink">Mountains needs internet the first time for a place.</p>
+      <div v-else-if="terrainStatus === 'failed'" class="flex items-center justify-between gap-3">
+        <p class="t-body-sm text-ink">The height data did not load. Try again.</p>
+        <button type="button" class="tap-sm px-2 rounded-lg border border-brand-petrol-800/25 dark:border-brand-green-800/40 t-label-xs cursor-pointer" @click="emit('retry')">Try again</button>
+      </div>
+      <p v-else-if="terrainStatus === 'unavailable'" class="t-body-sm text-ink">No height data this close to the pole.</p>
+    </div>
+
+    <!-- The flat reading: two short lines, numbers in the digit face. Hidden
+         while Mountains is ready; it answers the same question better. -->
+    <div v-if="!(level === 'terrain' && terrainStatus === 'ready')" class="flex flex-col gap-1" aria-live="polite">
       <template v-if="shadow.sunUp">
         <p class="t-body-sm text-ink">
           Sun <span class="t-num">{{ degreesText(sun.azimuth) }}°</span> {{ compassPoint(sun.azimuth) }}
@@ -98,24 +127,43 @@
  * casts it, and the step of the ladder.
  */
 import { Info } from '@lucide/vue'
+import { computed } from 'vue'
+import { formatMegabytes } from '../../utils/shadow/demSources'
+import type { SpotDay, SpotState } from '../../utils/shadow/spotTimeline'
+import { durationText, nextChangeText, spotStateText } from '../../utils/shadow/terrainText'
+import type { TerrainStatus } from '../../composables/useShadowTerrain'
 import { altitudeText, clampHeight, compassPoint, degreesText, lengthText, type FlatShadow, type ShadowLevel } from '../../utils/shadow/flat'
 
-defineProps<{
+const props = defineProps<{
   sun: { azimuth: number; altitude: number }
   shadow: FlatShadow
   height: number
   level: ShadowLevel
+  terrainStatus?: TerrainStatus
+  spotState?: SpotState | null
+  spotDay?: SpotDay | null
+  instant?: number
+  progress?: { loaded: number; total: number }
 }>()
 
 const emit = defineEmits<{
   (e: 'update:height', value: number): void
   (e: 'update:level', value: ShadowLevel): void
   (e: 'open-about'): void
+  (e: 'retry'): void
+  (e: 'cancel'): void
 }>()
+
+const clock = (t: number) => new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hour12: false })
+/** The loaded part, one decimal, so it counts up from 0.0. */
+const mb = (bytes: number) => `${(bytes / 1_000_000).toFixed(1)}`
+const changeText = computed(() =>
+  props.spotDay && props.instant !== undefined ? nextChangeText(props.spotDay, props.instant, clock) : null
+)
 
 const steps: { id: ShadowLevel; label: string; ready: boolean; hint: string }[] = [
   { id: 'flat', label: 'Flat', ready: true, hint: '' },
-  { id: 'terrain', label: 'Mountains', ready: false, hint: 'Mountains comes next' }
+  { id: 'terrain', label: 'Mountains', ready: true, hint: '' }
 ]
 
 const chips = [
