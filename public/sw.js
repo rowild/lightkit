@@ -29,6 +29,9 @@ if (self.location.hostname.includes('localhost') || self.location.hostname.inclu
 const CACHE_NAME = 'lightkit-cache-v3';
 // Tile cache is keyed by URL, so it survived the Leaflet -> OpenLayers swap.
 const TILE_CACHE = 'map-tiles';
+// The Shadow Planner's height and imagery tiles. The page fills these caches
+// itself; the worker only must not delete them.
+const SHADOW_CACHES = ['shadow-dem', 'shadow-imagery'];
 const STATIC_ASSETS = [
   '/',
   '/favicon.ico',
@@ -55,7 +58,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames.map((cache) => {
-          if (cache !== CACHE_NAME && cache !== TILE_CACHE) {
+          if (cache !== CACHE_NAME && cache !== TILE_CACHE && !SHADOW_CACHES.includes(cache)) {
             console.log('[Service Worker] Deleting old cache:', cache);
             return caches.delete(cache);
           }

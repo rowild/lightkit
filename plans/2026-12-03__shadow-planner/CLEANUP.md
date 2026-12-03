@@ -62,3 +62,11 @@ content is copied or summarised inside the project.
 | `/private/tmp/claude-501/-Users-robertwildling-Desktop--WWW--PWA-LIGHT-KIT/d3aa3dc6-2d0d-413f-a273-2684b98695cc/tasks/` (8 `.output` files) | Transcripts of the five research helpers of 2026-12-03, and the output of three background commands (two test servers, the first test run). Their results are in `research.md`, `research/weather-overlay.md` and `cesium-shadow-fix/logs/`. A reboot clears this folder. |
 | `/Users/robertwildling/.claude/projects/-Users-robertwildling-Desktop--WWW--PWA-LIGHT-KIT/d3aa3dc6-2d0d-413f-a273-2684b98695cc/tool-results/bkqsdlkis.txt` | meteoblue tile and time API description; the copy is `research/meteoblue-tiles-and-time-spec.txt`. |
 | `/Users/robertwildling/.claude/projects/-Users-robertwildling-Desktop--WWW--PWA-LIGHT-KIT/d3aa3dc6-2d0d-413f-a273-2684b98695cc/tool-results/bfe653zp1.txt` | meteoblue weather models; the copy is `research/meteoblue-model-domains.txt`. |
+
+### Phase 2 build (branch `feat/shadow-planner`, 2026-12-03)
+
+| Path | What it is | Can go |
+|---|---|---|
+| `plans/2026-12-03__shadow-planner/scripts/measure-tiles.mjs` | Measures the real height tile sizes. Run it again when a source changes. | keep |
+| `plans/2026-12-03__shadow-planner/measurements/tiles.md` | The measured tile sizes of 2026-12-03. | after Phase 2 ships |
+| `plans/2026-12-03__shadow-planner/logs/measure-tiles.log` | Console output of that run. Git ignores it. | after Phase 2 ships |

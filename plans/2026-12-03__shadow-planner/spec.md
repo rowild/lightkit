@@ -246,8 +246,8 @@ The mask runs in a Web Worker, 192 cells per edge while the needle moves and
 
 | Use | Source | URL | Tile | Target m/px near / far | Assumed KB per tile near / far |
 |---|---|---|---|---|---|
-| Heights, first choice | Mapterhorn | `https://tiles.mapterhorn.com/{z}/{x}/{y}.webp` | 512 px WebP | 5 / 40 | 95 / 170 |
-| Heights, fallback | AWS Terrain Tiles | `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png` | 256 px PNG | 10 / 80 | 100 / 150 |
+| Heights, first choice | Mapterhorn | `https://tiles.mapterhorn.com/{z}/{x}/{y}.webp` | 512 px WebP | 5 / 40 | 120 / 150 (measured) |
+| Heights, fallback | AWS Terrain Tiles | `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png` | 256 px PNG | 10 / 80 | 115 / 135 (measured) |
 | 3D imagery | EOX Sentinel-2 cloudless 2017 | `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2017_3857/default/g/{z}/{y}/{x}.jpg` | 256 px JPEG, targets 5 and 40 m per pixel, max zoom 14: zoom 14 near and 11 far at latitude 47 | – | 13 / 18 |
 
 The download estimate for a place is `missing tiles × assumed KB`, where
