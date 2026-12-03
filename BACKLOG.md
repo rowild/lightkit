@@ -54,8 +54,11 @@ already — noted against each so nobody starts from scratch.
 
       **Phase 1 (Flat) built on 2026-12-03** on the branch
       `feat/shadow-planner`: `/shadow` with the day bar, the sun line and the
-      shadow arrow. The box stays open until the mountains and the 3D view
-      (Phases 2 and 3) are built, because they are what this item asks for.
+      shadow arrow. **Phase 2 (Mountains) built on 2026-12-03** on the same
+      branch: sun or shade for the spot, sun hours and the shadow mask on the
+      map, checked against PVGIS (`plans/2026-12-03__shadow-planner/
+      measurements/phase-2-validation.md`). The box stays open until the 3D
+      view (Phase 3) is built.
 
 - [ ] **Cookie settings.** Note that the app currently sets **no cookies at
       all** — everything it remembers lives in `localStorage` under the `dpt:`

@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [0.0.21] - 2026-12-03
+
+### Added
+
+- **The Shadow Planner, step two: Mountains.** Switch to Mountains and the
+  planner loads the height data of the place (about 5 MB; it asks first). Then
+  it knows when a ridge hides the sun: "In sun" or "In shade" for your spot, the
+  hours of direct sun that day, when the next change comes, and the mountain
+  shadows as a dark layer on the map. The day bar hatches the hours when the sun
+  is up but hidden. A place loaded once works offline.
+- **Settings → Saved mountains** shows how much height data is stored and
+  clears it.
+
 ## [0.0.20] - 2026-12-03
 
 ### Added
