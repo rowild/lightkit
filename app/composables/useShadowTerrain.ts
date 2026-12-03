@@ -10,7 +10,7 @@
  */
 import { onScopeDispose, ref, shallowRef, watch, type Ref, type ShallowRef } from 'vue'
 import { useSun } from './useSun'
-import { MASK_SIZE_DRAG, MASK_SIZE_REST } from '../utils/shadow/constants'
+import { MASK_SIZE_DRAG, MASK_SIZE_FAR, MASK_SIZE_REST } from '../utils/shadow/constants'
 import { DEM_SOURCES, estimateBytes, planDem } from '../utils/shadow/demSources'
 import type { ShadowDay } from '../utils/shadow/day'
 import type { ShadowEngine } from '../utils/shadow/engine'
@@ -37,8 +37,11 @@ export const useShadowTerrain = (opts: {
   day: Ref<ShadowDay>
   instant: Ref<number>
   dragging: Ref<boolean>
+  /** The 3D stage is open: it also needs the far ring's mask. */
+  stage?: Ref<boolean>
 }) => {
   const { wanted, lat, lng, height, day, instant, dragging } = opts
+  const stageOpen = () => opts.stage?.value === true
   const sunCalc = useSun()
 
   const status = ref<TerrainStatus>('off')
@@ -47,6 +50,7 @@ export const useShadowTerrain = (opts: {
   const spotDay = shallowRef<SpotDay | null>(null)
   const state = ref<SpotState | null>(null)
   const mask = shallowRef<TerrainMask | null>(null)
+  const farMask = shallowRef<TerrainMask | null>(null)
   const attribution = ref<string[]>([])
   const engine: ShallowRef<ShadowEngine | null> = shallowRef(null)
 
@@ -63,6 +67,8 @@ export const useShadowTerrain = (opts: {
     state.value = null
     mask.value = null
     lastMask = null
+    farMask.value = null
+    lastFar = null
     attribution.value = []
   }
 
@@ -118,12 +124,38 @@ export const useShadowTerrain = (opts: {
     }
   }
 
-  /** Has the sun (or the height) moved enough since the last sharp mask to need a new one? */
-  const restMaskIsStale = () => {
-    if (!lastMask || lastMask.size !== MASK_SIZE_REST || lastMask.height !== height.value) return true
+  /** Has the sun (or the height) moved enough since that mask to need a new one? */
+  const sunMoved = (last: { azimuth: number; altitude: number; height: number } | null) => {
+    if (!last || last.height !== height.value) return true
     const sun = sunNow()
-    return Math.abs(sun.azimuth - lastMask.azimuth) >= MASK_SUN_STEP_DEG ||
-      Math.abs(sun.altitude - lastMask.altitude) >= MASK_SUN_STEP_DEG
+    return Math.abs(sun.azimuth - last.azimuth) >= MASK_SUN_STEP_DEG ||
+      Math.abs(sun.altitude - last.altitude) >= MASK_SUN_STEP_DEG
+  }
+  const restMaskIsStale = () => !lastMask || lastMask.size !== MASK_SIZE_REST || sunMoved(lastMask)
+
+  // The far ring's mask, for the 3D stage only, at rest only. Same rules as the near one.
+  let farBusy = false
+  let farWish = false
+  let lastFar: { azimuth: number; altitude: number; height: number } | null = null
+
+  const askFar = async () => {
+    if (farBusy) { farWish = true; return }
+    const e = engine.value
+    if (!e || status.value !== 'ready' || !stageOpen()) return
+    const mine = request
+    const sun = sunNow()
+    farBusy = true
+    try {
+      const data = await e.mask({ ring: 'far', sunAzimuth: sun.azimuth, sunAltitude: sun.altitude, size: MASK_SIZE_FAR, height: height.value })
+      if (data === undefined || mine !== request || status.value !== 'ready' || !stageOpen()) return
+      farMask.value = data ? { data, size: MASK_SIZE_FAR, extent: e.extent('far') } : null
+      lastFar = { azimuth: sun.azimuth, altitude: sun.altitude, height: height.value }
+    } catch {
+      // As the near mask: the next change asks again.
+    } finally {
+      farBusy = false
+      if (farWish) { farWish = false; askFar() }
+    }
   }
 
   const scheduleMask = () => {
@@ -132,7 +164,9 @@ export const useShadowTerrain = (opts: {
     if (dragging.value) askMask(MASK_SIZE_DRAG)
     restTimer = setTimeout(() => {
       restTimer = null
-      if (!dragging.value && restMaskIsStale()) askMask(MASK_SIZE_REST)
+      if (dragging.value) return
+      if (restMaskIsStale()) askMask(MASK_SIZE_REST)
+      if (stageOpen() && sunMoved(lastFar)) askFar()
     }, MASK_REST_DELAY_MS)
   }
 
@@ -145,6 +179,7 @@ export const useShadowTerrain = (opts: {
       if (!p || mine !== request || status.value !== 'ready') return
       profile = p
       lastMask = null
+      lastFar = null
       rebuildDay()
       updateState()
       scheduleMask()
@@ -226,6 +261,13 @@ export const useShadowTerrain = (opts: {
     scheduleMask()
   })
   watch(dragging, scheduleMask)
+  if (opts.stage) {
+    watch(opts.stage, (open) => {
+      if (open) { scheduleMask(); return }
+      farMask.value = null
+      lastFar = null
+    })
+  }
 
   onScopeDispose(() => {
     disposed = true
@@ -242,6 +284,7 @@ export const useShadowTerrain = (opts: {
     spotDay,
     state,
     mask,
+    farMask,
     attribution,
     engine,
     confirm: () => { load() },

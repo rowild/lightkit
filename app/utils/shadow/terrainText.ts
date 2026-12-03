@@ -37,3 +37,18 @@ export const nextChangeText = (day: SpotDay, t: number, formatTime: (t: number) 
 /** The hatched bands of the day bar: sun up, but a mountain hides it. */
 export const shadeBands = (day: SpotDay | null): { start: number; end: number }[] =>
   (day?.intervals ?? []).filter(i => i.state === 'shade').map(({ start, end }) => ({ start, end }))
+
+/** The state line of the 3D stage: "In sun · until 15:10". */
+export const stageLine = (state: SpotState, day: SpotDay | null, t: number, formatTime: (t: number) => string): string => {
+  const change = day ? nextChange(day, t) : null
+  return change ? `${STATE_TEXT[state]} · until ${formatTime(change.at)}` : STATE_TEXT[state]
+}
+
+/** Memory (GB) and cores at or below which the 3D view may be slow. */
+const SLOW_DEVICE_GB = 4
+const SLOW_DEVICE_CORES = 4
+
+/** A hint only; a number the browser does not give is no reason to warn. */
+export const mayBeSlowIn3d = (device: { deviceMemory?: number; hardwareConcurrency?: number }): boolean =>
+  (device.deviceMemory !== undefined && device.deviceMemory <= SLOW_DEVICE_GB) ||
+  (device.hardwareConcurrency !== undefined && device.hardwareConcurrency <= SLOW_DEVICE_CORES)

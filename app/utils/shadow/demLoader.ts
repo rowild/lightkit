@@ -41,6 +41,13 @@ const isAbort = (error: unknown) => (error as { name?: string })?.name === 'Abor
  * the first failure no new job starts: a source that failed must not go on
  * downloading in the background.
  */
+/** The bytes still to load for a place: 0 when any source holds all of it (spec 8.2). */
+export const missingPlaceBytes = async (lat: number, lng: number): Promise<number> => {
+  const plans = DEM_SOURCES.map(s => planDem(lat, lng, s))
+  const missing = await Promise.all(plans.map(p => missingTiles(p)))
+  return missing.some(m => m.near + m.far === 0) ? 0 : estimateBytes(plans[0]!, missing[0]!)
+}
+
 export const pool = async <T>(jobs: (() => Promise<T>)[], limit: number, signal: AbortSignal): Promise<T[]> => {
   const results: T[] = new Array(jobs.length)
   let next = 0

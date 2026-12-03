@@ -1,12 +1,18 @@
 <template>
-  <InfoModal :open="open" title="Load the mountains?" @update:open="(v: boolean) => { if (!v) emit('decline') }">
+  <InfoModal :open="open" :title="view3d ? 'Load the 3D view?' : 'Load the mountains?'" @update:open="(v: boolean) => { if (!v) emit('decline') }">
     <div class="flex flex-col gap-4 t-body">
-      <p>
+      <p v-if="view3d">
+        The 3D view needs the height data and the pictures for this place: about
+        <strong class="t-num">{{ formatMegabytes(bytes) }}</strong>.
+        It needs internet now. After that this place works offline.
+      </p>
+      <p v-else>
         Mountains needs the height data for this place: about
         <strong class="t-num">{{ formatMegabytes(bytes) }}</strong>.
         It needs internet now. After that this place works offline.
       </p>
-      <p v-if="view3d">The 3D view adds about 1.5 MB and needs a strong phone or a computer.</p>
+      <p v-if="view3d">It needs a strong phone or a computer.</p>
+      <p v-if="view3d && slow" class="text-ink-faint">This device may be slow in 3D.</p>
       <div class="flex justify-end gap-2 pt-1">
         <button
           type="button"
@@ -32,6 +38,6 @@
 import InfoModal from '../InfoModal.vue'
 import { formatMegabytes } from '../../utils/shadow/demSources'
 
-defineProps<{ open: boolean; bytes: number; view3d?: boolean }>()
+defineProps<{ open: boolean; bytes: number; view3d?: boolean; slow?: boolean }>()
 const emit = defineEmits<{ (e: 'confirm'): void; (e: 'decline'): void }>()
 </script>

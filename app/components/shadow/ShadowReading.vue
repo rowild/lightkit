@@ -1,8 +1,7 @@
 <template>
   <div class="glass-panel p-3 sm:p-4 lg:p-6 rounded-2xl shadow-sm flex flex-col gap-2.5 sm:gap-3">
 
-    <!-- Heading row: the step switch and the ⓘ. The switch is a radio group;
-         Mountains waits for Phase 2 and says so on a long press or hover. -->
+    <!-- Heading row: the step switch, the door to the 3D view and the ⓘ. -->
     <div class="flex items-center justify-between gap-3">
       <div role="radiogroup" aria-label="Shadow step" class="inline-flex items-stretch h-7 gap-0.5 p-0.5 rounded-xl border border-brand-petrol-800/15 dark:border-brand-green-800/40 bg-brand-petrol-800/5 dark:bg-brand-green-800/30">
         <button
@@ -22,6 +21,18 @@
           {{ step.label }}
         </button>
       </div>
+      <!-- A door, like "Sky view": named, not a bare icon. Always enabled;
+           the page decides whether to ask before it loads (spec 5). -->
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        class="relative mr-auto inline-flex items-center gap-1.5 h-6 px-2 rounded-lg border border-brand-petrol-800/30 dark:border-brand-glow/40 bg-brand-petrol-800/8 dark:bg-brand-glow/10 hover:bg-brand-petrol-800/16 dark:hover:bg-brand-glow/20 t-label-xs !text-brand-petrol-800 dark:!text-brand-glow transition-colors cursor-pointer before:absolute before:content-[''] before:inset-x-0 before:-top-2.5 before:-bottom-1"
+        data-open-3d
+        @click="emit('open-3d')"
+      >
+        <Box :size="13" :stroke-width="1.75" class="shrink-0" />
+        3D view
+      </button>
       <button
         type="button"
         class="tap-sm -m-1 p-1 grid place-items-center justify-end rounded-full text-ink-faint hover:text-ink transition-colors cursor-pointer shrink-0"
@@ -126,7 +137,7 @@
  * What the shadow is doing at the chosen moment, the height of the thing that
  * casts it, and the step of the ladder.
  */
-import { Info } from '@lucide/vue'
+import { Box, Info } from '@lucide/vue'
 import { computed } from 'vue'
 import { formatMegabytes } from '../../utils/shadow/demSources'
 import type { SpotDay, SpotState } from '../../utils/shadow/spotTimeline'
@@ -150,6 +161,7 @@ const emit = defineEmits<{
   (e: 'update:height', value: number): void
   (e: 'update:level', value: ShadowLevel): void
   (e: 'open-about'): void
+  (e: 'open-3d'): void
   (e: 'retry'): void
   (e: 'cancel'): void
 }>()

@@ -90,3 +90,20 @@ Task 14: complete (commits bccf9e9..356103e, tests: npx vitest run → 282/282).
 Task 15: EOX checked 2026-12-03: 200, 13200 bytes, CORS echoes https://lightkit.pages.dev.
 Task 15: Ruling: imagery.ts also holds estimateImageryBytes, missingImagery and loadImageryRing (the plan names the 3D button's byte sum and the 6-at-a-time load but no function) — the stage stays thin — none.
 Task 15: Ruling: the 6 parallel loads and the #3a4a3f fill sit in the IMAGERY object, next to the source they belong to, as DEM_SOURCES does — none.
+Task 15: complete (commits 356103e..a5b23cc, tests: npx vitest run → 287/287).
+Task 16: Ruling: the scene takes an `onError` option and turns off panning (`enablePan = false`), both named in the plan's decisions but not in the interface — none.
+Task 16: Ruling: the camera is lifted 30 m above the ground under it on every control change (sampled from the two meshes) — maxPolarAngle alone keeps it above the spot's level, not above a mountain in front — none.
+Task 16: Ruling: the far ring is drawn with polygonOffset, so where it lies under the near ring's edge the near ring wins, with no flicker — none.
+Task 16: Ruling: a ring is not drawn where it has no picture (shader discard): the height grid is larger than its imagery mosaic, and its edge pixels were stretched into stripes (seen from far out in the browser) — the ring underneath, or the sky, shows there instead; the near skirt then is never seen — none.
+Task 16: Ruling: the marker, the sun line and the height line ignore depth, so the spot stays findable behind a ridge — cost if wrong: the ring shows through a mountain when the camera is behind it.
+Task 16: Ruling: dispose also calls renderer.forceContextLoss(), as the sky scene does — frees the GPU context at once on a phone — none.
+Task 17: Ruling: useShadowTerrain takes `stage?: Ref<boolean>`; a far mask at MASK_SIZE_FAR = MASK_SIZE_REST / 2 (new constant) only at rest and only while the stage is open — test "asks a far mask at half the rest size only while the 3D stage is open" RED→GREEN — none.
+Task 17: Ruling: stageLine "In sun · until 15:10" uses "until" for every state ("In shade · until 9:00", "The sun is down · until 07:35") — node-tested — none.
+Task 17: Ruling: the 3D dialog says the total ("The 3D view needs the height data and the pictures for this place: about 5.8 MB") instead of "adds about 1.5 MB", because its number is the sum (plan) — title "Load the 3D view?" — none.
+Task 17: Ruling: the 3D button reuses decideLoad: 'load' opens at once, 'ask' opens the dialog, 'offline' and 'unavailable' open the stage, which shows the same texts as the reading card — none.
+Task 17: Ruling: after Load in the 3D dialog the page answers the heights' own question for the user (one Load, not two) — none.
+Task 17: Ruling: a short credit line sits under the stage's bar (EOX and Mapterhorn, full text behind the ⓘ): there is no map attribution in the stage, and CC BY asks for a visible credit — none.
+Task 17: Ruling: the Close and ⓘ buttons of the stage sit on glass — against a bright day sky the faint ink vanished (seen in the browser) — none.
+Task 17: Ruling: 2D against 3D compared by eye at Hallstatt 21 Dec 13:04 (screenshots map-1304 and 3d-above-1304): same lit north part of the lake, same slanted shade edge — none.
+Task 17: Ruling: the memory check counts on the real build (serve-dist.mjs): dev mode keeps components for its devtools. Dev +10.8 %, build +8.9 % after 10 openings and +2.9 % from 10 to 20 (it levels off) — cost if wrong: a slow leak of ~60 KB per opening.
+Task 17: browser (dev, 1440×900): dialog 5.8 MB, ready 2.2 s, reopen 0.5 s without a question, 0 draw calls in 3 s idle, 104 after one turn, touch turns, offline opens, no-WebGL note and Close work, night dark with no sun. 390×844 and 844×390: buttons on screen, icons centred 0.00 px, bar tap works. Real build: three.js (576 KB) only in a chunk loaded by import(); the page chunk is 44 KB.

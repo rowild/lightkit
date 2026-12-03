@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { AUTO_LOAD_LIMIT_BYTES } from '../app/utils/shadow/constants'
-import { decideLoad, durationText, nextChangeText, shadeBands, spotStateText } from '../app/utils/shadow/terrainText'
+import { decideLoad, durationText, mayBeSlowIn3d, nextChangeText, shadeBands, spotStateText, stageLine } from '../app/utils/shadow/terrainText'
 import type { SpotDay } from '../app/utils/shadow/spotTimeline'
 
 describe('decideLoad (spec 8.2, 8.3)', () => {
@@ -59,5 +59,22 @@ describe('reading text in Mountains (spec 5)', () => {
   it('hatches only the shade while the sun is up', () => {
     expect(shadeBands(day)).toEqual([{ start: 7 * H, end: 9 * H }, { start: 15 * H, end: 16 * H }])
     expect(shadeBands(null)).toEqual([])
+  })
+})
+
+describe('the 3D stage (spec 5, plan Task 17)', () => {
+  const fmt = (t: number) => `${t / H}h`
+  it('says the state and how long it lasts', () => {
+    expect(stageLine('sun', day, 10 * H, fmt)).toBe('In sun · until 15h')
+    expect(stageLine('shade', day, 8 * H, fmt)).toBe('In shade · until 9h')
+    expect(stageLine('down', day, 20 * H, fmt)).toBe('The sun is down')
+    expect(stageLine('sun', null, 10 * H, fmt)).toBe('In sun')
+  })
+  it('warns a small device, and only then', () => {
+    expect(mayBeSlowIn3d({ deviceMemory: 4, hardwareConcurrency: 8 })).toBe(true)
+    expect(mayBeSlowIn3d({ deviceMemory: 8, hardwareConcurrency: 4 })).toBe(true)
+    expect(mayBeSlowIn3d({ deviceMemory: 8, hardwareConcurrency: 8 })).toBe(false)
+    // Safari and Firefox do not tell the memory: no warning from a missing number.
+    expect(mayBeSlowIn3d({ hardwareConcurrency: 8 })).toBe(false)
   })
 })

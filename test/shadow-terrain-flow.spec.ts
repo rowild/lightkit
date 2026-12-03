@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { effectScope, nextTick, ref } from 'vue'
 import { buildShadowDay } from '../app/utils/shadow/day'
 import { DEM_SOURCES } from '../app/utils/shadow/demSources'
+import { MASK_SIZE_REST } from '../app/utils/shadow/constants'
 import { makeGrid } from './shadow-fixtures'
 
 vi.mock('../app/utils/shadow/demLoader', async (original) => ({
@@ -59,9 +60,10 @@ const setup = () => {
   const instant = ref((day.value.spanStart + day.value.spanEnd) / 2)
   const dragging = ref(false)
   const wanted = ref(true)
+  const stage = ref(false)
   const scope = effectScope()
-  const terrain = scope.run(() => useShadowTerrain({ wanted, lat, lng, height, day, instant, dragging }))!
-  return { lat, lng, height, day, instant, dragging, wanted, terrain, scope }
+  const terrain = scope.run(() => useShadowTerrain({ wanted, lat, lng, height, day, instant, dragging, stage }))!
+  return { lat, lng, height, day, instant, dragging, wanted, stage, terrain, scope }
 }
 
 let engine: ReturnType<typeof fakeEngine>
@@ -135,6 +137,28 @@ describe('useShadowTerrain', () => {
     const t = setup()
     await settle()
     expect(t.terrain.status.value).toBe('failed')
+    t.scope.stop()
+  })
+
+  it('asks a far mask at half the rest size only while the 3D stage is open', async () => {
+    const t = setup()
+    await settle()
+    await vi.advanceTimersByTimeAsync(200)
+    engine.masks.forEach(m => m.resolve(new Uint8Array(4)))
+    await settle()
+    const farCalls = () => engine.mask.mock.calls.filter(c => (c[0] as { ring: string }).ring === 'far')
+    expect(farCalls()).toHaveLength(0)
+    t.stage.value = true
+    await settle()
+    await vi.advanceTimersByTimeAsync(200)
+    expect(farCalls()).toHaveLength(1)
+    expect((farCalls()[0]![0] as { size: number }).size).toBe(MASK_SIZE_REST / 2)
+    engine.masks.forEach(m => m.resolve(new Uint8Array(4)))
+    await settle()
+    expect(t.terrain.farMask.value?.size).toBe(MASK_SIZE_REST / 2)
+    t.stage.value = false
+    await settle()
+    expect(t.terrain.farMask.value).toBeNull()
     t.scope.stop()
   })
 

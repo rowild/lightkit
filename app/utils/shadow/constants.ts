@@ -34,3 +34,5 @@ export const AUTO_LOAD_LIMIT_BYTES = 500000
  */
 export const MASK_SIZE_DRAG = 128
 export const MASK_SIZE_REST = 384
+/** The far ring's mask, only for the 3D view: coarser, the far ring is seen from far. */
+export const MASK_SIZE_FAR = MASK_SIZE_REST / 2
