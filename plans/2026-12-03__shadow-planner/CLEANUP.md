@@ -73,3 +73,7 @@ content is copied or summarised inside the project.
 | `plans/2026-12-03__shadow-planner/checks/task12-mountains.mjs`, `checks/task12-network.mjs` | Browser checks of Task 12. | after Phase 2 is accepted |
 | `plans/2026-12-03__shadow-planner/screenshots/task12-*.png` | Screenshots of those checks (dialog, ready, noon, settings, phone, failed). | after Phase 2 is accepted |
 | `plans/2026-12-03__shadow-planner/logs/task12-*.log` | Their console output. Git ignores it. | after Phase 2 is accepted |
+| `plans/2026-12-03__shadow-planner/checks/task13-validate.mjs`, `task13-detail.mjs`, `task13-speed.mjs`, `task13-throttle.mjs` | Browser checks of Task 13 (validation and speed). | after Phase 2 is accepted |
+| `plans/2026-12-03__shadow-planner/scripts/pvgis-first-sun.mjs` | First sun from the PVGIS horizon. Run it again to re-check. | keep |
+| `plans/2026-12-03__shadow-planner/measurements/pvgis-horizon-hallstatt.json`, `measurements/task13-raw.json` | Raw data of the validation. | after Phase 2 ships |
+| `plans/2026-12-03__shadow-planner/measurements/phase-2-validation.md` | The validation results. | keep |

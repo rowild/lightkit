@@ -26,6 +26,11 @@ export const FAR_HALF_KM = 40
 export const HORIZON_STEPS = 720
 /** Below this a download needs no question. */
 export const AUTO_LOAD_LIMIT_BYTES = 500000
-/** Shadow mask cells per edge, while dragging and at rest. */
-export const MASK_SIZE_DRAG = 192
-export const MASK_SIZE_REST = 512
+/**
+ * Shadow mask cells per edge, while dragging and at rest. Measured on
+ * 2026-12-03 at CPU 4× slower: 128 → 97 ms (target 120), 384 → 760 ms
+ * (target 800); 192 and 512 missed (plans/2026-12-03__shadow-planner/
+ * measurements/phase-2-validation.md).
+ */
+export const MASK_SIZE_DRAG = 128
+export const MASK_SIZE_REST = 384

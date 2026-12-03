@@ -1,0 +1,331 @@
+{
+  "Patscherkofel": {
+    "real": 2246,
+    "read": 2242.3,
+    "error": -3.7
+  },
+  "Grossglockner": {
+    "real": 3798,
+    "read": 3763.9,
+    "error": -34.1
+  },
+  "horizon": [
+    {
+      "azimuthNorth": 0,
+      "pvgis": 13.8,
+      "ours": 13.8,
+      "diff": 0
+    },
+    {
+      "azimuthNorth": 7.5,
+      "pvgis": 8.8,
+      "ours": 6.6,
+      "diff": -2.2
+    },
+    {
+      "azimuthNorth": 15,
+      "pvgis": 5,
+      "ours": 5,
+      "diff": 0
+    },
+    {
+      "azimuthNorth": 22.5,
+      "pvgis": 7.6,
+      "ours": 7.9,
+      "diff": 0.3
+    },
+    {
+      "azimuthNorth": 30,
+      "pvgis": 11.8,
+      "ours": 11.8,
+      "diff": 0
+    },
+    {
+      "azimuthNorth": 37.5,
+      "pvgis": 13.8,
+      "ours": 13.7,
+      "diff": -0.1
+    },
+    {
+      "azimuthNorth": 45,
+      "pvgis": 15.3,
+      "ours": 15.7,
+      "diff": 0.4
+    },
+    {
+      "azimuthNorth": 52.5,
+      "pvgis": 17.6,
+      "ours": 17.6,
+      "diff": 0
+    },
+    {
+      "azimuthNorth": 60,
+      "pvgis": 17.6,
+      "ours": 17.5,
+      "diff": -0.1
+    },
+    {
+      "azimuthNorth": 67.5,
+      "pvgis": 16.8,
+      "ours": 17.3,
+      "diff": 0.5
+    },
+    {
+      "azimuthNorth": 75,
+      "pvgis": 16.8,
+      "ours": 16.8,
+      "diff": 0
+    },
+    {
+      "azimuthNorth": 82.5,
+      "pvgis": 13.4,
+      "ours": 15.2,
+      "diff": 1.8
+    },
+    {
+      "azimuthNorth": 90,
+      "pvgis": 7.6,
+      "ours": 7.8,
+      "diff": 0.2
+    },
+    {
+      "azimuthNorth": 97.5,
+      "pvgis": 7.6,
+      "ours": 7.6,
+      "diff": 0
+    },
+    {
+      "azimuthNorth": 105,
+      "pvgis": 9.2,
+      "ours": 9,
+      "diff": -0.2
+    },
+    {
+      "azimuthNorth": 112.5,
+      "pvgis": 11.1,
+      "ours": 11,
+      "diff": -0.1
+    },
+    {
+      "azimuthNorth": 120,
+      "pvgis": 11.1,
+      "ours": 11.2,
+      "diff": 0.1
+    },
+    {
+      "azimuthNorth": 127.5,
+      "pvgis": 11.8,
+      "ours": 11.9,
+      "diff": 0.1
+    },
+    {
+      "azimuthNorth": 135,
+      "pvgis": 13,
+      "ours": 13,
+      "diff": 0
+    },
+    {
+      "azimuthNorth": 142.5,
+      "pvgis": 16.4,
+      "ours": 16.7,
+      "diff": 0.3
+    },
+    {
+      "azimuthNorth": 150,
+      "pvgis": 17.2,
+      "ours": 16.6,
+      "diff": -0.6
+    },
+    {
+      "azimuthNorth": 157.5,
+      "pvgis": 19.5,
+      "ours": 19.9,
+      "diff": 0.4
+    },
+    {
+      "azimuthNorth": 165,
+      "pvgis": 18.3,
+      "ours": 18.6,
+      "diff": 0.3
+    },
+    {
+      "azimuthNorth": 172.5,
+      "pvgis": 17.2,
+      "ours": 17.7,
+      "diff": 0.5
+    },
+    {
+      "azimuthNorth": 180,
+      "pvgis": 21.8,
+      "ours": 21.9,
+      "diff": 0.1
+    },
+    {
+      "azimuthNorth": 187.5,
+      "pvgis": 22.9,
+      "ours": 23.5,
+      "diff": 0.6
+    },
+    {
+      "azimuthNorth": 195,
+      "pvgis": 25.2,
+      "ours": 25.2,
+      "diff": 0
+    },
+    {
+      "azimuthNorth": 202.5,
+      "pvgis": 26.4,
+      "ours": 26.8,
+      "diff": 0.4
+    },
+    {
+      "azimuthNorth": 210,
+      "pvgis": 22.9,
+      "ours": 22.8,
+      "diff": -0.1
+    },
+    {
+      "azimuthNorth": 217.5,
+      "pvgis": 20.2,
+      "ours": 19.3,
+      "diff": -0.9
+    },
+    {
+      "azimuthNorth": 225,
+      "pvgis": 23.7,
+      "ours": 19.1,
+      "diff": -4.6
+    },
+    {
+      "azimuthNorth": 232.5,
+      "pvgis": 29.8,
+      "ours": 26.2,
+      "diff": -3.6
+    },
+    {
+      "azimuthNorth": 240,
+      "pvgis": 32.5,
+      "ours": 32.6,
+      "diff": 0.1
+    },
+    {
+      "azimuthNorth": 247.5,
+      "pvgis": 34,
+      "ours": 33.1,
+      "diff": -0.9
+    },
+    {
+      "azimuthNorth": 255,
+      "pvgis": 35.9,
+      "ours": 36.4,
+      "diff": 0.5
+    },
+    {
+      "azimuthNorth": 262.5,
+      "pvgis": 37.4,
+      "ours": 36.3,
+      "diff": -1.1
+    },
+    {
+      "azimuthNorth": 270,
+      "pvgis": 37.4,
+      "ours": 34.3,
+      "diff": -3.1
+    },
+    {
+      "azimuthNorth": 277.5,
+      "pvgis": 39,
+      "ours": 34.3,
+      "diff": -4.7
+    },
+    {
+      "azimuthNorth": 285,
+      "pvgis": 40.1,
+      "ours": 38.9,
+      "diff": -1.2
+    },
+    {
+      "azimuthNorth": 292.5,
+      "pvgis": 40.5,
+      "ours": 40.7,
+      "diff": 0.2
+    },
+    {
+      "azimuthNorth": 300,
+      "pvgis": 41.3,
+      "ours": 40.1,
+      "diff": -1.2
+    },
+    {
+      "azimuthNorth": 307.5,
+      "pvgis": 39.7,
+      "ours": 40.7,
+      "diff": 1
+    },
+    {
+      "azimuthNorth": 315,
+      "pvgis": 38.2,
+      "ours": 37.2,
+      "diff": -1
+    },
+    {
+      "azimuthNorth": 322.5,
+      "pvgis": 37.1,
+      "ours": 34.4,
+      "diff": -2.7
+    },
+    {
+      "azimuthNorth": 330,
+      "pvgis": 35.1,
+      "ours": 31.9,
+      "diff": -3.2
+    },
+    {
+      "azimuthNorth": 337.5,
+      "pvgis": 32.1,
+      "ours": 28.6,
+      "diff": -3.5
+    },
+    {
+      "azimuthNorth": 345,
+      "pvgis": 27.1,
+      "ours": 24.9,
+      "diff": -2.2
+    },
+    {
+      "azimuthNorth": 352.5,
+      "pvgis": 22.5,
+      "ours": 17.3,
+      "diff": -5.2
+    },
+    {
+      "azimuthNorth": 0,
+      "pvgis": 13.8,
+      "ours": 13.8,
+      "diff": 0
+    }
+  ],
+  "firstSun": {
+    "firstSun": "10:48",
+    "lastSun": "11:47",
+    "sunMinutes": 59
+  },
+  "speed": {
+    "horizon": [
+      16,
+      17,
+      18
+    ],
+    "mask192": [
+      56,
+      50,
+      49
+    ],
+    "mask512": [
+      311,
+      317,
+      312
+    ],
+    "lowSun512": 224
+  }
+}

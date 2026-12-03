@@ -160,7 +160,7 @@ and no browser API, so it runs under the node tests.
 | `NEAR_HALF_KM` / `FAR_HALF_KM` | 5 / 40 | half the edge of the two height rings |
 | `HORIZON_STEPS` | 720 | one horizon value per 0.5° |
 | `AUTO_LOAD_LIMIT_BYTES` | 500000 | below this a download needs no question |
-| `MASK_SIZE_DRAG` / `MASK_SIZE_REST` | 192 / 512 | mask cells per edge |
+| `MASK_SIZE_DRAG` / `MASK_SIZE_REST` | 128 / 384 (measured; planned 192 / 512) | mask cells per edge |
 
 ### 7.2 Flat (`flat.ts`)
 
@@ -237,8 +237,8 @@ stops early when the ray is above the highest terrain in every ring. The mask
 uses the same angle as 7.5, so the mask at the spot and the state of the spot
 agree. With the sun down there is no mask.
 
-The mask runs in a Web Worker, 192 cells per edge while the needle moves and
-512 at rest.
+The mask runs in a Web Worker, 128 cells per edge while the needle moves and
+384 at rest (measured in Phase 2; planned 192 and 512).
 
 ## 8. Data
 

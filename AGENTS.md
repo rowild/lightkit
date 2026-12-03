@@ -711,6 +711,33 @@ each remembered (`dpt:sky-bow`, `dpt:sky-planet`). Spec:
     moment; a new spot keeps it (`followSpot`). The bar shows the day whose
     nadir-to-nadir span holds the moment (`dayContaining`), so shortly after
     midnight "now" sits in yesterday's span instead of being pinned to an end.
+*   **Mountains (Phase 2).** Heights come from Mapterhorn
+    (`tiles.mapterhorn.com`, 512 px Terrarium WebP), with Mapzen Terrain Tiles
+    on AWS as the fallback (`demSources.ts`). Credits, shown in the attribution
+    dialog while in use: `Terrain © Mapterhorn and its sources ·
+    mapterhorn.com/attribution` or `Terrain: Mapzen Terrain Tiles on AWS ·
+    github.com/tilezen/joerd`. Two rings round the spot: ±5 km near, ±40 km far;
+    the zoom follows the latitude so the ground detail stays the same.
+*   The page owns two caches, `shadow-dem` and `shadow-imagery` (Cache API,
+    `tileStore.ts`). The service worker keeps them in `activate` but never
+    fills them and has no fetch rule for those hosts. Settings → "Saved
+    mountains" shows their size and empties them.
+*   **A place is never calculated from a part of its tiles.** A tile that fails
+    is retried once; if it still fails, the whole place loads again from the
+    next source. An abort stops at once.
+*   **Latest wins.** The engine (`engine.ts`, worker `app/workers/shadow.worker.ts`,
+    logic in `engineCore.ts`) answers a stale mask with `undefined` and a stale
+    horizon with `null`; `useShadowTerrain` also checks every answer against
+    the spot it was asked for. A new spot clears the old results at once.
+*   Tiles are decoded with `createImageBitmap(blob, { colorSpaceConversion:
+    'none', premultiplyAlpha: 'none' })`: the colour of a Terrarium pixel is a
+    number, and colour management or premultiplied alpha would change it.
+*   Measured on 2026-12-03 (`plans/2026-12-03__shadow-planner/measurements/
+    phase-2-validation.md`): summits within 4 m; the Hallstatt horizon within 2°
+    of PVGIS in 38 of 48 directions; first sun there on 21 December 2 min from
+    PVGIS. At CPU 4× slower: horizon 70 ms, drag mask (128 cells) 97 ms, rest
+    mask (384 cells) about 760 ms. DevTools CPU throttling does not reach a
+    worker: time the worker's code on the main thread.
 
 ## Routing
 

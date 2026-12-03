@@ -20,7 +20,8 @@ const open = async (page) => {
 export default async function (page) {
   await page.goto('http://localhost:4000/shadow', { width: W, height: H })
   await page.eval(`localStorage.setItem('dpt:lat','${SPOT.lat}'); localStorage.setItem('dpt:lng','${SPOT.lng}'); localStorage.setItem('dpt:shadow-level','"flat"'); localStorage.setItem('dpt:shadow-height','2'); localStorage.setItem('dpt:map-view', JSON.stringify({lon: ${SPOT.lng}, lat: ${SPOT.lat}, zoom: 13})); true`)
-  await page.eval(`caches.keys().then(k => k.filter(n => n.startsWith('shadow-')).length)`).then(n => page.log('shadow caches before', n))
+  // Start with no saved mountains, so the dialog comes.
+  await page.eval(`caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('shadow-')).map(k => caches.delete(k)))).then(() => true)`)
   await open(page)
   await setDate(page, '2026-12-21')
   await page.wait(500)
