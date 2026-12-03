@@ -128,7 +128,7 @@
       <div
         ref="mapContainer"
         class="w-full h-full"
-        :class="weatherLayerId === 'wind' ? 'select-none [-webkit-touch-callout:none]' : ''"
+        :class="activeWeatherId === 'wind' ? 'select-none [-webkit-touch-callout:none]' : ''"
       ></div>
 
       <!-- Map chrome occupies corners that cannot collide: zoom top-left, the
@@ -173,7 +173,7 @@
              is nothing behind it. It opens sideways, not down: the map is short
              on a phone and clips its own overflow, so a vertical list would be
              cut off by the map's bottom edge. -->
-        <div class="relative">
+        <div v-if="weather" class="relative">
           <button
             type="button"
             @click="weatherMenuOpen = !weatherMenuOpen"
@@ -182,7 +182,7 @@
             :aria-label="`Weather overlay: ${activeWeatherLayer.name}`"
             v-tooltip="'Draw the weather over the map'"
             class="grid place-items-center w-7 h-7 lg:w-8 lg:h-8 rounded-xl bg-white/92 dark:bg-bg-dark/90 backdrop-blur-md border border-brand-petrol-800/15 dark:border-brand-green-800/30 shadow-lg transition-colors cursor-pointer"
-            :class="weatherLayerId ? 'text-brand-glow-cyan' : 'hover:text-ink'"
+            :class="activeWeatherId ? 'text-brand-glow-cyan' : 'hover:text-ink'"
           >
             <component :is="activeWeatherLayer.icon" class="w-3 h-3 lg:w-[15px] lg:h-[15px]" :stroke-width="2.25" />
           </button>
@@ -209,12 +209,12 @@
                 :key="layer.name"
                 type="button"
                 role="radio"
-                :aria-checked="weatherLayerId === layer.id"
+                :aria-checked="activeWeatherId === layer.id"
                 :aria-label="layer.name"
                 v-tooltip="layer.hint"
                 @click="selectWeatherLayer(layer.id)"
                 class="grid place-items-center w-6 lg:w-7 h-full rounded-lg transition-colors cursor-pointer"
-                :class="weatherLayerId === layer.id
+                :class="activeWeatherId === layer.id
                   ? 'bg-brand-petrol-800 text-white dark:bg-brand-glow dark:text-brand-petrol-950'
                   : 'hover:text-ink'"
               >
@@ -228,7 +228,7 @@
              it, next to it. A setting in a drawer two taps away is the wrong
              home for a choice you make while looking at the thing it changes. -->
         <button
-          v-if="weatherLayerId === 'wind'"
+          v-if="activeWeatherId === 'wind'"
           type="button"
           @click="windAnimate = !windAnimate"
           :aria-label="windAnimate ? 'Wind as moving lines' : 'Wind as arrows'"
@@ -362,18 +362,28 @@ import { createOpenWeatherTileSource } from '../utils/openWeatherMapTiles'
 import InfoModal from './InfoModal.vue'
 import { usePlaceSearch, reverseGeocodeName } from '../composables/usePlaceSearch'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   lat: number
   lng: number
   isDark: boolean
   dateStr: string
   /** OpenWeatherMap key. Without it there is no weather overlay to offer. */
   apiKey: string | null
-}>()
+  /**
+   * False for a tool that uses this map without weather (the Shadow Planner):
+   * no weather button, no weather layer, no wind gestures. The stored weather
+   * choice of the Solar Planner is then left untouched.
+   */
+  weather?: boolean
+  /** Credits of the layers a tool adds itself, after the map's own lines. */
+  extraAttribution?: string[]
+}>(), { weather: true, extraAttribution: () => [] })
 
 const emit = defineEmits<{
   (e: 'update:location', lat: number, lng: number): void
   (e: 'update:dateStr', val: string): void
+  /** Once, right after the map is built, so a tool can add its own layers. */
+  (e: 'ready', map: any): void
 }>()
 
 const mapContainer = ref<HTMLDivElement | null>(null)
@@ -467,11 +477,17 @@ const windAnimate = usePersistedRef<boolean>('wind-animate', false)
 const { points: windPoints, grid: windGrid, fetchField: fetchWindField, cancel: cancelWindField } = useWindField()
 
 const weatherLayerId = usePersistedRef<string | null>('weather-layer', null)
+/**
+ * The layer this map draws. Every read goes through here, never through
+ * `weatherLayerId`: with `weather` off it is null, and the stored choice of the
+ * Solar Planner is neither shown nor written.
+ */
+const activeWeatherId = computed(() => props.weather ? weatherLayerId.value : null)
 const weatherMenuOpen = ref(false)
 const topLeftEl = ref<HTMLElement | null>(null)
 
 const activeWeatherLayer = computed(() =>
-  weatherLayerOptions.find(l => l.id === weatherLayerId.value) ?? weatherLayerOptions[0]
+  weatherLayerOptions.find(l => l.id === activeWeatherId.value) ?? weatherLayerOptions[0]
 )
 
 const selectWeatherLayer = (id: string | null) => {
@@ -551,7 +567,7 @@ const windArrowStyle = (feature: any) => {
  * when the tab is hidden, and when the reader has asked the system for less
  * motion - a wind map is not worth a battery.
  */
-const particlesWanted = () => weatherLayerId.value === 'wind' && windAnimate.value
+const particlesWanted = () => activeWeatherId.value === 'wind' && windAnimate.value
 
 const stopParticleLoop = () => {
   if (particleFrame !== null) {
@@ -637,7 +653,7 @@ const paintWindField = () => {
 
 /** Ask for a grid across whatever the map is showing now. */
 const refreshWindField = () => {
-  if (!map || !ol || weatherLayerId.value !== 'wind') return
+  if (!map || !ol || activeWeatherId.value !== 'wind') return
   const [west, south, east, north] = ol.transformExtent(
     map.getView().calculateExtent(map.getSize()),
     'EPSG:3857',
@@ -665,7 +681,7 @@ const applyWeatherLayer = () => {
   }
   removeParticleLayer()
 
-  const id = weatherLayerId.value
+  const id = activeWeatherId.value
   if (!id) return
 
   if (id === 'wind') {
@@ -722,7 +738,7 @@ watch(windAnimate, applyWeatherLayer)
 // Live, so dragging the slider fades the clouds as it moves rather than only
 // on the next time the layer happens to be rebuilt.
 watch(opacity, () => {
-  const id = weatherLayerId.value
+  const id = activeWeatherId.value
   if (!id) return
   weatherLayer?.setOpacity(layerOpacity(id))
   particleLayer?.setOpacity(layerOpacity(id))
@@ -762,7 +778,8 @@ const clearPress = () => {
 }
 
 const onMapPointerDown = (event: PointerEvent) => {
-  if (!map || event.isPrimary === false) return
+  // Without weather a long press is an ordinary press: it picks the spot.
+  if (!map || !props.weather || event.isPrimary === false) return
   clearPress()
   pressStart = { x: event.clientX, y: event.clientY }
   pressTimer = setTimeout(() => {
@@ -789,13 +806,13 @@ const onMapPointerEnd = () => clearPress()
  * browser's own menu is the right answer.
  */
 const onMapContextMenu = (event: MouseEvent) => {
-  if (weatherLayerId.value !== 'wind') return
+  if (activeWeatherId.value !== 'wind') return
   event.preventDefault()
 }
 
 const showWindReadout = (lon: number, lat: number) => {
   const grid = windGrid.value
-  if (!grid || weatherLayerId.value !== 'wind') return
+  if (!grid || activeWeatherId.value !== 'wind') return
 
   const { speed } = sampleWind(grid, lon, lat)
   // The gust is not interpolated: it belongs to the nearest reading, and
@@ -844,8 +861,9 @@ const attributionOpen = ref(false)
 const attributionLines = computed(() => {
   const basemap = mapStyles.find(s => s.id === currentMapStyleId.value) ?? mapStyles[0]!
   const lines = [basemap.attribution]
-  if (weatherLayerId.value === 'wind') lines.push(WIND_ATTRIBUTION)
-  else if (weatherLayerId.value && props.apiKey) lines.push(WEATHER_ATTRIBUTION)
+  if (activeWeatherId.value === 'wind') lines.push(WIND_ATTRIBUTION)
+  else if (activeWeatherId.value && props.apiKey) lines.push(WEATHER_ATTRIBUTION)
+  lines.push(...props.extraAttribution)
   return lines
 })
 
@@ -1088,9 +1106,13 @@ onMounted(async () => {
         controls: defaultControls({ zoom: false, rotate: false, attribution: false })
       })
 
+      emit('ready', map)
+
       applyMarkerStyle()
-      restoreOverlay()
-      applyWeatherLayer()
+      if (props.weather) {
+        restoreOverlay()
+        applyWeatherLayer()
+      }
 
       map.on('click', (e: any) => {
         // A long press already answered this tap with a reading; it must not
@@ -1103,7 +1125,7 @@ onMounted(async () => {
         const [lng, lat] = toLonLat(e.coordinate)
 
         // Shift-click asks what the wind is doing here. It does not pick a spot.
-        if (e.originalEvent?.shiftKey) {
+        if (props.weather && e.originalEvent?.shiftKey) {
           showWindReadout(lng!, lat!)
           return
         }
@@ -1139,7 +1161,7 @@ onMounted(async () => {
       map.on('moveend', () => {
         rememberView()
         positionWindReadout()
-        scheduleWindRefresh()
+        if (props.weather) scheduleWindRefresh()
       })
 
       document.addEventListener('visibilitychange', onVisibilityChange)
