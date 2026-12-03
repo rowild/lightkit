@@ -79,3 +79,10 @@ Final: minor (deferred): Settings "Saved mountains" has no error handling; Clear
 Final: minor (deferred): nothing re-checks when the device comes back online.
 Final: minor (deferred): the refraction cut at −2° jumps about 1° (only a high observer with a horizon below −1°).
 Final: minor (deferred): a new canvas for every mask answer (garbage, not a leak).
+
+## Phase 3 (Tasks 14 to 18)
+
+Phase 3 start: Robert said "go on with Phase 3" (2026-12-03). BASE bccf9e9.
+Task 14: Ruling: TerrainMesh gets a `terrainIndexCount` — the scene computes normals from the terrain triangles only, so the 200 m skirt does not bend the light at the edge — none, one more number in the answer.
+Task 14: Ruling: both rings take `baseHeight` from the ground at the spot (near grid, else far), not only the far one — the two rings then always meet at the same zero — none.
+Task 14: Ruling: engine.mesh() answers null when new grids arrived meanwhile (same generation rule as the horizon) — a stale mesh never reaches the scene — none.

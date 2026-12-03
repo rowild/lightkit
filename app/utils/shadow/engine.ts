@@ -10,6 +10,7 @@
 import { MASK_SIZE_DRAG } from './constants'
 import { gridExtent, type DemGrid } from './demGrid'
 import { createEngineCore, type EngineAnswer, type EngineMessage } from './engineCore'
+import type { TerrainMesh, TerrainMeshRequest } from './mesh3d'
 import { lngLatToMercator } from './tiles'
 
 type Ring = 'near' | 'far'
@@ -21,6 +22,8 @@ export interface ShadowEngine {
   mask(request: { ring: Ring; sunAzimuth: number; sunAltitude: number; size: number; height: number }): Promise<Uint8Array | null | undefined>
   extent(ring: Ring): Extent
   groundHeight(lat: number, lng: number): Promise<number>
+  /** The terrain mesh of a ring (spec 9); null when the grids changed meanwhile. */
+  mesh(request: Omit<TerrainMeshRequest, 'baseHeight'>): Promise<TerrainMesh | null>
   dispose(): void
 }
 
@@ -108,6 +111,11 @@ export const createShadowEngine = (): ShadowEngine => {
     async groundHeight (lat, lng) {
       const [mx, my] = lngLatToMercator(lng, lat)
       return (await send({ type: 'groundHeight', mx, my }).answer) as number
+    },
+    async mesh (request) {
+      const gen = generation
+      const result = await send({ type: 'mesh', ...request }).answer
+      return gen === generation ? (result as TerrainMesh | null) : null
     },
     dispose () {
       disposed = true
