@@ -16,8 +16,6 @@ into "Can go" and the next `fin-patch` removes that row's file.
 
 | Path | What it is | Can go |
 |---|---|---|
-| `public/cards/shadow-plate.webp` | A first paint of the new plate picture. It had a step in the stone; `public/cards/shadow-live.webp` is the fixed one and the one in use. Nothing reads this file. | when Robert says |
-| `public/cards/shadow.webp` | The old portrait picture of the planned Shadow plate. Nothing reads it since the tool went live; the plate uses `shadow-live.webp`. `node scripts/build-card-art.mjs shadow` still paints it. | when Robert says |
 | `plans/2026-12-03__shadow-planner/checks/final-fixes.mjs` | Browser check of the final review fixes, for `scripts/probe.mjs`. | after Phase 1 is accepted |
 | `plans/2026-12-03__shadow-planner/screenshots/final-fixes-1440-light.png` | Screenshot of that check. | after Phase 1 is accepted |
 | `plans/2026-12-03__shadow-planner/checks/settings-key.mjs` | Browser check: the OpenWeather key field opens on /shadow. | after Phase 1 is accepted |
@@ -83,3 +81,5 @@ content is copied or summarised inside the project.
 | `plans/2026-12-03__shadow-planner/scripts/serve-dist.mjs` | Serves `dist/` on port 4100 for checks of the real build. | keep |
 | `plans/2026-12-03__shadow-planner/screenshots/task17-*.png` | Pictures of the Task 17 checks (no suffix and `-2`: dev server; `-3`: the real build). | after Phase 3 is accepted |
 | `plans/2026-12-03__shadow-planner/logs/task17-*.log`, `logs/serve-dist.log` | Console output of the Task 17 checks. Git ignores it. | after Phase 3 is accepted |
+
+Deleted on Robert's word, 2026-12-04: `public/cards/shadow.webp` and `public/cards/shadow-plate.webp` (and the old desert painter in `scripts/build-card-art.mjs`).

@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.0.26] - 2026-12-04
+
+### Removed
+
+- Two old Shadow Planner pictures that nothing showed any more. The app's
+  files are a little smaller; nothing on screen changes.
+
 ## [0.0.25] - 2026-12-04
 
 ### Changed

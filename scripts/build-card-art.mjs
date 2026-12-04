@@ -201,39 +201,6 @@ const paintNd = (w, h) => {
   }
 }
 
-/** A low sun, rippled sand, and one long shadow from a standing stone. */
-const paintShadow = (w, h) => (x, y) => {
-  const u = x / w
-  const v = y / h
-  const horizon = 0.36 + fbm(u * 3, 2.2, 3) * 0.05
-  // One taper from top to foot, above and below the horizon alike.
-  const stoneTop = 0.24
-  const baseU = 0.62
-  const baseV = 0.56
-  const stoneWidth = mix(0.012, 0.03, clamp((v - stoneTop) / (baseV - stoneTop)))
-  const stone = Math.abs(u - baseU) < stoneWidth && v > stoneTop && v < baseV
-  if (stone) return hex('#120b10')
-  if (v < horizon) {
-    let sky = mix3(hex('#3f2a3a'), EMBER, smooth(0, horizon, v) ** 2)
-    sky = add3(sky, GOLD, Math.exp(-((u - 0.78) ** 2 * 12 + (v - horizon) ** 2 * 70)) * 1.1)
-    return sky
-  }
-  const depth = (v - horizon) / (1 - horizon)
-  const scale = 1 / (depth + 0.08)
-  const ripple = Math.sin((u * 7 + fbm(u * 3, v * 4, 3) * 2.2) * scale * 1.2 + depth * 90) * 0.5 + 0.5
-  let sand = mix3(hex('#6a3d1f'), hex('#d8914a'), 0.25 + ripple * 0.4 + (1 - depth) * 0.3)
-  // The sun stands far right on the horizon, so the shadow runs the other way:
-  // down and to the left, widening as it comes towards the viewer.
-  const along = v - baseV
-  if (along > -0.005) {
-    const shadowU = baseU - along * 1.5
-    const width = 0.012 + along * 0.1
-    const inShadow = smooth(width, width * 0.6, Math.abs(u - shadowU))
-    sand = sand.map(c => c * (1 - inShadow * 0.82))
-  }
-  return sand
-}
-
 /** The Shadow Planner's live plate: a clear dusk sky over a dark plain, the
     stage for the sundial that ShadowOmen.vue draws and animates on top. The
     horizon sits at 470 of 1000, where the omen expects it; the near ridge is
@@ -368,9 +335,8 @@ const paintHyperfocal = (w, h) => {
 const plates = {
   solar: { paint: paintSolar, width: 1200, height: 1000, quality: 74 },
   nd: { paint: paintNd, width: 1200, height: 1000, quality: 74 },
-  shadow: { paint: paintShadow, width: 480, height: 640, quality: 68 },
   // The live plate since 0.0.23: a sundial at dusk, in the night-sky family of
-  // the Solar and ND plates. The two desert pictures above stay as they were.
+  // the Solar and ND plates.
   'shadow-dial': { paint: paintShadowDial, width: 1200, height: 1000, quality: 74 },
   moon: { paint: paintMoon, width: 480, height: 640, quality: 68 },
   timelapse: { paint: paintTimelapse, width: 480, height: 640, quality: 68 },
