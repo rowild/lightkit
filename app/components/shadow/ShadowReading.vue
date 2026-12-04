@@ -96,9 +96,9 @@
          number, and three chips in one even row under it. -->
     <div class="flex flex-col gap-1.5">
       <div class="row-kv">
-        <span class="t-label-xs">Height</span>
+        <span class="t-label-xs">Subject height</span>
         <label class="inline-flex items-center gap-1 h-7 pl-2 pr-1.5 rounded-lg border border-brand-petrol-800/20 dark:border-brand-green-800/50">
-          <span class="sr-only">Height in metres</span>
+          <span class="sr-only">Subject height in metres</span>
           <input
             type="number"
             inputmode="decimal"
@@ -109,7 +109,7 @@
             :value="height"
             @change="onHeightInput"
           />
-          <span class="t-num-sm text-ink-faint">m</span>
+          <span class="t-num-sm text-ink-faint" aria-hidden="true">m</span>
         </label>
       </div>
       <div class="grid grid-cols-3 gap-1.5">

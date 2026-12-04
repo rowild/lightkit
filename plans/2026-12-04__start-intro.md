@@ -32,3 +32,9 @@ the first row, overshoot and wobble into place, staggered.
 Robert: a drone films the ground, so the drone's own sun is useless. The chip row
 is Ground 0, Person 2, Tree 15 (`ShadowReading.vue`); the field still takes 0 to
 120 m. `checks/chips.mjs`: three even chips at 1440 (150 px) and 390 (107 px).
+
+## Also: "Subject height" (same day)
+
+Robert chose "Subject height" for the label (not "thing"). The visible "m" in the
+field is `aria-hidden`, so the field's name is "Subject height in metres".
+`checks/label.mjs`: one line at 1440, 390 and 320.

@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.0.27] - 2026-12-04
+
+### Changed
+
+- **The Shadow Planner's height is called "Subject height"**, so it is clear
+  whose shadow you set: the person, the tree or the building in your picture.
+
+### Fixed
+
+- Screen readers name the height field "Subject height in metres"; they used
+  to add a stray "m" to its name.
+
 ## [0.0.26] - 2026-12-04
 
 ### Removed
