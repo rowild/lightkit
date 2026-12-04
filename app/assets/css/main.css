@@ -718,9 +718,11 @@ body,
   outline-color: var(--color-brand-glow);
 }
 
-/* Initial hidden state to prevent FOUC / flash before GSAP is initialized */
+/* Initial hidden state to prevent FOUC / flash before GSAP is initialized.
+   `.intro-item` marks the start page's parts (utils/startIntro.ts). */
 body.js-loading .animate-title,
-body.js-loading .animate-panel {
+body.js-loading .animate-panel,
+body.js-loading .intro-item {
   opacity: 0 !important;
 }
 
@@ -907,7 +909,8 @@ body.js-loading .animate-panel {
   /* GSAP hides these until it animates them in; if motion is off we still
      need them visible. */
   body.js-loading .animate-title,
-  body.js-loading .animate-panel {
+  body.js-loading .animate-panel,
+  body.js-loading .intro-item {
     opacity: 1 !important;
   }
 }

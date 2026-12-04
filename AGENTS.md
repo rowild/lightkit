@@ -491,6 +491,14 @@ planned tool means moving its entry up into `tools`.
 *   **Live plate text:** the note always takes two lines of height, so every
     title stands at the same height. "Open" sits in the bottom right corner,
     10 px, plain ink at 55 % (5.4:1); amber at full strength on hover or focus.
+*   **The start page has its own entrance** (`utils/startIntro.ts`, added to the
+    layout's GSAP timeline by `addStartIntro`; every other page keeps the plain
+    fade-up). The lead line starts while the title still writes itself; the tool
+    plates grow from the row's centre (left, right, then middle); the planned
+    plates fall from behind the tool row (it sits on `z-10`) and wobble into
+    place. Parts are marked `intro-item` + `data-intro`; `.intro-item` is hidden
+    while `body.js-loading` and shown at once under reduced motion. Keep the
+    elastic ease on movement only: on opacity it flickers.
 *   **The start page scrolls**, so it does not set `fitViewport`. It hides the
     header's wordmark and sets the name itself at display size.
 

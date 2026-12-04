@@ -55,7 +55,10 @@
            scrolls past it; the start page scrolls and the bar ends the page. -->
       <footer class="shrink-0 pt-3 sm:pt-4 border-t border-brand-petrol-800/10 dark:border-brand-green-800/20 flex items-center justify-between gap-4 t-label-xs animate-panel">
         <span class="normal-case"><a href="https://rowild.works" target="_blank" rel="noopener noreferrer" class="text-brand-glow-amber hover:underline font-semibold">rowild</a> &ndash; web development for music and culture</span>
-        <ThemeToggle class="shrink-0" @theme-changed="setDark" />
+        <div class="shrink-0 flex items-center gap-3">
+          <span class="t-num-xs text-ink-faint tabular-nums" :aria-label="`Version ${version}`">v{{ version }}</span>
+          <ThemeToggle @theme-changed="setDark" />
+        </div>
       </footer>
 
       <!-- PWA Update Toast -->
@@ -110,6 +113,7 @@ import { useTheme } from '../composables/useTheme'
 import { useApiKey } from '../composables/useApiKey'
 import { toolForPath } from '../data/tools'
 import pkg from '../../package.json'
+import { addStartIntro } from '../utils/startIntro'
 
 const version = pkg.version
 const route = useRoute()
@@ -178,9 +182,15 @@ onMounted(async () => {
       tl.from(titleSplit.chars, {
         duration: 0.6, opacity: 0, y: 10, stagger: 0.04, ease: 'power3.out'
       })
-      tl.from('.animate-panel', {
-        duration: 0.8, opacity: 0, y: 12, stagger: 0.12, ease: 'power3.out'
-      }, '-=0.2')
+      // The start page has its own choreography (utils/startIntro.ts); the
+      // shell's panels (header, footer) still fade in after it.
+      if (addStartIntro(tl)) {
+        tl.from('.animate-panel', { duration: 0.8, opacity: 0, ease: 'power2.out' }, 1.6)
+      } else {
+        tl.from('.animate-panel', {
+          duration: 0.8, opacity: 0, y: 12, stagger: 0.12, ease: 'power3.out'
+        }, '-=0.2')
+      }
 
       document.body.classList.remove('js-loading')
     } catch (e) {

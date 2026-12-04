@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+## [0.0.24] - 2026-12-04
+
+### Changed
+
+- **A new entrance for the start page.** The tool plates grow out of the
+  centre of their row, left, right, then middle; the planned plates drop in
+  from behind them and wobble into place. The line under the name comes in
+  while the name is still writing itself.
+
+### Fixed
+
+- **The version number shows in the footer**, on every page. The start page
+  showed none at all before.
+
 ## [0.0.23] - 2026-12-04
 
 ### Changed
