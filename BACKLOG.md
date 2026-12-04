@@ -62,10 +62,11 @@ already — noted against each so nobody starts from scratch.
       decided about the Globe (Phase 4, spec section 12). **Phase 5 (weather)
       built on 2026-12-04**: the Sky line and the weather map.
 
-- [ ] **OpenWeather cloud map for the chosen time** (Weather Maps 2.0, layer
-      `CL`, needs the Developer plan). The Shadow Planner's weather map shows
-      only now; this would show the clouds at the needle's time. See
-      `plans/2026-12-03__shadow-planner/research/weather-overlay.md`.
+- [ ] **Sharper OpenWeather forecast tiles** (Weather Maps 2.0, layer `CL`,
+      needs the Developer plan, 140 GBP a month). Since 2026-12-04 the map
+      draws its own forecast clouds, rain and snow for the chosen time from the
+      free forecasts (Open-Meteo or OpenWeather); paid tiles would only be
+      sharper. See `plans/2026-12-04__weather-forecast-map.md`.
 
 - [ ] **Sharper 3D pictures inside Austria: basemap.at Orthofoto.** The 3D
       view uses Sentinel-2 cloudless (10 m per pixel, summer 2017). basemap.at
@@ -94,7 +95,7 @@ already — noted against each so nobody starts from scratch.
 - [ ] **The service worker caches Esri and OpenStreetMap tiles for offline
       use** ("Save offline map", and the `map-tiles` cache in `public/sw.js`).
       Both providers' terms speak against storing their tiles in bulk. Found
-      again while planning the Shadow Planner (2026-12-03). Check the terms and
+      again while planning the Shadow Check (2026-12-03). Check the terms and
       decide: keep, limit, or move to a source that allows offline use (for
       imagery, EOX Sentinel-2 cloudless allows it under CC BY 4.0).
 

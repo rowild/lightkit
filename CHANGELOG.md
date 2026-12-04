@@ -2,6 +2,29 @@
 
 ## [Unreleased]
 
+## [0.0.30] - 2026-12-04
+
+### Added
+
+- **A weather map for the time you pick, not only for now.** A new map layer,
+  "Clouds, rain and snow", draws real-looking clouds, falling rain and falling
+  snow from a forecast for the chosen time: the needle on Shadow Check, the
+  chosen day on the Solar Planner. The wind layer follows the chosen time too.
+  It works on both tools, next to the OpenWeather layers you already had.
+- **A switch between Open-Meteo and OpenWeather** for that forecast (and for
+  Shadow Check's Sky line). Open-Meteo needs no key and reaches 16 days ahead;
+  OpenWeather uses your key and reaches 5 days.
+- **A Carto key field** in Settings → API keys. Carto's "Day" and "Night" maps
+  need a key since September 2026; without one they are no longer offered
+  (they showed "API KEY REQUIRED").
+
+### Changed
+
+- **The Shadow Planner is now called Shadow Check**: it checks whether a spot
+  is in sun or shadow at a time. The address stays `/shadow`.
+- The Sky line names its source as plain text instead of a link.
+- The "Weather map shows now" note now also shows on the Solar Planner.
+
 ## [0.0.29] - 2026-12-04
 
 ### Fixed

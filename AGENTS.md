@@ -173,6 +173,48 @@ The search field's requests live in `app/composables/usePlaceSearch.ts`, shared
 with the sky view's search since 2026-10-10, so the two cannot drift apart. The
 map keeps its own markup and only aliases the composable's names.
 
+## Weather forecast map (both tools, 2026-12-04)
+
+The map's weather follows the **chosen time**, not only now. No free service
+sends forecast map pictures (OpenWeather Weather Maps 2.0 is the Developer
+plan, 140 GBP a month; Open-Meteo has no tiles for OpenLayers), so the app
+asks for a forecast at a grid of points and draws it itself.
+
+*   **Data:** `app/utils/weatherForecast.ts` (pure, `test/weather-forecast.spec.ts`).
+    Open-Meteo: one request, 8 × 8 points, the chosen UTC day ± 1 day, hourly.
+    OpenWeather: the free 5 day / 3 hour forecast, one request per point,
+    7 × 7 = 49 points (the free plan allows 60 a minute), 6 at a time. Values
+    at the chosen time are mixed between the two steps around it; wind as a
+    vector. Snow water = Open-Meteo snowfall cm × 10 / 7.
+*   **Fetching:** `useWeatherField.ts` replaces `useWindField.ts` (kept,
+    unused). Same rules as before: a new grid only when the view really moved,
+    30 minutes cache, 10 minutes pause after a 429, an old request aborted.
+    Moving the needle inside the fetched days sends nothing.
+*   **Drawing:** `app/utils/skyLayer.ts`. Clouds: a tileable noise texture with
+    its values rank-spread (so "60 % cover" draws 60 % of the ground), fixed to
+    the map in metres, its repeat snapped to powers of two and blended,
+    computed at a third of the screen size. Rain: slanted streaks; snow:
+    swaying flakes; both only under a drawn cloud. The clouds drift with the
+    mean wind. Reduced motion: one still picture.
+*   **Menu:** Off · Wind · **Clouds, rain and snow** (`sky`, drawn) · Clouds ·
+    Rain · Pressure · Temperature (OpenWeather now-tiles, need the key).
+    While Wind or `sky` is on, a **source switch** "Open-Meteo / OpenWeather"
+    sits under the weather button (`dpt:weather-source`, one choice for both
+    pages; OpenWeather is disabled without a key and falls back to Open-Meteo).
+*   Attribution: "Weather forecast © Open-Meteo (CC BY 4.0)" or "Weather
+    forecast © OpenWeatherMap", by source.
+
+## Carto key (2026-12-04)
+
+Carto's raster tiles need `?key=` since 25 September 2026; without one every
+tile is an "API KEY REQUIRED" picture. The key is set in Settings → API keys
+(`useCartoKey`, browser storage `CARTO_API_KEY`). `app/data/basemaps.ts`
+marks the two Carto maps `needsKey: 'carto'`; without a key they are not in
+the list, and a stored "Day" or "Night" falls back to World (the stored choice
+is kept for when a key comes). Address form from Carto's docs:
+`https://basemaps.cartocdn.com/rastertiles/{light_all|dark_all}/{z}/{x}/{y}.png?key=`.
+Never log a tile address: it can hold the key.
+
 ## Weather
 
 **The picture goes on the map, the numbers go on one line, the detail goes in a
@@ -696,7 +738,7 @@ each remembered (`dpt:sky-bow`, `dpt:sky-planet`). Spec:
     `app/utils/sky/scene.ts`: a `SkyLayer` gets the model, the bow mode, the
     sun and the opening timeline, and glides with `Morph`.
 
-## Shadow Planner
+## Shadow Check
 
 `/shadow`. The plan is `plans/2026-12-03__shadow-planner.md`, the design is
 `plans/2026-12-03__shadow-planner/spec.md`. Phases 1 (Flat), 2 (Mountains),
@@ -748,11 +790,13 @@ each remembered (`dpt:sky-bow`, `dpt:sky-planet`). Spec:
     button, builds no weather layer, turns off the wind gestures and never
     writes `dpt:weather-layer`), `weatherStorageKey` (default
     `'weather-layer'`: the key the active weather layer is stored under, read
-    once), `extraAttribution` (lines appended to the attribution dialog) and an
+    once), `weatherTime` (epoch ms the forecast layers show; null = now),
+    `extraAttribution` (lines appended to the attribution dialog) and an
     `overlay` slot (top centre of the map, under the floating search panel on a
-    phone, `pointer-events: none`). It emits `ready(map)` once, right after the
-    map is built, so a tool can add its own layers, and `weather-layer(id)`
-    once after the restore on mount and at every change.
+    phone, `pointer-events: none`; the map's own note sits there too). It emits
+    `ready(map)` once, right after the map is built, so a tool can add its own
+    layers, and `weather-layer(id)` and `weather-source(source)` once after the
+    restore on mount and at every change.
 *   **Weather (Phase 5).** Three parts, all off until the user turns them on:
     *   the **Sky line** in the reading panel: the Open-Meteo cloud forecast
         (no key) at the spot for the hour of the chosen time, up to 16 days.
@@ -765,9 +809,16 @@ each remembered (`dpt:sky-bow`, `dpt:sky-planet`). Spec:
         (clouds, rain, pressure, temperature) with the shared key
         (`OWM_API_KEY`, Menu → Settings), and the Open-Meteo wind field (no
         key);
-    *   the **"Weather map shows now"** chip: the map layers show the weather
-        of now, so the chip says so while a layer is on and the needle is not
-        live.
+    *   the **forecast map** (see "Weather forecast map" below): drawn
+        clouds, rain and snow, and the wind, for the needle's time;
+    *   the map's **note**, now drawn by `LocationPicker` itself on both pages:
+        "Weather map shows now" for an OpenWeather now-tile layer while the
+        chosen time is more than 90 minutes from now; "No forecast for this
+        time" or "OpenWeather forecasts 5 days ahead" when a forecast layer
+        has no data for the chosen time.
+    *   The Sky line follows the map's source switch (`weather-source`):
+        with OpenWeather (and a key) it reads OpenWeather's free 3-hour
+        forecast, total cloud only. The source shows as plain text.
     Stored keys: `dpt:shadow-sky` (`true` only) and
     `dpt:shadow-weather-layer` (default none). The shadow page never reads or
     writes the Solar Planner's `dpt:weather-layer`.

@@ -139,3 +139,14 @@ The Shadow Planner answers "is there sun or shadow at this spot at this time, ma
 - A real OpenWeather key and a real Carto key: I have neither. OpenWeather is checked with a
   recorded answer of the documented form; Carto with a fake key (the tile then says
   "API KEY REQUIRED", which proves the key reaches the address).
+
+## Result (2026-12-04, 18:40)
+
+Tasks 1 to 10 done on `feat/weather-forecast-map`, released as 0.0.30. Browser checks:
+`plans/2026-12-04__weather-forecast-map/scripts/check.mjs` (log `logs/check-5.log`), all lines
+pass at 1440 × 900 light and 390 × 844 dark: one request at load, none for the needle, one for a
+new day window, 49 for an OpenWeather grid, the notes ("No forecast for this time", "OpenWeather
+forecasts 5 days ahead", "Weather map shows now", "No forecast (no connection)"), the source
+names and the note centred (under 0.5 px), the phone page fits, Carto hidden without a key and
+drawn with the key in the address, reduced motion still, no console errors. 336 tests pass;
+`npm run generate` exits 0. Not checked with real keys (none here).

@@ -617,6 +617,9 @@ const mapNote = computed(() => {
   const id = drawnWeatherId.value
   if (!id) return null
   if (FORECAST_LAYERS.has(id)) {
+    // Nothing to draw and the reason is the request: say so, never a bare map.
+    if (!field.points.value.length && field.status.value === 'error') return 'No forecast (no connection)'
+    if (!field.points.value.length && field.status.value === 'busy') return 'Forecast paused: too many requests'
     if (!field.outOfRange.value) return null
     return effectiveSource.value === 'openweather'
       ? 'OpenWeather forecasts 5 days ahead'
