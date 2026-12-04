@@ -1,0 +1,13 @@
+{
+  "_note": "Made by hand in the documented form of api.openweathermap.org/data/2.5/forecast (no real key was available). Only the fields the app reads, plus a few others.",
+  "cod": "200",
+  "message": 0,
+  "cnt": 4,
+  "list": [
+    { "dt": 1796342400, "main": { "temp": 271.2 }, "clouds": { "all": 20 }, "wind": { "speed": 2.0, "deg": 350, "gust": 4.0 }, "visibility": 10000, "pop": 0, "sys": { "pod": "n" }, "dt_txt": "2026-12-04 00:00:00" },
+    { "dt": 1796353200, "main": { "temp": 272.0 }, "clouds": { "all": 80 }, "wind": { "speed": 4.0, "deg": 10, "gust": 8.0 }, "visibility": 8000, "pop": 0.6, "rain": { "3h": 1.5 }, "sys": { "pod": "n" }, "dt_txt": "2026-12-04 03:00:00" },
+    { "dt": 1796364000, "main": { "temp": 270.5 }, "clouds": { "all": 100 }, "wind": { "speed": 5.0, "deg": 20 }, "visibility": 3000, "pop": 0.9, "snow": { "3h": 3.0 }, "sys": { "pod": "d" }, "dt_txt": "2026-12-04 06:00:00" },
+    { "dt": 1796374800, "main": { "temp": 271.0 }, "clouds": { "all": 40 }, "wind": { "speed": 3.0, "deg": 30, "gust": 6.0 }, "visibility": 10000, "pop": 0.1, "sys": { "pod": "d" }, "dt_txt": "2026-12-04 09:00:00" }
+  ],
+  "city": { "id": 0, "name": "Somewhere", "coord": { "lat": 47.1, "lon": 12.5 }, "timezone": 3600 }
+}

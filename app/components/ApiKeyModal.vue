@@ -55,9 +55,9 @@
               <!-- Accordion Menu Content -->
               <div class="flex-grow overflow-y-auto space-y-4 py-6 pr-1 select-none">
                 
-                <!-- ACCORDION 1: WEATHER API KEYS (BYOK) -->
+                <!-- ACCORDION 1: API KEYS (BYOK): OpenWeather and Carto -->
                 <AccordionItem
-                  title="Weather API key"
+                  title="API keys"
                   :open="activeSection === 'api'"
                   class="border-b border-brand-petrol-800/10 dark:border-brand-green-800/10 pb-4"
                   @update:open="toggleSection('api')"
@@ -110,6 +110,58 @@
                         >
                           Save key
                         </button>
+                      </div>
+
+                      <!-- The Carto key: the "Day" and "Night" maps need it
+                           since 25 September 2026, and stay hidden without it. -->
+                      <div class="mt-4 pt-4 border-t border-brand-petrol-800/10 dark:border-brand-green-800/20 flex flex-col gap-3" data-carto-key>
+                        <p>
+                          The "Day" and "Night" maps come from Carto and need a free Carto key. Without it they are not in the map list. The key is stored in this browser only.
+                        </p>
+                        <p>
+                          Get one at
+                          <a href="https://carto.com/basemaps/" target="_blank" rel="noopener" class="text-brand-petrol-600 dark:text-brand-glow underline hover:opacity-80">carto.com/basemaps</a>
+                          (an email address is enough).
+                        </p>
+                        <div class="space-y-2">
+                          <label for="carto-key" class="block t-label">Carto key</label>
+                          <div class="relative">
+                            <input
+                              id="carto-key"
+                              :type="showCartoKey ? 'text' : 'password'"
+                              v-model="inputCartoKey"
+                              placeholder="Paste your Carto key here"
+                              autocomplete="off"
+                              class="w-full px-4 py-2.5 h-11 rounded-lg glow-input t-body-sm pr-11"
+                            />
+                            <button
+                              @click="showCartoKey = !showCartoKey"
+                              :aria-label="showCartoKey ? 'Hide the Carto key' : 'Show the Carto key'"
+                              v-tooltip="showCartoKey ? 'Hide the key' : 'Show the key'"
+                              class="absolute right-1 top-1/2 -translate-y-1/2 h-10 w-10 grid place-items-center rounded-lg text-ink-faint hover:text-ink"
+                            >
+                              <Eye v-if="!showCartoKey" :size="16" :stroke-width="1.75" />
+                              <EyeOff v-else :size="16" :stroke-width="1.75" />
+                            </button>
+                          </div>
+                          <p v-if="cartoSaved" class="t-label-xs !text-brand-petrol-700 dark:!text-brand-glow mt-1" role="status">
+                            Carto key saved.
+                          </p>
+                        </div>
+                        <div class="flex space-x-2 pt-1">
+                          <button
+                            @click="clearCarto"
+                            class="tap px-4 py-2 border border-brand-petrol-800/25 dark:border-brand-green-800/40 rounded-lg t-label-xs hover:bg-brand-petrol-800/8 dark:hover:bg-brand-green-950/30 transition-colors"
+                          >
+                            Clear Carto key
+                          </button>
+                          <button
+                            @click="saveCarto"
+                            class="tap px-4 py-2 bg-brand-petrol-800 dark:bg-brand-glow rounded-lg t-label-xs !text-white dark:!text-brand-petrol-950 hover:opacity-90 transition-opacity"
+                          >
+                            Save Carto key
+                          </button>
+                        </div>
                       </div>
                     </div>
                 </AccordionItem>
@@ -205,7 +257,7 @@
                 >
                   <template #icon><RotateCcw :size="14" :stroke-width="1.5" /></template>
                   <div class="mt-2 flex flex-col gap-3 pl-6 t-body-sm">
-                      <p>Clear all locally cached parameters, including the OpenWeatherMap API key and theme preferences, to reset LightKit to factory default.</p>
+                      <p>Clear all locally cached parameters, including the OpenWeatherMap and Carto keys and theme preferences, to reset LightKit to factory default.</p>
                       <button
                         @click="resetSystem"
                         class="tap self-start px-4 py-2 bg-red-500/10 dark:bg-red-950/25 border border-red-600/35 rounded-lg t-label-xs !text-red-700 dark:!text-red-400 hover:bg-red-500/20 dark:hover:bg-red-900/30 transition-colors"
@@ -241,6 +293,23 @@ import {
 } from '@lucide/vue'
 import AccordionItem from './AccordionItem.vue'
 import { useWeatherOverlay, WEATHER_LAYERS } from '../composables/useWeatherOverlay'
+import { useCartoKey } from '../composables/useCartoKey'
+
+const { cartoKey, restore: restoreCartoKey, setCartoKey, clearCartoKey } = useCartoKey()
+const showCartoKey = ref(false)
+const inputCartoKey = ref('')
+const cartoSaved = ref(false)
+
+const saveCarto = () => {
+  setCartoKey(inputCartoKey.value)
+  cartoSaved.value = true
+  setTimeout(() => { cartoSaved.value = false }, 1600)
+}
+
+const clearCarto = () => {
+  inputCartoKey.value = ''
+  clearCartoKey()
+}
 
 const { opacity, restore: restoreOverlay, setOpacity } = useWeatherOverlay()
 
@@ -283,6 +352,8 @@ const checklist = [
 
 onMounted(() => {
   inputKey.value = props.apiKey
+  restoreCartoKey()
+  inputCartoKey.value = cartoKey.value
   // On mount, never during setup: reading storage in setup makes the client's
   // first render disagree with the server's HTML, and Vue does not repair that
   // in production - the stored setting would silently fail to apply.

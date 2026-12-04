@@ -363,7 +363,8 @@
 </template>
 
 <script setup lang="ts">
-import { basemaps } from '../data/basemaps'
+import { availableBasemaps, basemapUrl, resolveBasemap } from '../data/basemaps'
+import { useCartoKey } from '../composables/useCartoKey'
 import { ref, computed, onMounted, watch, onUnmounted } from 'vue'
 import { Search, Navigation, X, Download, Plus, Minus, Cloud, CloudOff, CloudRain, Wind, Gauge, Thermometer, Info, Waves, ArrowUp } from '@lucide/vue'
 import { usePersistedRef, readPersisted } from '../composables/usePersistedRef'
@@ -437,8 +438,10 @@ let ol: {
 let resizeObserver: ResizeObserver | null = null
 
 // The basemap list lives in app/data/basemaps.ts, shared with other tools.
-// `mapStyles[0]` is the default.
-const mapStyles = basemaps
+// `mapStyles[0]` is the default. The Carto maps ("Night", "Day") are in the
+// list only while a Carto key is saved: without one they draw "API KEY REQUIRED".
+const { cartoKey, restore: restoreCartoKey } = useCartoKey()
+const mapStyles = computed(() => availableBasemaps(cartoKey.value))
 
 const WEATHER_ATTRIBUTION = 'Weather © OpenWeatherMap'
 const WIND_ATTRIBUTION = 'Wind © Open-Meteo'
@@ -448,7 +451,7 @@ const WIND_ATTRIBUTION = 'Wind © Open-Meteo'
 // ground they will actually see, and the light/dark basemaps answer a question
 // about the interface instead.
 const savedMapStyleId = usePersistedRef<string | null>('map-style', null)
-const currentMapStyleId = ref(mapStyles[0]!.id)
+const currentMapStyleId = ref(mapStyles.value[0]!.id)
 
 /**
  * Weather overlay.
@@ -891,7 +894,7 @@ const attributionOpen = ref(false)
 
 /** Whoever is drawing this map right now, basemap first. */
 const attributionLines = computed(() => {
-  const basemap = mapStyles.find(s => s.id === currentMapStyleId.value) ?? mapStyles[0]!
+  const basemap = resolveBasemap(currentMapStyleId.value, cartoKey.value)
   const lines = [basemap.attribution]
   if (activeWeatherId.value === 'wind') lines.push(WIND_ATTRIBUTION)
   else if (activeWeatherId.value && props.apiKey) lines.push(WEATHER_ATTRIBUTION)
@@ -930,7 +933,9 @@ const downloadOfflineMap = async () => {
     )
     const [west, south, east, north] = extent
     const [centerLng, centerLat] = ol.toLonLat(view.getCenter())
-    const currentStyle = mapStyles.find(s => s.id === currentMapStyleId.value) || mapStyles[0]
+    const currentStyle = resolveBasemap(currentMapStyleId.value, cartoKey.value)
+    // Holds the Carto key for the Carto maps: never log it.
+    const styleUrl = basemapUrl(currentStyle, cartoKey.value)
 
     // Download tiles for current viewport at: current zoom, 1 zoom level out, and 2 zoom levels in
     const currentZoom = Math.round(view.getZoom())
@@ -957,8 +962,8 @@ const downloadOfflineMap = async () => {
         for (let y = yStart; y <= yEnd; y++) {
           const subdomains = ['a', 'b', 'c', 'd']
           const s = subdomains[Math.abs(x + y) % subdomains.length]
-          const url = currentStyle.url
-            .replace('{a-d}', s)
+          const url = styleUrl
+            .replace('{a-d}', s!)
             .replace('{z}', String(z))
             .replace('{x}', String(x))
             .replace('{y}', String(y))
@@ -993,7 +998,8 @@ const downloadOfflineMap = async () => {
               // Successfully cached
             }
           } catch (e) {
-            console.warn('[Offline Map] Tile caching failed:', url, e)
+            // Not the address: a Carto address holds the user's key.
+            console.warn('[Offline Map] A tile could not be saved.', e)
           } finally {
             downloadedCount++
             downloadProgress.value = Math.round((downloadedCount / activeUrls.length) * 100)
@@ -1017,22 +1023,29 @@ const downloadOfflineMap = async () => {
   }
 }
 
-const selectMapStyle = (styleId: string) => {
-  currentMapStyleId.value = styleId
-  savedMapStyleId.value = styleId
-
-  const selected = mapStyles.find(s => s.id === styleId)
-  if (selected && tileLayer && ol) {
+/** Draw a basemap; `remember` is false when a missing key forces the fallback. */
+const showMapStyle = (styleId: string | null, remember: boolean) => {
+  const selected = resolveBasemap(styleId, cartoKey.value)
+  currentMapStyleId.value = selected.id
+  if (remember) savedMapStyleId.value = selected.id
+  if (tileLayer && ol) {
     // Swapping the source (rather than the URL) also swaps the attribution,
     // which OpenLayers renders from the source itself.
     tileLayer.setSource(new ol.XYZ({
-      url: selected.url,
+      url: basemapUrl(selected, cartoKey.value),
       attributions: selected.attribution,
       maxZoom: 19,
       crossOrigin: 'anonymous'
     }))
   }
 }
+
+const selectMapStyle = (styleId: string) => showMapStyle(styleId, true)
+
+// The Carto key is typed into the settings drawer while the map is on screen.
+// A new key redraws a Carto map with it; a cleared key falls back to World but
+// keeps the stored choice, so "Day" comes back with the next key.
+watch(cartoKey, () => showMapStyle(savedMapStyleId.value ?? currentMapStyleId.value, false))
 
 // Marker style: a filled dot with a contrasting ring, drawn as SVG so it can
 // follow the theme. OpenLayers has no HTML markers, unlike Leaflet's divIcon.
@@ -1092,12 +1105,13 @@ onMounted(async () => {
       if (!mapContainer.value) return
 
       // A remembered basemap wins; otherwise World.
-      currentMapStyleId.value = savedMapStyleId.value ?? mapStyles[0]!.id
-      const initialStyle = mapStyles.find(s => s.id === currentMapStyleId.value) || mapStyles[0]!
+      restoreCartoKey()
+      const initialStyle = resolveBasemap(savedMapStyleId.value, cartoKey.value)
+      currentMapStyleId.value = initialStyle.id
 
       tileLayer = new TileLayer({
         source: new XYZ({
-          url: initialStyle.url,
+          url: basemapUrl(initialStyle, cartoKey.value),
           attributions: initialStyle.attribution,
           maxZoom: 19,
           crossOrigin: 'anonymous'

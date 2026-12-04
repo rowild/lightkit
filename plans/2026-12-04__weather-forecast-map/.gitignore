@@ -1,0 +1,4 @@
+# The hidden test Chrome of scripts/probe.mjs: profile and temp files. Never commit.
+browser/
+# Temp files of the scripts. Never commit.
+tmp/
