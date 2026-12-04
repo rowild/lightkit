@@ -1,5 +1,5 @@
 /**
- * The Shadow Planner's own tile caches (spec 8.2), in the Cache API. Browser
+ * The Shadow Check's own tile caches (spec 8.2), in the Cache API. Browser
  * only. The service worker keeps these caches but never fills them.
  */
 export const DEM_CACHE = 'shadow-dem'

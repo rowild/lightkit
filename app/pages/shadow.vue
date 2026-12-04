@@ -108,7 +108,7 @@
       @now="goLive"
     />
 
-    <InfoModal v-model:open="aboutOpen" title="About the Shadow Planner">
+    <InfoModal v-model:open="aboutOpen" title="About the Shadow Check">
       <AboutShadow />
     </InfoModal>
   </main>
@@ -116,7 +116,7 @@
 
 <script setup lang="ts">
 /**
- * The Shadow Planner: Flat and Mountains.
+ * The Shadow Check: Flat and Mountains.
  *
  * One instant on one day at one spot. The sun's position comes from useSun, as
  * everywhere in LightKit; the shadow on flat ground is plain math in
@@ -150,7 +150,7 @@ import { toLocalDateString } from '../utils/localDate'
 import type { ShadowMapLayers } from '../utils/shadow/mapLayers'
 
 definePageMeta({ fitViewport: true })
-useHead({ title: 'Shadow Planner // LightKit' })
+useHead({ title: 'Shadow Check // LightKit' })
 
 const { isDark } = useTheme()
 const { dateStr, selectedDate } = useFollowedDate()

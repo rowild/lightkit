@@ -65,7 +65,7 @@
                   <template #icon><Key :size="14" :stroke-width="1.5" /></template>
                   <div class="mt-2 flex flex-col gap-3 pl-6 t-body-sm">
                       <p>
-                        Live wind speed, gust force, cloud cover, humidity, precipitation and pressure come from OpenWeatherMap. The key is stored in this browser only.
+                        Live wind speed, gust force, cloud cover, humidity, precipitation and pressure come from OpenWeatherMap, and with it the map can draw OpenWeather's forecast. The key is stored in this browser only.
                       </p>
                       <p>
                         Don't have a key? Sign up at
@@ -224,7 +224,7 @@
                     </div>
                 </AccordionItem>
 
-                <!-- SAVED MOUNTAINS: the Shadow Planner's height and imagery
+                <!-- SAVED MOUNTAINS: the Shadow Check's height and imagery
                      tiles (spec 8.4). The number is read when the section opens. -->
                 <AccordionItem
                   title="Saved mountains"
@@ -234,7 +234,7 @@
                 >
                   <template #icon><MountainSnow :size="14" :stroke-width="1.5" /></template>
                   <div class="mt-2 flex flex-col gap-3 pl-6 t-body-sm">
-                    <p>The Shadow Planner keeps the height data of every place you load, so it works offline there.</p>
+                    <p>The Shadow Check keeps the height data of every place you load, so it works offline there.</p>
                     <div class="flex items-center justify-between gap-3">
                       <span>Saved mountains: <span class="t-num" data-saved-mountains>{{ savedMountains }}</span></span>
                       <button

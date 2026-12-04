@@ -73,7 +73,7 @@
  * The solar planner.
  *
  * Owns the weather. The launch site and the followed date come from
- * useLaunchSite and useFollowedDate, because the Shadow Planner shares the same
+ * useLaunchSite and useFollowedDate, because the Shadow Check shares the same
  * spot. The resolved theme and the API key are shared through their own
  * composables, because the layout needs them too.
  */

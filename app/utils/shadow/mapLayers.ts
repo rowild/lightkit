@@ -1,5 +1,5 @@
 /**
- * The Shadow Planner's own layers on the OpenLayers map (browser only).
+ * The Shadow Check's own layers on the OpenLayers map (browser only).
  *
  * One vector layer for the flat drawing (sun line, shadow arrow, sunrise and
  * sunset lines) and one image layer for the terrain shadow mask (Phase 2).

@@ -36,8 +36,8 @@
       <button
         type="button"
         class="tap-sm -m-1 p-1 grid place-items-center justify-end rounded-full text-ink-faint hover:text-ink transition-colors cursor-pointer shrink-0"
-        aria-label="About the Shadow Planner"
-        v-tooltip="'What the Shadow Planner knows and does not know'"
+        aria-label="About the Shadow Check"
+        v-tooltip="'What the Shadow Check knows and does not know'"
         @click="emit('open-about')"
       >
         <Info :size="15" :stroke-width="1.75" />

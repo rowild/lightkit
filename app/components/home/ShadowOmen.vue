@@ -109,7 +109,7 @@
 
 <script setup lang="ts">
 /**
- * The Shadow Planner plate's animation. Decoration only, hidden from readers.
+ * The Shadow Check plate's animation. Decoration only, hidden from readers.
  *
  * The scene is computed once, here, as a list of frames, and handed to CSS as
  * @keyframes. So it runs like the other plates' animations: no script loop, and

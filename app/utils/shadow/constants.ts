@@ -1,5 +1,5 @@
 /**
- * Every number of the Shadow Planner, in one place (spec 7.1).
+ * Every number of the Shadow Check, in one place (spec 7.1).
  * No other file of the tool may carry a magic number of its own.
  */
 

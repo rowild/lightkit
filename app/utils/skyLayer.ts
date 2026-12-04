@@ -248,6 +248,14 @@ export function createSkyRenderer (o: SkyRendererOptions) {
     lctx.putImageData(image, 0, 0)
   }
 
+  /** How much cloud is drawn at a CSS pixel, 0 to 1 (from the last cloud picture). */
+  const cloudAt = (x: number, y: number) => {
+    if (!image) return 0
+    const lx = Math.min(image.width - 1, Math.max(0, Math.floor(x / DOWNSCALE)))
+    const ly = Math.min(image.height - 1, Math.max(0, Math.floor(y / DOWNSCALE)))
+    return image.data[(ly * image.width + lx) * 4 + 3]! / 255
+  }
+
   /**
    * A new place for a drop. A few tries, so a fast raindrop that left the view
    * finds rain again at once instead of idling: without them rain looked far
@@ -262,7 +270,9 @@ export function createSkyRenderer (o: SkyRendererOptions) {
       const snow = at(latSnow, p.x, Math.max(0, p.y))
       const total = rain + snow
       // More drops where it falls harder: 2 mm/h fills the slots it is given.
-      p.on = total > 0.05 && Math.random() < Math.min(1, 0.2 + total / 2)
+      // Only under a drawn cloud: rain out of a blue sky looks wrong, even
+      // where the coarse forecast grid has some rain.
+      p.on = total > 0.05 && cloudAt(p.x, Math.max(0, p.y + 20)) > 0.3 && Math.random() < Math.min(1, 0.2 + total / 2)
       p.snow = snow > rain
     }
     p.phase = Math.random() * Math.PI * 2
@@ -312,6 +322,8 @@ export function createSkyRenderer (o: SkyRendererOptions) {
         ctx.stroke()
       }
       if (p.y > height + 16 || p.x < -16 || p.x > width + 16) respawn(p, Math.random() < 0.5)
+      // Now and then: a drop that drifted out of the rain or snow goes.
+      else if (Math.random() < 0.03 && at(p.snow ? latSnow : latRain, p.x, Math.max(0, p.y)) < 0.05) respawn(p)
     }
   }
 
@@ -352,6 +364,9 @@ export function createSkyRenderer (o: SkyRendererOptions) {
     const viewKey = `${view.center[0]}|${view.center[1]}|${view.resolution}|${view.rotation}|${w}|${h}`
     const viewChanged = viewKey !== lastViewKey || sky !== lastSky
     if (viewChanged) {
+      // New data (another time, another source): every drop starts again from
+      // it. Old snow must not keep falling where the new forecast has none.
+      if (sky !== lastSky) drops = []
       lastViewKey = viewKey
       lastSky = sky
       readLattice(sky, frameState)

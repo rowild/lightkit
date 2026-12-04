@@ -4,6 +4,7 @@
 export const fakeOpenMeteo = `(() => {
   const f = window.fetch
   window.__req = []
+  performance.setResourceTimingBufferSize(20000)
   window.fetch = (u, o) => {
     const s = String(u)
     if (/open-meteo|openweathermap/.test(s)) window.__req.push(s.replace(/appid=[^&]*/, 'appid=…').slice(0, 90))

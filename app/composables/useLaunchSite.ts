@@ -4,7 +4,7 @@ import { usePersistedRef, readPersisted } from './usePersistedRef'
 /**
  * The launch site: the one spot that every tool shares (`dpt:lat`, `dpt:lng`).
  *
- * Moved out of the Solar Planner so the Shadow Planner reads and writes the
+ * Moved out of the Solar Planner so the Shadow Check reads and writes the
  * same spot. Picking a place in one tool moves it in the other.
  *
  * Location is remembered, because picking a spot on the map is a real choice.

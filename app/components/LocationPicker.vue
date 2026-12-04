@@ -132,7 +132,7 @@
         :class="activeWeatherId === 'wind' ? 'select-none [-webkit-touch-callout:none]' : ''"
       ></div>
 
-      <!-- A tool's own note over the map (the Shadow Planner's "Weather map
+      <!-- A tool's own note over the map (the Shadow Check's "Weather map
            shows now"): top centre, under the search panel where it floats on
            the map. Never takes a tap; the map stays usable through it. -->
       <div
@@ -419,7 +419,7 @@ const props = withDefaults(defineProps<{
   /** OpenWeatherMap key. Without it there is no weather overlay to offer. */
   apiKey: string | null
   /**
-   * False for a tool that uses this map without weather (the Shadow Planner):
+   * False for a tool that uses this map without weather (the Shadow Check):
    * no weather button, no weather layer, no wind gestures. The stored weather
    * choice of the Solar Planner is then left untouched.
    */
@@ -428,7 +428,7 @@ const props = withDefaults(defineProps<{
   extraAttribution?: string[]
   /**
    * The key the active weather layer is stored under. Each tool keeps its own
-   * choice: the Shadow Planner passes 'shadow-weather-layer' and never touches
+   * choice: the Shadow Check passes 'shadow-weather-layer' and never touches
    * the Solar Planner's 'weather-layer'. Read once, at setup.
    */
   weatherStorageKey?: string

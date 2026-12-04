@@ -1,5 +1,5 @@
 /**
- * The Shadow Planner's 3D view (spec 9). Browser only; imported only when the
+ * The Shadow Check's 3D view (spec 9). Browser only; imported only when the
  * stage opens, so three.js stays out of the page's first download.
  *
  * Units: 1 scene unit = 1 km; x east, y up, z south; the spot's ground is the

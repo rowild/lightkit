@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 /**
- * The Shadow Planner's worker: horizon, shadow mask and terrain mesh off the main thread.
+ * The Shadow Check's worker: horizon, shadow mask and terrain mesh off the main thread.
  * Each message carries an id; the answer echoes it. Big answers are transferred.
  */
 import { createEngineCore, type EngineMessage } from '../utils/shadow/engineCore'

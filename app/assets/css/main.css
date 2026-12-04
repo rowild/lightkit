@@ -915,7 +915,7 @@ body.js-loading .intro-item {
   }
 }
 
-/* The Shadow Planner's "Weather map shows now" chip. Centred means centred:
+/* The Shadow Check's "Weather map shows now" chip. Centred means centred:
    the trim drops the font's space above the caps and below the baseline, and
    the extra start padding balances the letter-spacing after the last letter. */
 .weather-now-chip {

@@ -1,5 +1,5 @@
 /**
- * Mountains for the Shadow Planner (spec 8.2, 8.3): decides whether to load a
+ * Mountains for the Shadow Check (spec 8.2, 8.3): decides whether to load a
  * place, loads its heights, and keeps the horizon, the day at the spot, the
  * state at the chosen moment and the shadow mask up to date.
  *
