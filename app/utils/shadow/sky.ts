@@ -9,6 +9,7 @@
  * sun but still throws a shadow. Pure functions; node-tested.
  */
 import {
+  SKY_CACHE_MS,
   SKY_BLOCKED_FROM,
   SKY_CLEAR_BELOW,
   SKY_FOG_PROBABILITY,
@@ -38,6 +39,11 @@ export type SkyVerdict = 'clear' | 'mixed' | 'blocked'
 export interface SkyReading { verdict: SkyVerdict; blocking: number; fog: boolean; sample: SkySample; source: SkySource }
 
 const HOUR_MS = 3_600_000
+
+/** A forecast is used for one hour after it was fetched, then asked for again. */
+export function isFresh (series: SkySeries | null | undefined, now: number): boolean {
+  return !!series && now - series.fetchedAt < SKY_CACHE_MS
+}
 
 /** The step that holds the instant; never the nearest one outside the forecast. */
 export function sampleAt (series: SkySeries, instant: number): SkySample | null {

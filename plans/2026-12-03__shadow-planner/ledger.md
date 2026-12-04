@@ -143,3 +143,13 @@ Task 26: Ruling: the chip uses the white map-button pill, not `.glass-panel` —
 Task 26: Step 3 with a real OpenWeather key (Clouds over the mask, a tile layer with the key) is NOT checked: the test browser has no key, and the key is never handled by me. Robert's step.
 Task 26: complete (commit f50ad2b, tests: npx vitest run → 307/307; browser check phase5-map.mjs at 1440 and 390, light and dark, without a key: all lines pass)
 Task 28: docs (AGENTS rule 9 and weather notes, README, BACKLOG); tests 307/307; generate exit 0; fin-patch 0.0.27 → 0.0.28.
+Final review (fresh reviewer, opus): no Critical; 1 Important, 6 Minor.
+Final: fixed an old forecast stayed on screen for ever (Important) — isFresh test RED→GREEN, browser phase5-review-fixes.mjs (1) RED→GREEN, suite 308/308.
+Final: Ruling: re-graded Minor 6 (chip over a map with no weather layer) to Important — it breaks product rule 9 ("says so" only when true) — fixed: LocationPicker emits the layer really drawn; phase5-review-fixes.mjs (6) RED→GREEN.
+Final: Ruling: re-graded Minor 4 (focus lost when the Sky buttons swap) to Important — AA keyboard use — fixed: focus moves to the opposite button; phase5-review-fixes.mjs (4) RED→GREEN.
+Final: minor (deferred): every request failure says "no connection", also a 429 or 5xx.
+Final: minor (deferred): returning to a failed spot within 400 ms shows the error for a moment before "Loading".
+Final: minor (deferred): aria-live covers the whole Sky row, so dragging across hours re-announces the label and the link.
+Final: minor (deferred): the wind lines/arrows choice (`dpt:wind-animate`) is still shared with /solar.
+Final: minor (deferred): no node test for useShadowSky's race logic; fog comes only from visibility (Open-Meteo sends no fog probability).
+Final: fin-patch 0.0.28 → 0.0.29; tests 308/308; generate exit 0.

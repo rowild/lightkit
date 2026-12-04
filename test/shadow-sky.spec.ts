@@ -106,3 +106,14 @@ describe('spotKey and the URL', () => {
     )
   })
 })
+
+describe('isFresh', () => {
+  it('keeps a forecast for one hour after it was fetched, not longer', async () => {
+    const { isFresh } = await import('../app/utils/shadow/sky')
+    const s = series(sample())
+    expect(isFresh(s, T0)).toBe(true)
+    expect(isFresh(s, T0 + H - 1)).toBe(true)
+    expect(isFresh(s, T0 + H)).toBe(false)
+    expect(isFresh(null, T0)).toBe(false)
+  })
+})

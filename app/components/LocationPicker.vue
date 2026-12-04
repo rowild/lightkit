@@ -402,7 +402,7 @@ const emit = defineEmits<{
   (e: 'update:dateStr', val: string): void
   /** Once, right after the map is built, so a tool can add its own layers. */
   (e: 'ready', map: any): void
-  /** The active weather layer: once after the restore on mount, then at every change. */
+  /** The weather layer drawn (null when none, or a key is missing): once after the restore on mount, then at every change. */
   (e: 'weather-layer', id: string | null): void
 }>()
 
@@ -504,9 +504,16 @@ const weatherLayerId = usePersistedRef<string | null>(props.weatherStorageKey, n
  */
 const activeWeatherId = computed(() => props.weather ? weatherLayerId.value : null)
 const weatherMenuOpen = ref(false)
+// The layer that is really drawn: a stored layer that needs a key draws
+// nothing without one, and a tool must not say "weather on" over a bare map.
+const drawnWeatherId = computed(() => {
+  const id = activeWeatherId.value
+  const layer = weatherLayerOptions.find(l => l.id === id)
+  return id && layer && (!layer.needsKey || !!props.apiKey) ? id : null
+})
 // After usePersistedRef's own onMounted, so the first report is the restored choice.
-onMounted(() => emit('weather-layer', activeWeatherId.value))
-watch(activeWeatherId, (id) => emit('weather-layer', id))
+onMounted(() => emit('weather-layer', drawnWeatherId.value))
+watch(drawnWeatherId, (id) => emit('weather-layer', id))
 const topLeftEl = ref<HTMLElement | null>(null)
 
 const activeWeatherLayer = computed(() =>

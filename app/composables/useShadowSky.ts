@@ -11,8 +11,8 @@
  */
 import { computed, onScopeDispose, ref, shallowRef, watch, type ComputedRef, type Ref, type WritableComputedRef } from 'vue'
 import { usePersistedRef } from './usePersistedRef'
-import { SKY_CACHE_MS, SKY_CACHE_SPOTS, SKY_DEBOUNCE_MS, SKY_TIMEOUT_MS } from '../utils/shadow/constants'
-import { openMeteoSkyUrl, parseOpenMeteo, skyReading, spotKey, type SkyReading, type SkySeries } from '../utils/shadow/sky'
+import { SKY_CACHE_SPOTS, SKY_DEBOUNCE_MS, SKY_TIMEOUT_MS } from '../utils/shadow/constants'
+import { isFresh, openMeteoSkyUrl, parseOpenMeteo, skyReading, spotKey, type SkyReading, type SkySeries } from '../utils/shadow/sky'
 
 export type SkyStatus = 'off' | 'loading' | 'ready' | 'none' | 'error'
 
@@ -20,8 +20,8 @@ export type SkyStatus = 'off' | 'loading' | 'ready' | 'none' | 'error'
 // ask again. Insertion order is age order: the first entry is the oldest.
 const cache = new Map<string, SkySeries>()
 
-const fresh = (series: SkySeries | undefined, now: number) =>
-  !!series && now - series.fetchedAt < SKY_CACHE_MS
+/** How often an open page checks whether its forecast is too old. */
+const AGE_CHECK_MS = 60_000
 
 const remember = (key: string, series: SkySeries) => {
   cache.delete(key)
@@ -91,7 +91,7 @@ export function useShadowSky (opts: {
     if (!enabled.value) return
     const k = key.value
     const cached = cache.get(k)
-    if (fresh(cached, Date.now())) {
+    if (isFresh(cached, Date.now())) {
       current.value = { key: k, series: cached! }
       failedKey.value = null
       return
@@ -107,7 +107,28 @@ export function useShadowSky (opts: {
   watch([enabled, key], schedule, { immediate: true })
   onScopeDispose(stop)
 
-  const series = computed(() => (current.value?.key === key.value ? current.value.series : null))
+  // A PWA stays open for days. The answer on screen is checked for its age every
+  // minute and when the page comes back into view; an old one is asked for again,
+  // and until the new one arrives the row says "Loading", never an old forecast.
+  const clock = ref(Date.now())
+  const tick = () => {
+    clock.value = Date.now()
+    if (enabled.value && current.value && !isFresh(current.value.series, clock.value) && !timer && !controller) schedule()
+  }
+  if (import.meta.client) {
+    const every = setInterval(tick, AGE_CHECK_MS)
+    const onVisible = () => { if (document.visibilityState === 'visible') tick() }
+    document.addEventListener('visibilitychange', onVisible)
+    onScopeDispose(() => {
+      clearInterval(every)
+      document.removeEventListener('visibilitychange', onVisible)
+    })
+  }
+
+  const series = computed(() => {
+    const c = current.value
+    return c && c.key === key.value && isFresh(c.series, clock.value) ? c.series : null
+  })
 
   const reading = computed(() =>
     enabled.value && series.value ? skyReading(series.value, opts.instant.value) : null

@@ -99,9 +99,10 @@
       <div class="min-w-0 grow flex items-baseline flex-wrap gap-x-2">
         <button
           v-if="skyStatus === 'off'"
+          ref="skyShowEl"
           type="button"
           class="t-body-sm !text-brand-petrol-800 dark:!text-brand-glow underline decoration-1 underline-offset-2 hover:decoration-2 cursor-pointer text-left"
-          @click="emit('update:sky-enabled', true)"
+          @click="skyTo(true)"
         >Show the cloud forecast</button>
         <p v-else-if="skyStatus === 'loading'" class="t-body-sm text-ink-faint">Loading the forecast…</p>
         <template v-else-if="skyStatus === 'ready'">
@@ -120,17 +121,18 @@
           <button
             type="button"
             class="t-body-sm !text-brand-petrol-800 dark:!text-brand-glow underline decoration-1 underline-offset-2 hover:decoration-2 cursor-pointer"
-            @click="emit('sky-retry')"
+            @click="skyRetry"
           >Retry</button>
         </template>
       </div>
       <button
         v-if="skyStatus !== 'off'"
+        ref="skyHideEl"
         type="button"
         class="sky-hide tap-sm -my-1 size-6 shrink-0 grid place-items-center rounded-full text-ink-faint hover:text-ink transition-colors cursor-pointer"
         aria-label="Hide the cloud forecast"
         v-tooltip="'Hide the cloud forecast'"
-        @click="emit('update:sky-enabled', false)"
+        @click="skyTo(false)"
       >
         <X :size="14" :stroke-width="1.75" class="block" aria-hidden="true" />
       </button>
@@ -182,7 +184,7 @@
  * casts it, and the step of the ladder.
  */
 import { Box, Info, X } from '@lucide/vue'
-import { computed } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { formatMegabytes } from '../../utils/shadow/demSources'
 import type { SpotDay, SpotState } from '../../utils/shadow/spotTimeline'
 import { durationText, nextChangeText, spotStateText } from '../../utils/shadow/terrainText'
@@ -217,6 +219,22 @@ const emit = defineEmits<{
   (e: 'update:sky-enabled', value: boolean): void
   (e: 'sky-retry'): void
 }>()
+
+// The Sky row swaps its buttons: Show becomes Hide, Retry goes away. Focus
+// follows to the button that now does the opposite, so a keyboard or screen
+// reader user is not dropped at the top of the page.
+const skyShowEl = ref<HTMLButtonElement | null>(null)
+const skyHideEl = ref<HTMLButtonElement | null>(null)
+const skyTo = async (on: boolean) => {
+  emit('update:sky-enabled', on)
+  await nextTick()
+  ;(on ? skyHideEl : skyShowEl).value?.focus()
+}
+const skyRetry = async () => {
+  emit('sky-retry')
+  await nextTick()
+  skyHideEl.value?.focus()
+}
 
 const clock = (t: number) => new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hour12: false })
 /** The loaded part, one decimal, so it counts up from 0.0. */

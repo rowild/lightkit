@@ -90,5 +90,7 @@ content is copied or summarised inside the project.
 | `plans/2026-12-03__shadow-planner/checks/phase5-map.mjs` | Browser check of Task 26 (the weather map, without a key). | after Phase 5 is accepted |
 | `plans/2026-12-03__shadow-planner/screenshots/phase-5-map-*.png` | Pictures of that check (the "Weather map shows now" chip; the first ones show the old pale chip). | after Phase 5 is accepted |
 | `plans/2026-12-03__shadow-planner/logs/phase5-map-*.log` | Console output of that check. Git ignores it. | after Phase 5 is accepted |
+| `plans/2026-12-03__shadow-planner/checks/phase5-review-fixes.mjs` | Browser check of the final review fixes (old forecast, chip without a layer, focus). | after Phase 5 is accepted |
+| `plans/2026-12-03__shadow-planner/checks/phase5-link.mjs` | Browser check: does the Sky row's "Open-Meteo" link open a tab (it does). | after Phase 5 is accepted |
 
 Deleted on Robert's word, 2026-12-04: `public/cards/shadow.webp` and `public/cards/shadow-plate.webp` (and the old desert painter in `scripts/build-card-art.mjs`).

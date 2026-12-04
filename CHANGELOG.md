@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.0.29] - 2026-12-04
+
+### Fixed
+
+- **The cloud forecast no longer goes stale.** A Shadow Planner left open for
+  hours (or days, as an installed app) now asks for a new forecast after an
+  hour instead of showing the old one.
+- The "Weather map shows now" note no longer appears when no weather layer is
+  drawn (a cloud layer chosen earlier, but no OpenWeather key on this device).
+- Keyboard and screen-reader users keep their place when they show or hide the
+  cloud forecast: focus moves to the button that does the opposite.
+
 ## [0.0.28] - 2026-12-04
 
 ### Added
