@@ -16,7 +16,7 @@ import {
   SKY_FOG_VISIBILITY_M
 } from './constants'
 
-export type SkySource = 'open-meteo'
+export type SkySource = 'open-meteo' | 'openweather'
 
 export interface SkySample {
   /** Epoch ms, the first instant of the step. */
@@ -124,6 +124,40 @@ export function parseOpenMeteo (json: unknown, fetchedAt: number): SkySeries {
     })
   })
   return { source: 'open-meteo', fetchedAt, samples }
+}
+
+/* ---- OpenWeather ------------------------------------------------------------ */
+const THREE_HOURS_MS = 3 * HOUR_MS
+
+/**
+ * Reads OpenWeather's free 5 day / 3 hour forecast. It has total cloud only
+ * (no low or mid), so the reading uses the total; and visibility, for fog.
+ */
+export function parseOpenWeatherSky (json: unknown, fetchedAt: number): SkySeries {
+  const list = (json as { list?: unknown } | null)?.list
+  if (!Array.isArray(list)) throw new Error('openweather: the answer has no list')
+  const samples: SkySample[] = []
+  for (const step of list as any[]) {
+    const seconds = num(step?.dt)
+    if (seconds === null) continue
+    const start = seconds * 1000
+    samples.push({
+      start,
+      end: start + THREE_HOURS_MS,
+      low: null,
+      mid: null,
+      high: null,
+      total: pct(step?.clouds?.all),
+      fogProbability: null,
+      visibility: num(step?.visibility)
+    })
+  }
+  return { source: 'openweather', fetchedAt, samples }
+}
+
+/** The free 5 day / 3 hour forecast of one spot. Never log it: it holds the key. */
+export function openWeatherSkyUrl (lat: number, lng: number, apiKey: string): string {
+  return `https://api.openweathermap.org/data/2.5/forecast?lat=${lat.toFixed(4)}&lon=${lng.toFixed(4)}&appid=${encodeURIComponent(apiKey)}`
 }
 
 /** Near spots (about 1 km) share one forecast. */

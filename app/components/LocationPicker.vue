@@ -446,6 +446,8 @@ const emit = defineEmits<{
   (e: 'ready', map: any): void
   /** The weather layer drawn (null when none, or a key is missing): once after the restore on mount, then at every change. */
   (e: 'weather-layer', id: string | null): void
+  /** The forecast source in use (OpenWeather only with a key): on mount and at every change. */
+  (e: 'weather-source', source: WeatherSource): void
 }>()
 
 const mapContainer = ref<HTMLDivElement | null>(null)
@@ -567,6 +569,8 @@ const clockNow = ref(Date.now())
 let clockTimer: ReturnType<typeof setInterval> | null = null
 onMounted(() => { clockTimer = setInterval(() => { clockNow.value = Date.now() }, 5 * 60_000) })
 const fieldTime = computed(() => props.weatherTime ?? clockNow.value)
+onMounted(() => emit('weather-source', effectiveSource.value))
+watch(effectiveSource, (s) => emit('weather-source', s))
 
 const field = useWeatherField({
   source: effectiveSource,

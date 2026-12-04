@@ -107,13 +107,9 @@
         <p v-else-if="skyStatus === 'loading'" class="t-body-sm text-ink-faint">Loading the forecast…</p>
         <template v-else-if="skyStatus === 'ready'">
           <p class="t-body-sm text-ink" data-sky-text>{{ skyText }}</p>
-          <a
-            v-if="skySource === 'open-meteo'"
-            href="https://open-meteo.com/"
-            target="_blank"
-            rel="noopener"
-            class="t-label-xs !text-ink-faint hover:!text-ink underline decoration-1 underline-offset-2"
-          >Open-Meteo</a>
+          <!-- The source, named as plain text (2026-12-04): the map's credit
+               dialog has the link, and a link here only led away. -->
+          <span v-if="skySource" class="t-label-xs !text-ink-faint" data-sky-source>{{ skySource === 'openweather' ? 'OpenWeather' : 'Open-Meteo' }}</span>
         </template>
         <p v-else-if="skyStatus === 'none'" class="t-body-sm text-ink">No forecast for this time</p>
         <template v-else-if="skyStatus === 'error'">

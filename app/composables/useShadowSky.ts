@@ -12,7 +12,7 @@
 import { computed, onScopeDispose, ref, shallowRef, watch, type ComputedRef, type Ref, type WritableComputedRef } from 'vue'
 import { usePersistedRef } from './usePersistedRef'
 import { SKY_CACHE_SPOTS, SKY_DEBOUNCE_MS, SKY_TIMEOUT_MS } from '../utils/shadow/constants'
-import { isFresh, openMeteoSkyUrl, parseOpenMeteo, skyReading, spotKey, type SkyReading, type SkySeries } from '../utils/shadow/sky'
+import { isFresh, openMeteoSkyUrl, openWeatherSkyUrl, parseOpenMeteo, parseOpenWeatherSky, skyReading, spotKey, type SkyReading, type SkySeries, type SkySource } from '../utils/shadow/sky'
 
 export type SkyStatus = 'off' | 'loading' | 'ready' | 'none' | 'error'
 
@@ -33,6 +33,12 @@ export function useShadowSky (opts: {
   lat: Ref<number>
   lng: Ref<number>
   instant: Ref<number>
+  /**
+   * The map's forecast source switch. OpenWeather is used only with a key;
+   * otherwise Open-Meteo. Leave out for Open-Meteo.
+   */
+  source?: Ref<SkySource>
+  apiKey?: Ref<string | null>
 }): {
   enabled: WritableComputedRef<boolean>
   status: ComputedRef<SkyStatus>
@@ -46,7 +52,11 @@ export function useShadowSky (opts: {
     set: (on: boolean) => { stored.value = on }
   })
 
-  const key = computed(() => spotKey(opts.lat.value, opts.lng.value))
+  const source = computed<SkySource>(() =>
+    opts.source?.value === 'openweather' && (opts.apiKey?.value ?? '').trim() ? 'openweather' : 'open-meteo'
+  )
+  // The source is part of the key: an Open-Meteo answer is never shown as OpenWeather's.
+  const key = computed(() => `${source.value}|${spotKey(opts.lat.value, opts.lng.value)}`)
   /** The answer for the spot that is shown, tagged with its key. */
   const current = shallowRef<{ key: string; series: SkySeries } | null>(null)
   const failedKey = ref<string | null>(null)
@@ -70,9 +80,12 @@ export function useShadowSky (opts: {
     let timedOut = false
     const limit = setTimeout(() => { timedOut = true; mine.abort() }, SKY_TIMEOUT_MS)
     try {
-      const response = await fetch(openMeteoSkyUrl(lat, lng), { signal: mine.signal })
-      if (!response.ok) throw new Error(`open-meteo: status ${response.status}`)
-      const series = parseOpenMeteo(await response.json(), Date.now())
+      const ow = k.startsWith('openweather|')
+      const url = ow ? openWeatherSkyUrl(lat, lng, (opts.apiKey?.value ?? '').trim()) : openMeteoSkyUrl(lat, lng)
+      const response = await fetch(url, { signal: mine.signal })
+      if (!response.ok) throw new Error(`${ow ? 'openweather' : 'open-meteo'}: status ${response.status}`)
+      const json = await response.json()
+      const series = ow ? parseOpenWeatherSky(json, Date.now()) : parseOpenMeteo(json, Date.now())
       remember(k, series)
       // An answer for a spot that is no longer chosen is kept, not shown.
       if (k === key.value) current.value = { key: k, series }

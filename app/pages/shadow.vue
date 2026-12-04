@@ -62,6 +62,7 @@
           @update:location="setLocation"
           @ready="onMapReady"
           @weather-layer="(id: string | null) => { weatherLayer = id }"
+          @weather-source="(s: WeatherSource) => { weatherSource = s }"
         >
           <!-- The map shows its own note now ("Weather map shows now", or a
                forecast that does not reach the needle), on both pages. -->
@@ -139,6 +140,7 @@ import { useLaunchSite } from '../composables/useLaunchSite'
 import { useShadowSky } from '../composables/useShadowSky'
 import { useApiKey } from '../composables/useApiKey'
 import { skyText } from '../utils/shadow/sky'
+import type { WeatherSource } from '../utils/weatherForecast'
 import { useFollowedDate } from '../composables/useFollowedDate'
 import { HEIGHT_DEFAULT_M } from '../utils/shadow/constants'
 import { MAX_TILE_LAT } from '../utils/shadow/tiles'
@@ -240,11 +242,16 @@ onMounted(restoreApiKey)
 const weatherLayer = ref<string | null>(null)
 
 // The Sky line: off until asked for, then one request per spot (spec 13).
-const sky = useShadowSky({ lat, lng, instant })
+// The map's source switch decides the Sky line's source too, so the words and
+// the drawn clouds come from the same forecast.
+const weatherSource = ref<WeatherSource>('open-meteo')
+const sky = useShadowSky({ lat, lng, instant, source: weatherSource, apiKey: computed(() => apiKey.value || null) })
 const skyLine = computed(() => (sky.reading.value ? skyText(sky.reading.value) : ''))
 const mapAttribution = computed(() => [
   ...terrain.attribution.value,
-  ...(sky.enabled.value ? ['Cloud forecast: Open-Meteo (CC BY 4.0)'] : [])
+  ...(sky.enabled.value
+    ? [sky.reading.value?.source === 'openweather' ? 'Cloud forecast: OpenWeatherMap' : 'Cloud forecast: Open-Meteo (CC BY 4.0)']
+    : [])
 ])
 
 const closeStage = () => {

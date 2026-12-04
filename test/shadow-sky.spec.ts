@@ -117,3 +117,25 @@ describe('isFresh', () => {
     expect(isFresh(null, T0)).toBe(false)
   })
 })
+
+describe('OpenWeather for the Sky line', () => {
+  it('reads total cloud in 3 hour steps', async () => {
+    const { parseOpenWeatherSky, skyReading, openWeatherSkyUrl } = await import('../app/utils/shadow/sky')
+    const json = (await import('./fixtures/openweather-forecast.json')).default
+    const series = parseOpenWeatherSky(json, 5)
+    expect(series.source).toBe('openweather')
+    expect(series.samples).toHaveLength(4)
+    expect(series.samples[1]!.end - series.samples[1]!.start).toBe(3 * 3_600_000)
+    const reading = skyReading(series, series.samples[1]!.start + 1000)!
+    expect(reading.blocking).toBe(80)
+    expect(reading.verdict).toBe('blocked')
+    expect(reading.source).toBe('openweather')
+    expect(skyReading(series, series.samples[2]!.start)!.fog).toBe(false)
+    expect(openWeatherSkyUrl(47, 13, 'a b')).toContain('appid=a%20b')
+  })
+
+  it('throws on an answer without a list', async () => {
+    const { parseOpenWeatherSky } = await import('../app/utils/shadow/sky')
+    expect(() => parseOpenWeatherSky({ cod: '401' }, 0)).toThrow(/openweather/)
+  })
+})
