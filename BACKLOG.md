@@ -59,8 +59,13 @@ already — noted against each so nobody starts from scratch.
       map, checked against PVGIS (`plans/2026-12-03__shadow-planner/
       measurements/phase-2-validation.md`). **Phase 3 (3D view) built on
       2026-12-04** on the same branch. The box stays open until Robert has
-      decided about the Globe (Phase 4, spec section 12) and the weather
-      (Phase 5).
+      decided about the Globe (Phase 4, spec section 12). **Phase 5 (weather)
+      built on 2026-12-04**: the Sky line and the weather map.
+
+- [ ] **OpenWeather cloud map for the chosen time** (Weather Maps 2.0, layer
+      `CL`, needs the Developer plan). The Shadow Planner's weather map shows
+      only now; this would show the clouds at the needle's time. See
+      `plans/2026-12-03__shadow-planner/research/weather-overlay.md`.
 
 - [ ] **Sharper 3D pictures inside Austria: basemap.at Orthofoto.** The 3D
       view uses Sentinel-2 cloudless (10 m per pixel, summer 2017). basemap.at

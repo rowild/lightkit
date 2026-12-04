@@ -141,3 +141,5 @@ Task 26: Ruling: the wind particle layer moves from zIndex 6 to 5, like every ot
 Task 26: Ruling: the chip comes through a new `overlay` slot of LocationPicker, placed under the floating search panel (phone) or 8 px under the map's top edge (desktop) — the plan names no mechanism; the page cannot see the panel's height — cost if wrong: one more slot to keep.
 Task 26: Ruling: the chip uses the white map-button pill, not `.glass-panel` — the glass pill measured pale text on grey over dark imagery — none.
 Task 26: Step 3 with a real OpenWeather key (Clouds over the mask, a tile layer with the key) is NOT checked: the test browser has no key, and the key is never handled by me. Robert's step.
+Task 26: complete (commit f50ad2b, tests: npx vitest run → 307/307; browser check phase5-map.mjs at 1440 and 390, light and dark, without a key: all lines pass)
+Task 28: docs (AGENTS rule 9 and weather notes, README, BACKLOG); tests 307/307; generate exit 0; fin-patch 0.0.27 → 0.0.28.

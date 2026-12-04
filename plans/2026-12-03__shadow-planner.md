@@ -1360,9 +1360,9 @@ Rules that the tests pin:
 - `parseOpenMeteo`: `hourly.time` holds Unix seconds; each sample is one hour. A value that is not a finite number becomes `null`; percentages are clamped to 0 to 100. A variable that is missing counts as all `null`. It throws an `Error` whose message starts with `open-meteo` when `hourly.time` is not an array, or when a present array has another length than `time`.
 - `spotKey`: both numbers with `toFixed(2)`, joined by a comma.
 
-- [ ] **Step 1: Make the fixture.** Copy `plans/2026-12-03__shadow-planner/research/open-meteo-sky-sample.json` (a real answer of 2026-12-03 for 47° N, 11° E) to `test/fixtures/open-meteo-sky.json` and cut every array in `hourly` to its first 48 entries.
+- [x] **Step 1: Make the fixture.** Copy `plans/2026-12-03__shadow-planner/research/open-meteo-sky-sample.json` (a real answer of 2026-12-03 for 47° N, 11° E) to `test/fixtures/open-meteo-sky.json` and cut every array in `hourly` to its first 48 entries.
 
-- [ ] **Step 2: Write the failing test** `test/shadow-sky.spec.ts`:
+- [x] **Step 2: Write the failing test** `test/shadow-sky.spec.ts`:
 
 ```ts
 import { describe, expect, it } from 'vitest'
@@ -1475,10 +1475,10 @@ describe('spotKey and the URL', () => {
 })
 ```
 
-- [ ] **Step 3:** Run `npx vitest run test/shadow-sky.spec.ts`. Expected: FAIL, `sky` cannot be resolved.
-- [ ] **Step 4:** Add the constants and write `sky.ts` to the interfaces and rules above.
-- [ ] **Step 5:** Run the test again. Expected: PASS. Then `npm test`: all pass.
-- [ ] **Step 6:** Commit: `feat(shadow): read a cloud forecast and say what it means for the sun`
+- [x] **Step 3:** Run `npx vitest run test/shadow-sky.spec.ts`. Expected: FAIL, `sky` cannot be resolved.
+- [x] **Step 4:** Add the constants and write `sky.ts` to the interfaces and rules above.
+- [x] **Step 5:** Run the test again. Expected: PASS. Then `npm test`: all pass.
+- [x] **Step 6:** Commit: `feat(shadow): read a cloud forecast and say what it means for the sun`
 
 ### Task 25: The Sky line (Open-Meteo, no key)
 
@@ -1521,9 +1521,9 @@ Decisions:
 - `shadow.vue`: while `enabled`, add `Cloud forecast: Open-Meteo (CC BY 4.0)` to the map's `extraAttribution`.
 - `AboutShadow.vue`, one more paragraph: `The Sky line is a forecast for the hour of the chosen time. It is a second opinion: "in sun" only means that no mountain hides the sun. There is no forecast for a past day or for more than 16 days ahead.`
 
-- [ ] **Step 1:** Write `useShadowSky.ts`, the row, and the wiring in `shadow.vue`.
-- [ ] **Step 2:** `npm test`. Expected: all pass.
-- [ ] **Step 3:** Browser, `http://localhost:4000/shadow`, at 390 × 844 and 1440 × 900, light and dark. Save screenshots to `plans/2026-12-03__shadow-planner/screenshots/phase-5-sky-*.png` and add them to `CLEANUP.md`. Check each line:
+- [x] **Step 1:** Write `useShadowSky.ts`, the row, and the wiring in `shadow.vue`.
+- [x] **Step 2:** `npm test`. Expected: all pass.
+- [x] **Step 3:** Browser, `http://localhost:4000/shadow`, at 390 × 844 and 1440 × 900, light and dark. Save screenshots to `plans/2026-12-03__shadow-planner/screenshots/phase-5-sky-*.png` and add them to `CLEANUP.md`. Check each line:
   - Fresh profile: the Network panel shows **no** request to `api.open-meteo.com` until `Show the cloud forecast` is tapped.
   - After the tap the row shows a text such as `Sun on and off · cloud 50 %` and the link `Open-Meteo`. The choice survives a reload.
   - Dragging the needle changes the text without a new request. Picking a new spot sends one request.
@@ -1532,7 +1532,7 @@ Decisions:
   - Ten fast spot picks: one request leaves after the last pick, or the older ones are cancelled.
   - The page still fits one phone screen at 390 × 844 with the Sky row shown. **If it does not, stop and show Robert the screenshot.** Do not shrink other parts by your own decision.
   - The attribution dialog lists `Cloud forecast: Open-Meteo (CC BY 4.0)` only while the forecast is on.
-- [ ] **Step 4:** Commit: `feat(shadow): an optional cloud forecast for the chosen time`
+- [x] **Step 4:** Commit: `feat(shadow): an optional cloud forecast for the chosen time`
 
 ### Task 26: The weather map on the shadow map
 
@@ -1555,9 +1555,9 @@ Decisions:
 - Shift-click and long press give the wind reading while the Wind layer is on, as on the solar page.
 - Without an OpenWeather key the menu behaves as on the solar page: Wind works, the tile layers ask for the key.
 
-- [ ] **Step 1:** Make the changes.
-- [ ] **Step 2:** `npm test`. Expected: all pass.
-- [ ] **Step 3:** Browser, with an OpenWeather key in the settings drawer (Robert's browser profile, or ask Robert to run this step). Screenshots to `plans/2026-12-03__shadow-planner/screenshots/phase-5-map-*.png`, rows in `CLEANUP.md`. Check each line:
+- [x] **Step 1:** Make the changes.
+- [x] **Step 2:** `npm test`. Expected: all pass.
+- [x] **Step 3:** Browser, with an OpenWeather key in the settings drawer (Robert's browser profile, or ask Robert to run this step). Screenshots to `plans/2026-12-03__shadow-planner/screenshots/phase-5-map-*.png`, rows in `CLEANUP.md`. Check each line:
   - `/shadow`: turn Clouds on. The clouds are drawn; in Mountains the shadow mask is still readable over them.
   - Drag the needle: the chip `Weather map shows now` appears. Tap `Now`: it goes.
   - Reload: Clouds is still on at `/shadow`.
@@ -1565,7 +1565,7 @@ Decisions:
   - Without a key: Wind works on `/shadow`; a tile layer asks for the key.
   - The chip's centre equals the map's centre line, under 0.5 px.
   - The attribution dialog names the weather source while a layer is on.
-- [ ] **Step 4:** Commit: `feat(shadow): the weather map on the shadow map, with its own choice`
+- [x] **Step 4:** Commit: `feat(shadow): the weather map on the shadow map, with its own choice`
 
 ### Task 27: dropped
 
@@ -1573,10 +1573,10 @@ meteoblue is not used (Robert, 2026-12-03). The task number stays free so the ot
 
 ### Task 28: Close Phase 5
 
-- [ ] **Step 1:** `AGENTS.md`, section Shadow Planner: add product rule 9 of the spec; the three weather parts and their sources; the stored keys (`dpt:shadow-sky`, `dpt:shadow-weather-layer`; the OpenWeather key is the shared `OWM_API_KEY`); "the weather map shows now and says so"; `LocationPicker`'s `weatherStorageKey` and `weather-layer`.
-- [ ] **Step 2:** `README.md`: one feature bullet for the cloud forecast and the weather map on the Shadow Planner; in Requirements, say that the weather map uses the same OpenWeather key as the Solar Planner.
-- [ ] **Step 3:** `BACKLOG.md`, one new item, with a pointer to `plans/2026-12-03__shadow-planner/research/weather-overlay.md`: "OpenWeather cloud map for the chosen time (Weather Maps 2.0, layer `CL`, needs the Developer plan)".
-- [ ] **Step 4:** `npm test`, `npm run generate`. Run the `rowild-fin-patch` skill. Stop. Tell Robert that Phase 5 is ready to look at.
+- [x] **Step 1:** `AGENTS.md`, section Shadow Planner: add product rule 9 of the spec; the three weather parts and their sources; the stored keys (`dpt:shadow-sky`, `dpt:shadow-weather-layer`; the OpenWeather key is the shared `OWM_API_KEY`); "the weather map shows now and says so"; `LocationPicker`'s `weatherStorageKey` and `weather-layer`.
+- [x] **Step 2:** `README.md`: one feature bullet for the cloud forecast and the weather map on the Shadow Planner; in Requirements, say that the weather map uses the same OpenWeather key as the Solar Planner.
+- [x] **Step 3:** `BACKLOG.md`, one new item, with a pointer to `plans/2026-12-03__shadow-planner/research/weather-overlay.md`: "OpenWeather cloud map for the chosen time (Weather Maps 2.0, layer `CL`, needs the Developer plan)".
+- [x] **Step 4:** `npm test`, `npm run generate`. Run the `rowild-fin-patch` skill. Stop. Tell Robert that Phase 5 is ready to look at.
 
 ---
 

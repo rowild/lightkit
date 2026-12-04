@@ -2,6 +2,27 @@
 
 ## [Unreleased]
 
+## [0.0.28] - 2026-12-04
+
+### Added
+
+- **A cloud forecast on the Shadow Planner.** A new "Sky" line, off until you
+  tap "Show the cloud forecast", says for the hour you picked whether clouds
+  will likely hide the sun: "Clear sky likely", "Sun on and off" or "Sun
+  unlikely", with the cloud share and a fog warning. It covers the next 16
+  days, needs no key (Open-Meteo), and says so plainly when there is no
+  forecast for the chosen time or no connection.
+- **The weather map on the Shadow Planner.** The Solar Planner's weather button
+  (wind, and with your OpenWeather key clouds, rain, pressure and temperature)
+  now works on the shadow map too, with its own remembered choice. These maps
+  show the weather of now; a "Weather map shows now" note appears when you
+  look at another time.
+
+### Changed
+
+- **The sun in the 3D view glows** like the sun on the start-page cards: a
+  bright core with a warm halo, instead of a flat orange square.
+
 ## [0.0.27] - 2026-12-04
 
 ### Changed

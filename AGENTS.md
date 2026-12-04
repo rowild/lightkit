@@ -699,8 +699,8 @@ each remembered (`dpt:sky-bow`, `dpt:sky-planet`). Spec:
 ## Shadow Planner
 
 `/shadow`. The plan is `plans/2026-12-03__shadow-planner.md`, the design is
-`plans/2026-12-03__shadow-planner/spec.md`. Phases 1 (Flat), 2 (Mountains) and
-3 (3D view) are built.
+`plans/2026-12-03__shadow-planner/spec.md`. Phases 1 (Flat), 2 (Mountains),
+3 (3D view) and 5 (weather) are built. Phase 4 (Globe) is not decided.
 
 ### Product rules
 
@@ -729,6 +729,12 @@ each remembered (`dpt:sky-bow`, `dpt:sky-planet`). Spec:
    view.
 8. **Every data source is credited** in the map's attribution dialog while it
    is in use.
+9. **Weather is a second opinion, never a part of the answer.** "In sun" and
+   "in shade" speak about mountains only. The Sky line is a forecast from a
+   named source for a named hour. The two never merge into one sentence, the
+   weather never delays or changes the shadow answer, and nothing is asked
+   from a weather service before the user turns it on. A weather map that
+   shows "now" says so when the needle is at another time.
 
 ### Engineering notes
 
@@ -740,11 +746,33 @@ each remembered (`dpt:sky-bow`, `dpt:sky-planet`). Spec:
     `app/data/basemaps.ts`.
 *   `LocationPicker` takes `weather` (default `true`; `false` hides the weather
     button, builds no weather layer, turns off the wind gestures and never
-    writes `dpt:weather-layer`), `extraAttribution` (lines appended to the
-    attribution dialog) and emits `ready(map)` once, right after the map is
-    built, so a tool can add its own layers.
+    writes `dpt:weather-layer`), `weatherStorageKey` (default
+    `'weather-layer'`: the key the active weather layer is stored under, read
+    once), `extraAttribution` (lines appended to the attribution dialog) and an
+    `overlay` slot (top centre of the map, under the floating search panel on a
+    phone, `pointer-events: none`). It emits `ready(map)` once, right after the
+    map is built, so a tool can add its own layers, and `weather-layer(id)`
+    once after the restore on mount and at every change.
+*   **Weather (Phase 5).** Three parts, all off until the user turns them on:
+    *   the **Sky line** in the reading panel: the Open-Meteo cloud forecast
+        (no key) at the spot for the hour of the chosen time, up to 16 days.
+        Blocking cloud is `max(low, mid)`; under 30 % "Clear sky likely", from
+        70 % "Sun unlikely", between "Sun on and off", plus "fog likely".
+        Math in `app/utils/shadow/sky.ts`, fetch and memory cache (one hour,
+        20 spots, one request per ~1 km spot, 15 s limit) in
+        `useShadowSky.ts`. Hidden while the sun is down;
+    *   the **weather map**: the Solar Planner's OpenWeather tile layers
+        (clouds, rain, pressure, temperature) with the shared key
+        (`OWM_API_KEY`, Menu → Settings), and the Open-Meteo wind field (no
+        key);
+    *   the **"Weather map shows now"** chip: the map layers show the weather
+        of now, so the chip says so while a layer is on and the needle is not
+        live.
+    Stored keys: `dpt:shadow-sky` (`true` only) and
+    `dpt:shadow-weather-layer` (default none). The shadow page never reads or
+    writes the Solar Planner's `dpt:weather-layer`.
 *   The tool's own map layers are in `app/utils/shadow/mapLayers.ts`. Draw
-    order: weather 5, shadow mask 6, sun line and shadow arrow 8, marker 10.
+    order: weather 5 (the wind particles too), shadow mask 6, sun line and shadow arrow 8, marker 10.
     The arrow is drawn to true ground length, with a light edge so a short
     arrow still reads on the photo map.
 *   Persisted keys: `dpt:shadow-height` (0 to 120, else 2) and
