@@ -49,7 +49,8 @@ const VIEW = {
   groundClearanceKm: 0.03,
   skyRadiusKm: 900,
   sunDistanceKm: 700,
-  sunDiscKm: 14,
+  /** The whole glow; the bright disc in it is about a fifth of this. */
+  sunGlowKm: 60,
   sunLineKm: 2.5,
   /** The marker's size as a share of the camera's distance. */
   markerShare: 0.035,
@@ -115,6 +116,27 @@ const skyFragment = /* glsl */ `
     #include <colorspace_fragment>
   }
 `
+
+/** The sun's glow, with the stops of the Shadow plate's sun (ShadowOmen.vue). */
+function sunGlowTexture (): THREE.CanvasTexture {
+  const size = 256
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size
+  const g = canvas.getContext('2d')!
+  const half = size / 2
+  const glow = g.createRadialGradient(half, half, 0, half, half, half)
+  glow.addColorStop(0, 'rgba(255, 246, 223, 1)')
+  glow.addColorStop(0.1, 'rgba(255, 238, 200, 1)')
+  glow.addColorStop(0.15, 'rgba(255, 210, 122, 1)')
+  glow.addColorStop(0.19, 'rgba(255, 179, 71, 0.7)')
+  glow.addColorStop(0.42, 'rgba(255, 179, 71, 0.22)')
+  glow.addColorStop(1, 'rgba(255, 179, 71, 0)')
+  g.fillStyle = glow
+  g.fillRect(0, 0, size, size)
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  return texture
+}
 
 /** Day blue → dusk → night, by the sun's altitude. */
 const SKY = {
@@ -184,8 +206,18 @@ export const createShadowScene = (options: ShadowSceneOptions): ShadowScene => {
 
   // --- the sun -----------------------------------------------------------------
   const sunGroup = new THREE.Group()
-  const sunDisc = new THREE.Sprite(new THREE.SpriteMaterial({ color: VIEW.sun, depthWrite: false, fog: false }))
-  sunDisc.scale.setScalar(VIEW.sunDiscKm)
+  // The sun of the start-page plates: a white-hot core, an amber rim and a soft
+  // halo, added to the sky's colour so it glows. Without a texture a sprite is a
+  // flat square.
+  const sunTexture = sunGlowTexture()
+  const sunDisc = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: sunTexture,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false
+  }))
+  sunDisc.scale.setScalar(VIEW.sunGlowKm)
   const sunLineGeometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0], 3))
   const sunLine = new THREE.Line(sunLineGeometry, new THREE.LineBasicMaterial({ color: VIEW.sun, transparent: true, opacity: 0.9, depthTest: false }))
   sunLine.renderOrder = 3
@@ -408,6 +440,7 @@ export const createShadowScene = (options: ShadowSceneOptions): ShadowScene => {
       rings.far = null
       disposeTree(scene)
       sunDisc.material.dispose()
+      sunTexture.dispose()
       renderer.dispose()
       // Free the context now, not when the browser runs out of them. The
       // listener is gone already, so this is not reported as a failure.

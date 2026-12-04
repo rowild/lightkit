@@ -81,5 +81,8 @@ content is copied or summarised inside the project.
 | `plans/2026-12-03__shadow-planner/scripts/serve-dist.mjs` | Serves `dist/` on port 4100 for checks of the real build. | keep |
 | `plans/2026-12-03__shadow-planner/screenshots/task17-*.png` | Pictures of the Task 17 checks (no suffix and `-2`: dev server; `-3`: the real build). | after Phase 3 is accepted |
 | `plans/2026-12-03__shadow-planner/logs/task17-*.log`, `logs/serve-dist.log` | Console output of the Task 17 checks. Git ignores it. | after Phase 3 is accepted |
+| `plans/2026-12-03__shadow-planner/checks/sun-glow.mjs` | Browser check of the 3D sun's glow (2026-12-04). | after Robert accepts the new sun |
+| `plans/2026-12-03__shadow-planner/screenshots/sun-glow-*.png` | Pictures of that check (`sun-glow-far1` and `sun-glow-dawn1` show the sun). | after Robert accepts the new sun |
+| `plans/2026-12-03__shadow-planner/browser/tmp/f*.bmp` | Copies of those pictures, made to find the sun in them. Git ignores them. | after Robert accepts the new sun |
 
 Deleted on Robert's word, 2026-12-04: `public/cards/shadow.webp` and `public/cards/shadow-plate.webp` (and the old desert painter in `scripts/build-card-art.mjs`).
