@@ -1,153 +1,144 @@
 <template>
   <div>
     <!-- Trigger. The negative margin cancels the padding, so the 44px touch
-         target does not push the wordmark around. -->
+         target does not push the wordmark around. The icon turns into a cross
+         while the menu is open, so the same button visibly closes it. -->
     <button
-      @click="isOpen = true"
+      ref="triggerEl"
+      @click="toggle"
       class="tap -m-2 p-2 grid items-center justify-end rounded-lg text-ink-faint hover:text-brand-petrol-800 dark:hover:text-brand-glow transition-colors duration-200 cursor-pointer shrink-0 wordmark-icon"
-      aria-label="Open menu"
-      v-tooltip="'Open the menu'"
+      :class="isOpen ? '!text-brand-petrol-800 dark:!text-brand-glow' : ''"
+      aria-label="Menu"
+      v-tooltip="isOpen ? 'Close the menu' : 'Open the menu'"
       :aria-expanded="isOpen"
+      :aria-controls="panelId"
     >
-      <Menu :size="20" :stroke-width="1.75" />
+      <span class="menu-trigger-icon" :data-open="isOpen || undefined" aria-hidden="true">
+        <Menu :size="20" :stroke-width="1.75" class="menu-trigger-bars" />
+        <X :size="20" :stroke-width="1.75" class="menu-trigger-cross" />
+      </span>
     </button>
 
     <ClientOnly>
       <Teleport to="body">
-        <Transition
-          enter-active-class="transition duration-200 ease-out"
-          enter-from-class="opacity-0"
-          leave-active-class="transition duration-150 ease-in"
-          leave-to-class="opacity-0"
-        >
-          <div
+        <Transition name="menu-fade">
+          <!-- A disclosure, not role="menu": these are links to pages, and a
+               screen reader should announce them as links in a navigation. -->
+          <nav
             v-if="isOpen"
+            :id="panelId"
             ref="panelEl"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Menu"
-            tabindex="-1"
-            class="fixed inset-0 z-7000 bg-bg-light dark:bg-bg-dark safe-inset overflow-y-auto"
-            @keydown.esc="isOpen = false"
+            aria-label="Main"
+            class="menu-sheet fixed z-7000 rounded-2xl overflow-y-auto overscroll-contain"
+            :style="panelStyle"
+            @keydown="onKeydown"
+            @focusout="onFocusOut"
           >
-            <!-- Same max width as the page shell. A narrower one here would
-                 move the wordmark sideways on a wide screen the moment the menu
-                 opened, which is the one thing this lockup must never do. -->
-            <div class="max-w-7xl w-full mx-auto flex flex-col min-h-full pb-6">
-              <Wordmark :subtitle="activeTool?.label" :version="version" @home="isOpen = false">
-                <button
-                  @click="isOpen = false"
-                  aria-label="Close menu"
-                  v-tooltip="'Close the menu'"
-                  class="tap -m-2 p-2 grid items-center justify-end rounded-lg text-ink-faint hover:text-brand-petrol-800 dark:hover:text-brand-glow transition-colors duration-200 cursor-pointer shrink-0 wordmark-icon"
-                >
-                  <X :size="20" :stroke-width="1.75" />
-                </button>
-              </Wordmark>
-
-              <!-- The list stays narrow: a menu row stretched across a desktop
-                   puts its label and its chevron a screen apart. -->
-              <nav class="flex flex-col mt-10 w-full max-w-xl">
-                <h2 class="t-label-xs text-ink-faint mb-2 pl-1">Tools</h2>
-
-                <!-- One panel per group, on the same surface as every card in
-                     the app. The panel is what says "these belong together";
-                     spacing alone was not doing it. -->
-                <div class="menu-reveal glass-panel rounded-2xl overflow-hidden" :style="{ '--row-index': 0 }">
-                  <div
-                    class="menu-row group flex items-stretch"
-                    :class="route.path === '/'
-                      ? 'bg-brand-petrol-800/8 dark:bg-brand-green-800/30'
-                      : 'hover:bg-brand-petrol-800/5 dark:hover:bg-brand-green-800/15'"
-                  >
-                    <NuxtLink
-                      to="/"
-                      @click="isOpen = false"
-                      :aria-current="route.path === '/' ? 'page' : undefined"
-                      class="tap grow flex items-center justify-start px-4 py-3.5 text-left cursor-pointer min-w-0"
-                    >
-                      <span
-                        class="font-display font-light text-xl leading-none truncate transition-colors duration-200"
-                        :class="route.path === '/'
-                          ? 'text-brand-glow-amber'
-                          : 'text-ink group-hover:text-brand-petrol-800 dark:group-hover:text-brand-glow'"
-                      >All tools</span>
-                    </NuxtLink>
-                  </div>
-
-                  <!-- The link and its info button are siblings, never nested.
-                       A <button> inside an <a> is invalid, and its click would
-                       bubble into the link and navigate instead of explaining. -->
-                  <div
-                    v-for="tool in tools"
-                    :key="tool.id"
-                    class="menu-row group flex items-stretch"
-                    :class="tool.id === activeTool?.id
-                      ? 'bg-brand-petrol-800/8 dark:bg-brand-green-800/30'
-                      : 'hover:bg-brand-petrol-800/5 dark:hover:bg-brand-green-800/15'"
-                  >
-                    <NuxtLink
-                      :to="tool.path"
-                      @click="isOpen = false"
-                      :aria-current="tool.id === activeTool?.id ? 'page' : undefined"
-                      class="tap grow flex items-center justify-start px-4 py-3.5 text-left cursor-pointer min-w-0"
-                    >
-                      <span
-                        class="font-display font-light text-xl leading-none truncate transition-colors duration-200"
-                        :class="tool.id === activeTool?.id
-                          ? 'text-brand-glow-amber'
-                          : 'text-ink group-hover:text-brand-petrol-800 dark:group-hover:text-brand-glow'"
-                      >{{ tool.label }}</span>
-                    </NuxtLink>
-
-                    <button
-                      @click="infoTool = tool"
-                      class="tap px-4 grid place-items-center text-ink-faint hover:text-ink transition-colors cursor-pointer shrink-0"
-                      :aria-label="`About ${tool.label}`"
-                      v-tooltip="`What ${tool.label} is for`"
-                    >
-                      <Info :size="16" :stroke-width="1.75" />
-                    </button>
-                  </div>
-                </div>
-
-                <h2 class="t-label-xs text-ink-faint mb-2 mt-7 pl-1">More</h2>
-
-                <div class="menu-reveal glass-panel rounded-2xl overflow-hidden" :style="{ '--row-index': 1 }">
-                  <button
-                    v-for="item in extras"
-                    :key="item.event"
-                    @click="fire(item.event)"
-                    class="menu-row group tap w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left cursor-pointer hover:bg-brand-petrol-800/5 dark:hover:bg-brand-green-800/15"
-                  >
-                    <span class="t-body !text-ink">{{ item.label }}</span>
-                    <ChevronRight
-                      :size="18"
-                      :stroke-width="1.75"
-                      class="menu-chevron text-ink-faint group-hover:text-ink shrink-0"
-                    />
-                  </button>
-                </div>
-              </nav>
-            </div>
-
-            <!-- Elevated above the menu panel, so the menu stays open behind it
-                 and the reader keeps their place in the list. -->
-            <InfoModal
-              elevated
-              :open="!!infoTool"
-              :title="infoTool?.label ?? ''"
-              @update:open="infoTool = null"
+            <!-- The way home, set apart from the tools: it is not one of them,
+                 it is the page that shows them all. Its own row at the top,
+                 with a grid icon and a line under it. -->
+            <NuxtLink
+              to="/"
+              data-menu-item
+              @click="close()"
+              :aria-current="homeActive ? 'page' : undefined"
+              class="group tap w-full flex items-center justify-start gap-2.5 px-4 py-3 text-left cursor-pointer border-b border-brand-petrol-800/10 dark:border-white/8 transition-colors"
+              :class="homeActive
+                ? 'bg-brand-petrol-800/8 dark:bg-brand-green-800/30'
+                : 'hover:bg-brand-petrol-800/5 dark:hover:bg-brand-green-800/15'"
             >
-              <div v-if="infoTool" class="flex flex-col gap-4">
-                <p class="t-body !text-ink">{{ infoTool.note }}</p>
-                <p v-for="para in infoTool.about" :key="para" class="t-body-sm">
-                  {{ para }}
-                </p>
-              </div>
-            </InfoModal>
-          </div>
+              <LayoutGrid
+                :size="16"
+                :stroke-width="1.75"
+                aria-hidden="true"
+                class="shrink-0 transition-colors"
+                :class="homeActive ? 'text-brand-glow-amber' : 'text-ink-faint group-hover:text-ink'"
+              />
+              <span
+                class="t-body transition-colors"
+                :class="homeActive ? '!text-brand-glow-amber' : '!text-ink'"
+              >All tools</span>
+            </NuxtLink>
+
+            <p :id="`${panelId}-tools`" class="t-label-xs px-4 pt-3 pb-1.5">Tools</p>
+            <ul :aria-labelledby="`${panelId}-tools`">
+              <li
+                v-for="row in toolRows"
+                :key="row.path"
+                class="menu-row group flex items-stretch"
+                :class="row.active
+                  ? 'bg-brand-petrol-800/8 dark:bg-brand-green-800/30'
+                  : 'hover:bg-brand-petrol-800/5 dark:hover:bg-brand-green-800/15'"
+              >
+                <NuxtLink
+                  :to="row.path"
+                  data-menu-item
+                  @click="close()"
+                  :aria-current="row.active ? 'page' : undefined"
+                  class="tap grow flex items-center justify-start px-4 py-2.5 text-left min-w-0 cursor-pointer"
+                >
+                  <span
+                    class="font-display font-light text-lg leading-none truncate transition-colors duration-200"
+                    :class="row.active
+                      ? 'text-brand-glow-amber'
+                      : 'text-ink group-hover:text-brand-petrol-800 dark:group-hover:text-brand-glow'"
+                  >{{ row.label }}</span>
+                </NuxtLink>
+
+                <!-- Sibling of the link, never inside it: a button in an <a>
+                     is invalid and its click would navigate. -->
+                <button
+                  @click="openInfo(row.tool, $event)"
+                  class="tap px-3.5 grid place-items-center text-ink-faint hover:text-ink transition-colors cursor-pointer shrink-0"
+                  :aria-label="`About ${row.label}`"
+                  v-tooltip="`What ${row.label} is for`"
+                >
+                  <Info :size="16" :stroke-width="1.75" />
+                </button>
+              </li>
+            </ul>
+
+            <div class="border-t border-brand-petrol-800/10 dark:border-white/8 mt-1">
+              <p :id="`${panelId}-more`" class="t-label-xs px-4 pt-3 pb-1.5">More</p>
+            </div>
+            <ul :aria-labelledby="`${panelId}-more`" class="pb-1.5">
+              <li
+                v-for="item in extras"
+                :key="item.event"
+                class="menu-row"
+              >
+                <button
+                  data-menu-item
+                  @click="fire(item.event)"
+                  class="group tap w-full flex items-center justify-between gap-3 px-4 py-2.5 text-left cursor-pointer hover:bg-brand-petrol-800/5 dark:hover:bg-brand-green-800/15 transition-colors"
+                >
+                  <span class="t-body !text-ink">{{ item.label }}</span>
+                  <ChevronRight
+                    :size="16"
+                    :stroke-width="1.75"
+                    class="menu-chevron text-ink-faint group-hover:text-ink shrink-0"
+                  />
+                </button>
+              </li>
+            </ul>
+          </nav>
         </Transition>
+
+        <!-- Elevated above the menu, so the menu stays open behind it and the
+             reader keeps their place in the list. -->
+        <InfoModal
+          elevated
+          :open="!!infoTool"
+          :title="infoTool?.label ?? ''"
+          @update:open="closeInfo"
+        >
+          <div v-if="infoTool" class="flex flex-col gap-4">
+            <p class="t-body !text-ink">{{ infoTool.note }}</p>
+            <p v-for="para in infoTool.about" :key="para" class="t-body-sm">
+              {{ para }}
+            </p>
+          </div>
+        </InfoModal>
       </Teleport>
     </ClientOnly>
   </div>
@@ -155,22 +146,21 @@
 
 <script setup lang="ts">
 /**
- * The app's only navigation.
+ * The app's only navigation: a dropdown that hangs from the menu button.
  *
  * Every tool is a route, so the rows are real links: a pilot can bookmark the ND
  * calculator, share it, or land on it from history. The active row is read from
- * the URL rather than from a ref, so there is no second source of truth to keep
- * in step.
+ * the URL rather than from a ref, so there is no second source of truth.
  *
- * "Tools" rather than "Apps": these are instruments inside one app, and tool is
- * the word a pilot uses for a light meter or a filter.
+ * Keyboard: opening moves focus to the current page's link (or the first one).
+ * Arrow keys, Home and End move between the rows. Escape, a click outside, or
+ * tabbing past either end closes it and puts focus back on the button. The
+ * panel is teleported to <body>, so without that the Tab order would skip it.
  */
-import { ref, computed, watch, nextTick, onUnmounted } from 'vue'
-import { Menu, X, ChevronRight, Info } from '@lucide/vue'
-import Wordmark from './Wordmark.vue'
+import { ref, computed, watch, nextTick, onUnmounted, useId } from 'vue'
+import { Menu, X, ChevronRight, Info, LayoutGrid } from '@lucide/vue'
 import InfoModal from './InfoModal.vue'
 import { tools, toolForPath, type Tool } from '../data/tools'
-import pkg from '../../package.json'
 
 type ExtraEvent = 'open-settings' | 'open-about-nd' | 'open-phase-info'
 
@@ -178,41 +168,158 @@ const emit = defineEmits<{
   (e: ExtraEvent): void
 }>()
 
-const version = pkg.version
 const route = useRoute()
 const activeTool = computed(() => toolForPath(route.path))
 
+const homeActive = computed(() => route.path === '/')
+const toolRows = computed(() =>
+  tools.map((tool) => ({ path: tool.path, label: tool.label, tool, active: tool.id === activeTool.value?.id }))
+)
+
 // "Light phases" lives here rather than behind an ⓘ on the solar panel: the
-// panel header it used to sit in was the tallest thing on that screen and
-// carried no information a pilot needed twice.
+// panel header it used to sit in carried no information a pilot needed twice.
 const extras: { event: ExtraEvent; label: string }[] = [
   { event: 'open-phase-info', label: 'Light phases' },
   { event: 'open-about-nd', label: 'About ND filters' },
   { event: 'open-settings', label: 'Settings' }
 ]
 
+const panelId = useId()
 const isOpen = ref(false)
+const triggerEl = ref<HTMLButtonElement | null>(null)
 const panelEl = ref<HTMLElement | null>(null)
 
 // The tool whose info dialog is open, or null. Not persisted: a dialog that
 // reopens itself on every visit is a bug.
 const infoTool = ref<Tool | null>(null)
+let infoReturn: HTMLElement | null = null
 
-const fire = (event: ExtraEvent) => {
-  emit(event)
-  isOpen.value = false
+/* ---- Position --------------------------------------------------------------
+   Under the button, its right edge on the icon's right edge. The button's
+   8px padding is cancelled by a negative margin, so the icon ends 8px inside
+   the button's box. */
+const anchor = ref({ top: 0, right: 0 })
+const GAP = 10
+const ICON_INSET = 8
+
+const place = () => {
+  const r = triggerEl.value?.getBoundingClientRect()
+  if (!r) return
+  anchor.value = {
+    top: Math.round(r.bottom + GAP - ICON_INSET),
+    right: Math.max(12, Math.round(window.innerWidth - r.right + ICON_INSET))
+  }
 }
 
-watch(isOpen, async (open) => {
-  if (!import.meta.client) return
-  document.body.style.overflow = open ? 'hidden' : ''
-  if (open) {
-    await nextTick()
-    panelEl.value?.focus()
+const panelStyle = computed(() => ({
+  top: `${anchor.value.top}px`,
+  right: `${anchor.value.right}px`,
+  width: 'min(20rem, calc(100vw - 1.5rem))',
+  maxHeight: `calc(100svh - ${anchor.value.top}px - 0.75rem)`
+}))
+
+/* ---- Open and close ------------------------------------------------------- */
+const items = () => [...(panelEl.value?.querySelectorAll<HTMLElement>('[data-menu-item]') ?? [])]
+const focusables = () => [...(panelEl.value?.querySelectorAll<HTMLElement>('a[href], button') ?? [])]
+
+const open = async () => {
+  place()
+  isOpen.value = true
+  await nextTick()
+  const current = panelEl.value?.querySelector<HTMLElement>('[aria-current="page"]')
+  ;(current ?? items()[0])?.focus()
+}
+
+const close = (returnFocus = false) => {
+  if (!isOpen.value) return
+  isOpen.value = false
+  if (returnFocus) triggerEl.value?.focus()
+}
+
+const toggle = () => (isOpen.value ? close(true) : open())
+
+const fire = (event: ExtraEvent) => {
+  close()
+  emit(event)
+}
+
+const openInfo = (tool: Tool, e: MouseEvent) => {
+  infoReturn = e.currentTarget as HTMLElement
+  infoTool.value = tool
+}
+
+// The dialog does not hand focus back on its own; the menu is still open
+// behind it, so return to the ⓘ that opened it.
+const closeInfo = async () => {
+  infoTool.value = null
+  await nextTick()
+  if (isOpen.value) infoReturn?.focus()
+}
+
+/* ---- Keyboard ------------------------------------------------------------- */
+const onKeydown = (e: KeyboardEvent) => {
+  if (e.key === 'Escape') {
+    e.preventDefault()
+    close(true)
+    return
   }
+
+  if (e.key === 'Tab') {
+    const list = focusables()
+    const first = list[0]
+    const last = list[list.length - 1]
+    if ((!e.shiftKey && document.activeElement === last) || (e.shiftKey && document.activeElement === first)) {
+      e.preventDefault()
+      close(true)
+    }
+    return
+  }
+
+  const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End']
+  if (!keys.includes(e.key)) return
+  const list = items()
+  if (!list.length) return
+  e.preventDefault()
+  const at = list.indexOf(document.activeElement as HTMLElement)
+  const next =
+    e.key === 'Home' ? 0
+    : e.key === 'End' ? list.length - 1
+    : e.key === 'ArrowDown' ? (at + 1) % list.length
+    : (at - 1 + list.length) % list.length
+  list[next]?.focus()
+}
+
+// Focus that leaves for somewhere else on the page (a click, a screen reader's
+// own navigation) closes the menu. Going into the info dialog does not.
+const onFocusOut = (e: FocusEvent) => {
+  const to = e.relatedTarget as Node | null
+  if (!to || infoTool.value) return
+  if (panelEl.value?.contains(to) || triggerEl.value?.contains(to)) return
+  close()
+}
+
+const onPointerDown = (e: PointerEvent) => {
+  if (infoTool.value) return
+  const t = e.target as Node
+  if (panelEl.value?.contains(t) || triggerEl.value?.contains(t)) return
+  close()
+}
+
+watch(isOpen, (openNow) => {
+  if (!import.meta.client) return
+  const method = openNow ? 'addEventListener' : 'removeEventListener'
+  window[method]('resize', place)
+  window[method]('scroll', place, true)
+  window[method]('pointerdown', onPointerDown as EventListener, true)
 })
 
+// A link in the list, the browser's back button: any new page closes the menu.
+watch(() => route.fullPath, () => close())
+
 onUnmounted(() => {
-  if (import.meta.client) document.body.style.overflow = ''
+  if (!import.meta.client) return
+  window.removeEventListener('resize', place)
+  window.removeEventListener('scroll', place, true)
+  window.removeEventListener('pointerdown', onPointerDown as EventListener, true)
 })
 </script>

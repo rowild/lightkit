@@ -452,20 +452,10 @@ html[data-theme="dark"] {
    tool tells you, so the menu answers "which do I want" and not just "what
    exists".
 
-   Structure carries this, not effects. Each group is one panel, using the same
-   `glass-panel` surface as every card in the app, and its rows sit inside it
-   divided by hairlines. The group's label sits outside the panel, above it.
-
-   The spacing hierarchy is the whole design and it is strictly ordered:
-
-       name to its note      4px    - one thought, so they nearly touch
-       row padding          14px    - separates a row from its neighbours
-       label to its panel    8px
-       group to group       28px    - the largest gap in the menu
-
-   An earlier pass had the name-to-note gap larger than the gap between groups,
-   which made every row read as two loose items and destroyed the grouping. If
-   you change one of these numbers, keep the order.
+   It is a dropdown that hangs from the menu button, not a page of its own:
+   the tool you are in stays visible behind it. Two groups, Tools and More,
+   each a labelled list, divided by one hairline. Rows are divided by
+   hairlines too.
 
    The tool you are in is amber on a tinted row. Nothing else is painted, and
    no line ever comes between a name and its note.
@@ -490,23 +480,69 @@ html[data-theme="dark"] {
   transform: translateX(3px);
 }
 
-/* Rows arrive in sequence, top to bottom, like a panel powering up. The global
-   reduced-motion rule collapses the duration; `both` keeps the end state, so
-   the rows still land visible. */
-@keyframes menu-row-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+/* The dropdown's surface. Nearly opaque on purpose: it hangs over a satellite
+   map, and the faint labels must clear 4.5:1 whatever lies underneath. Glass
+   at 72% did not. The shadow has an offset, so the panel reads as hanging from
+   the header, not glowing on it. */
+.menu-sheet {
+  background: color-mix(in oklab, var(--color-bg-light) 97%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(34, 66, 69, 0.14);
+  box-shadow:
+    0 2px 6px rgba(13, 30, 32, 0.08),
+    0 14px 36px -10px rgba(13, 30, 32, 0.32);
 }
 
-.menu-reveal {
-  animation: menu-row-in 320ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
-  animation-delay: calc(var(--row-index, 0) * 45ms);
+[data-theme="dark"] .menu-sheet {
+  background: color-mix(in oklab, var(--color-bg-dark) 95%, transparent);
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.4),
+    0 16px 40px -10px rgba(0, 0, 0, 0.7);
+}
+
+/* Show and hide: a short fade, nothing more. Nothing outside these classes
+   hides the panel, so it can never stay hidden. */
+.menu-fade-enter-active {
+  transition: opacity 150ms ease-out;
+}
+
+.menu-fade-leave-active {
+  transition: opacity 100ms ease-in;
+}
+
+.menu-fade-enter-from,
+.menu-fade-leave-to {
+  opacity: 0;
+}
+
+/* The trigger's icon: three bars turn into a cross. Both glyphs share one
+   grid cell, so they sit exactly on top of each other and on the button's
+   centre. */
+.menu-trigger-icon {
+  display: grid;
+  place-items: center;
+}
+
+.menu-trigger-icon > * {
+  grid-area: 1 / 1;
+  transition: opacity 200ms ease, transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.menu-trigger-cross {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.6);
+}
+
+.menu-trigger-icon[data-open] .menu-trigger-bars {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.6);
+}
+
+.menu-trigger-icon[data-open] .menu-trigger-cross {
+  opacity: 1;
+  transform: none;
 }
 
 /* ---------------------------------------------------------------------------

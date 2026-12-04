@@ -35,11 +35,8 @@
 
 <script setup lang="ts">
 /**
- * The wordmark lockup, shared by the page header and the menu.
- *
- * One component rather than two copies: the menu opens over the header, and the
- * wordmark must not move when it does. A shared component makes that structural
- * instead of a coincidence two files have to keep agreeing on.
+ * The wordmark lockup in the page header. The menu button sits in its slot,
+ * and the menu hangs from that button as a dropdown.
  */
 defineProps<{
   /** The active tool's name, shown beneath the wordmark. */
