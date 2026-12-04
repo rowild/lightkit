@@ -54,7 +54,7 @@
            edge of the screen. Every tool sets `fitViewport`, so nothing there
            scrolls past it; the start page scrolls and the bar ends the page. -->
       <footer class="shrink-0 pt-3 sm:pt-4 border-t border-brand-petrol-800/10 dark:border-brand-green-800/20 flex items-center justify-between gap-4 t-label-xs animate-panel">
-        <span class="normal-case">&copy; 2025-26 by <a href="https://rowild.works" target="_blank" rel="noopener noreferrer" class="text-brand-glow-amber hover:underline font-semibold">rowild.works &mdash; digital studio</a></span>
+        <span class="normal-case"><a href="https://rowild.works" target="_blank" rel="noopener noreferrer" class="text-brand-glow-amber hover:underline font-semibold">rowild</a> &ndash; web development for music and culture</span>
         <ThemeToggle class="shrink-0" @theme-changed="setDark" />
       </footer>
 

@@ -479,6 +479,18 @@ planned tool means moving its entry up into `tools`.
     them off screen. The hero's curve is today's real sun from `useSun`, at the
     remembered place; a first visitor gets a place guessed from the time zone,
     never a location prompt.
+*   **The Shadow plate is computed, then handed to CSS.** `ShadowOmen.vue`
+    builds its frames once with a parallel projection (so sun, post top and
+    shadow tip always stand on one line) and writes them as `@keyframes`, so
+    `ToolPlate`'s off-screen pause still works and there is no script loop.
+    Its picture is `public/cards/shadow-dial.webp`.
+*   **Never stretch a `vector-effect: non-scaling-stroke` line one way only.**
+    Chrome stops drawing it at steep angles. The Shadow plate's ray scales a
+    unit line by its length and divides `stroke-width` and the dashes by the
+    same length in each keyframe instead.
+*   **Live plate text:** the note always takes two lines of height, so every
+    title stands at the same height. "Open" sits in the bottom right corner,
+    10 px, plain ink at 55 % (5.4:1); amber at full strength on hover or focus.
 *   **The start page scrolls**, so it does not set `fitViewport`. It hides the
     header's wordmark and sets the name itself at display size.
 
@@ -522,6 +534,27 @@ at `z-7000`; `InfoModal` defaults to `z-6000` and would render behind it.
 `elevated` raises it to `z-8000` so the menu stays open underneath and the
 reader keeps their place in the list. Dialogs opened from the page — Settings,
 About ND filters — are owned by the layout and need no such flag.
+
+## App menu
+
+`AppMenu.vue` is a **dropdown** that hangs from the ☰ button (since 0.0.23; it
+was a full-screen layer). "All tools" is its own row at the top, set apart from
+the Tools group; then Tools (each with its ⓘ) and More.
+
+*   **A disclosure, not `role="menu"`.** The button has `aria-expanded` and
+    `aria-controls`; the panel is `<nav aria-label="Main">` with two labelled
+    lists. These are page links, so a screen reader must announce links.
+*   **The panel is teleported to `<body>`**, so the Tab order would skip it.
+    Opening moves focus to the current page's link (or the first); arrows,
+    Home and End move between rows; Escape, a click outside, or Tab past either
+    end closes it and returns focus to ☰. The ⓘ dialog (`elevated`) opens over
+    the open menu, and closing it returns focus to that ⓘ.
+*   **Nearly opaque surface** (`.menu-sheet`, 97 % / 95 %): it hangs over the
+    satellite map, and the faint labels must clear 4.5:1 over any background.
+*   **Motion is a plain fade** (150 ms in, 100 ms out), by Robert's choice. A fan
+    and a Venetian blind were tried and dropped. Lesson from the fan: a keyframe
+    animation must never fall back to a hiding base value when it ends, or the
+    panel blinks out between the animation's end and Vue's transition timer.
 
 ## Explanatory copy
 

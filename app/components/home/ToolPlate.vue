@@ -158,14 +158,9 @@ onUnmounted(() => observer?.disconnect())
   position: absolute;
   inset: auto 0 0 0;
   padding: 1.25rem;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 1rem;
-  align-items: baseline;
 }
 
 .plate-title {
-  grid-column: 1 / -1;
   font-family: var(--font-display);
   font-weight: 300;
   font-size: clamp(1.75rem, 3.4vw, 2.75rem);
@@ -174,15 +169,35 @@ onUnmounted(() => observer?.disconnect())
   color: #fff;
 }
 
+/* Always two lines tall, so every live plate's title stands at the same
+   height whether its note takes one line or two. The right padding keeps the
+   note clear of the "Open" label in the corner. */
 .plate-note {
   margin-top: 0.375rem;
+  min-height: calc(2 * 1.4em);
+  padding-right: 3rem;
   font-size: 0.9375rem;
   line-height: 1.4;
   color: var(--color-ink-muted);
 }
 
-.plate-state {
+/* "Open" sits in the bottom right corner of every live plate, small and
+   quiet: plain ink at 55%, which still clears 4.5:1 on the dark veil. On hover
+   or keyboard focus it lights up amber, at full strength. */
+.plate-live .plate-state {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  font-size: 0.625rem;
+  line-height: 1;
+  color: var(--color-ink);
+  opacity: 0.55;
+  transition: color 300ms ease, opacity 300ms ease;
+}
+
+.plate-live:focus-visible .plate-state {
   color: var(--color-brand-glow-amber);
+  opacity: 1;
 }
 
 .plate-planned .plate-text {
@@ -208,6 +223,11 @@ onUnmounted(() => observer?.disconnect())
   color: var(--color-ink-faint);
 }
 
+.plate-planned .plate-note {
+  min-height: 0;
+  padding-right: 0;
+}
+
 /* Only where a pointer can really hover: on a phone a hover state sticks. */
 @media (hover: hover) {
   .plate-art {
@@ -220,6 +240,11 @@ onUnmounted(() => observer?.disconnect())
 
   .plate-live:hover::after {
     border-color: rgba(255, 194, 87, 0.65);
+  }
+
+  .plate-live:hover .plate-state {
+    color: var(--color-brand-glow-amber);
+    opacity: 1;
   }
 }
 

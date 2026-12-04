@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+## [0.0.23] - 2026-12-04
+
+### Changed
+
+- **The menu is a dropdown.** It hangs from the ☰ button instead of covering
+  the whole screen, so the tool you are in stays in view. "All tools" sits on
+  its own at the top. It opens with a short fade; the arrow keys move through
+  it, and Escape or a click outside closes it.
+- **A new picture for the Shadow Planner on the start page:** a sundial at
+  dusk. The sun crosses the sky, a ray runs over the post to the tip of its
+  shadow, and the shadow sweeps round the hours. Late in the day the sun drops
+  behind a ridge and the ground goes into shade before sunset.
+- **The tool plates line up.** Every title stands at the same height, and
+  "Open" sits small in the bottom right corner; it turns amber when you point
+  at the plate.
+- **The footer** now reads "rowild – web development for music and culture".
+
 ## [0.0.22] - 2026-12-04
 
 ### Added

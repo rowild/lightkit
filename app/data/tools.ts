@@ -50,7 +50,7 @@ export const tools: Tool[] = [
     path: '/shadow',
     label: 'Shadow Planner',
     note: 'See where the shadows fall at the hour you want to be there.',
-    art: '/cards/shadow-live.webp',
+    art: '/cards/shadow-dial.webp',
     about: [
       'Pick a spot and a time. The planner shows where the sun stands and which way a shadow falls there, and how long it is for a thing of your height.',
       'Flat ground is the simple answer and needs no download. Mountains loads the height data for the place, a few megabytes, and then knows when a ridge hides the sun: it tells you the hours of direct sun at your spot.',
