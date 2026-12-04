@@ -26,3 +26,9 @@ the first row, overshoot and wobble into place, staggered.
   (behind the row), overshoot to 873, settle at 831.
 - Reduced motion: 12 of 12 parts shown at once. /solar still fades in. Phone: no
   transform left after the intro. Tests 293/293.
+
+## Also: the Drone chip removed (same day)
+
+Robert: a drone films the ground, so the drone's own sun is useless. The chip row
+is Ground 0, Person 2, Tree 15 (`ShadowReading.vue`); the field still takes 0 to
+120 m. `checks/chips.mjs`: three even chips at 1440 (150 px) and 390 (107 px).

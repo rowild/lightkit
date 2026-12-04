@@ -30,7 +30,7 @@ export interface ShadowScene {
   setSun(sun: { azimuth: number; altitude: number }): void
   /** null = no shade layer. */
   setMask(ring: 'near' | 'far', mask: { data: Uint8Array; size: number } | null): void
-  /** Lifts the marker's line of the thing (person, tree, drone). */
+  /** Lifts the marker's line of the thing (person, tree). */
   setSpotHeight(metres: number): void
   resize(): void
   dispose(): void

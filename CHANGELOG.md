@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.0.25] - 2026-12-04
+
+### Changed
+
+- **The Shadow Planner's height row has no Drone button any more.** A drone
+  films the ground, so whether the drone itself is in sun does not help. Ground,
+  Person and Tree stay; any height up to 120 m can still be typed in.
+
 ## [0.0.24] - 2026-12-04
 
 ### Changed

@@ -712,7 +712,10 @@ each remembered (`dpt:sky-bow`, `dpt:sky-planet`). Spec:
 3. **One height.** The user sets one number: the height of the thing at the
    spot, 0 to 120 m (`dpt:shadow-height`, default 2). In Flat it is the object
    that casts the arrow. In Mountains it is the height above the ground that
-   wants sun: 0 is the ground, 120 is a drone at the legal ceiling.
+   wants sun: 0 is the ground. The chips are Ground 0, Person 2 and Tree 15.
+   There is no Drone chip (Robert, 2026-12-04): a drone films the ground, so
+   whether the drone itself is in sun tells a pilot nothing. The field still
+   takes up to 120 m, for a tower or a building.
 4. **No download without a number.** Before any download above 0.5 MB the tool
    asks, and the question names the megabytes for this place, that internet is
    needed, and for 3D and Globe that a strong device is needed.

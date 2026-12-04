@@ -93,7 +93,7 @@
     </div>
 
     <!-- The one height of the tool (spec rule 3): a label row with the exact
-         number, and four chips in one even row under it. -->
+         number, and three chips in one even row under it. -->
     <div class="flex flex-col gap-1.5">
       <div class="row-kv">
         <span class="t-label-xs">Height</span>
@@ -112,7 +112,7 @@
           <span class="t-num-sm text-ink-faint">m</span>
         </label>
       </div>
-      <div class="grid grid-cols-4 gap-1.5">
+      <div class="grid grid-cols-3 gap-1.5">
         <button
           v-for="chip in chips"
           :key="chip.value"
@@ -178,11 +178,13 @@ const steps: { id: ShadowLevel; label: string; ready: boolean; hint: string }[] 
   { id: 'terrain', label: 'Mountains', ready: true, hint: '' }
 ]
 
+// No Drone chip (Robert, 2026-12-04): a drone films the ground, so whether the
+// drone itself is in sun says nothing a pilot needs. The field still takes up
+// to 120 m, for a tower or a building.
 const chips = [
   { label: 'Ground', value: 0 },
   { label: 'Person', value: 2 },
-  { label: 'Tree', value: 15 },
-  { label: 'Drone', value: 120 }
+  { label: 'Tree', value: 15 }
 ]
 
 const onHeightInput = (event: Event) => {
