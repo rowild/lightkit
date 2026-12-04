@@ -36,3 +36,19 @@ export const MASK_SIZE_DRAG = 128
 export const MASK_SIZE_REST = 384
 /** The far ring's mask, only for the 3D view: coarser, the far ring is seen from far. */
 export const MASK_SIZE_FAR = MASK_SIZE_REST / 2
+
+/* ---- The Sky line: a cloud forecast for the chosen time (Phase 5) ---------- */
+/** Blocking cloud under this share (percent): clear. */
+export const SKY_CLEAR_BELOW = 30
+/** Blocking cloud from this share (percent): the sun is unlikely. */
+export const SKY_BLOCKED_FROM = 70
+/** Fog from this probability (percent)… */
+export const SKY_FOG_PROBABILITY = 50
+/** …or under this visibility (metres). */
+export const SKY_FOG_VISIBILITY_M = 1000
+/** A forecast stays valid this long in memory. */
+export const SKY_CACHE_MS = 3_600_000
+/** At most this many spots are kept in memory. */
+export const SKY_CACHE_SPOTS = 20
+/** Wait this long after the last spot change before asking. */
+export const SKY_DEBOUNCE_MS = 400

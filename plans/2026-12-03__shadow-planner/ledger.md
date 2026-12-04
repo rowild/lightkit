@@ -128,3 +128,7 @@ Final: Ruling: near mosaic over 4096 px at high latitudes — stands: three.js s
 Final: Ruling: the "offline" path opens the stage, which then fetches pictures if navigator.onLine lied — stands: heights are not loaded offline, so no build starts unless they are saved; rare — cost if wrong: ~1.5 MB without a question.
 Final: Ruling: a mesh request cannot be cancelled — stands: a quick close costs a few hundred ms of worker time — none for the answer.
 Final: fin-patch 0.0.21 → 0.0.22; tests 293/293, generate exit 0.
+
+## Phase 5 (2026-12-04)
+Pre-sun: 5a92446 the 3D sun glows (canvas texture, additive), Robert's request before Phase 5.
+Task 24: Ruling: an hour whose `time` is not a number is skipped, not turned into a sample — the plan is silent; a sample needs a start — cost if wrong: none seen, Open-Meteo always sends numbers.
