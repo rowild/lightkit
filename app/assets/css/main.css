@@ -914,3 +914,16 @@ body.js-loading .intro-item {
     opacity: 1 !important;
   }
 }
+
+/* The Shadow Planner's "Weather map shows now" chip. Centred means centred:
+   the trim drops the font's space above the caps and below the baseline, and
+   the extra start padding balances the letter-spacing after the last letter. */
+.weather-now-chip {
+  padding-inline-start: calc(0.75rem + 0.06em);
+  white-space: nowrap;
+}
+.weather-now-chip > span {
+  display: block;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}

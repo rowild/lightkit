@@ -136,3 +136,8 @@ Task 24: complete (commit a82b5a7, tests: npx vitest run → 307/307)
 Task 25: Ruling: a 15 s time limit on the forecast request (`SKY_TIMEOUT_MS`), then the `error` state with Retry — one check run waited over 15 s and the row would have said "Loading" for ever; the plan is silent — cost if wrong: on a very slow line the forecast gives up early; Retry asks again.
 Task 25: Ruling: the request counter in the check wraps `fetch`, not the resource-timing list — map tiles fill that list (250 entries) — none.
 Task 25: Ruling: the cache lives at module level, shared across page visits — going to /solar and back does not ask again — cost if wrong: none, it is still valid for one hour only.
+Task 25: complete (commit 854e0bc, tests: npx vitest run → 307/307; browser check phase5-sky.mjs at 1440 and 390, light and dark: all lines pass)
+Task 26: Ruling: the wind particle layer moves from zIndex 6 to 5, like every other weather layer — at 6 it tied with the shadow mask and drew over it; on /solar nothing else sits at 6 and the particles are still added after the arrows, so they still draw over them — cost if wrong: none seen.
+Task 26: Ruling: the chip comes through a new `overlay` slot of LocationPicker, placed under the floating search panel (phone) or 8 px under the map's top edge (desktop) — the plan names no mechanism; the page cannot see the panel's height — cost if wrong: one more slot to keep.
+Task 26: Ruling: the chip uses the white map-button pill, not `.glass-panel` — the glass pill measured pale text on grey over dark imagery — none.
+Task 26: Step 3 with a real OpenWeather key (Clouds over the mask, a tile layer with the key) is NOT checked: the test browser has no key, and the key is never handled by me. Robert's step.

@@ -54,12 +54,21 @@
           :lat="lat"
           :lng="lng"
           :isDark="isDark"
-          :apiKey="null"
-          :weather="false"
+          :apiKey="apiKey || null"
+          :weather="true"
+          weatherStorageKey="shadow-weather-layer"
           :extra-attribution="mapAttribution"
           @update:location="setLocation"
           @ready="onMapReady"
-        />
+          @weather-layer="(id: string | null) => { weatherLayer = id }"
+        >
+          <!-- Honest time: the weather layers show now, the needle may not. -->
+          <template v-if="weatherLayer && !live" #overlay>
+            <p class="weather-now-chip rounded-full px-3 h-7 flex items-center justify-center t-label !text-ink bg-white/92 dark:bg-bg-dark/90 backdrop-blur-md border border-brand-petrol-800/15 dark:border-brand-green-800/30 shadow-lg" data-weather-now>
+              <span>Weather map shows now</span>
+            </p>
+          </template>
+        </LocationPicker>
       </ClientOnly>
     </div>
 
@@ -131,6 +140,7 @@ import { useNow } from '../composables/useNow'
 import { usePersistedRef } from '../composables/usePersistedRef'
 import { useLaunchSite } from '../composables/useLaunchSite'
 import { useShadowSky } from '../composables/useShadowSky'
+import { useApiKey } from '../composables/useApiKey'
 import { skyText } from '../utils/shadow/sky'
 import { useFollowedDate } from '../composables/useFollowedDate'
 import { HEIGHT_DEFAULT_M } from '../utils/shadow/constants'
@@ -226,6 +236,12 @@ const terrain = useShadowTerrain({
   dragging,
   stage: stageOpen
 })
+// The weather map (spec 13): the Solar Planner's layers, with the shadow page's
+// own stored choice. The OpenWeather key is the shared one from Settings.
+const { apiKey, restore: restoreApiKey } = useApiKey()
+onMounted(restoreApiKey)
+const weatherLayer = ref<string | null>(null)
+
 // The Sky line: off until asked for, then one request per spot (spec 13).
 const sky = useShadowSky({ lat, lng, instant })
 const skyLine = computed(() => (sky.reading.value ? skyText(sky.reading.value) : ''))

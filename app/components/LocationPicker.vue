@@ -9,6 +9,7 @@
 
     <!-- Search, date and coordinates -->
     <div
+      ref="searchPanelEl"
       class="absolute top-1.5 left-10 right-10 z-[1000] flex flex-col gap-0.5 p-1 rounded-xl glass-panel shadow-lg
              lg:static lg:z-20 lg:gap-3 lg:p-4 lg:rounded-2xl lg:shadow-none"
     >
@@ -130,6 +131,17 @@
         class="w-full h-full"
         :class="activeWeatherId === 'wind' ? 'select-none [-webkit-touch-callout:none]' : ''"
       ></div>
+
+      <!-- A tool's own note over the map (the Shadow Planner's "Weather map
+           shows now"): top centre, under the search panel where it floats on
+           the map. Never takes a tap; the map stays usable through it. -->
+      <div
+        v-if="$slots.overlay"
+        class="absolute inset-x-0 z-[990] flex justify-center pointer-events-none"
+        :style="{ top: `${overlayTop}px` }"
+      >
+        <slot name="overlay" />
+      </div>
 
       <!-- Map chrome occupies corners that cannot collide: zoom top-left, the
            offline button top-right, the style pill bottom-left and the
@@ -377,13 +389,21 @@ const props = withDefaults(defineProps<{
   weather?: boolean
   /** Credits of the layers a tool adds itself, after the map's own lines. */
   extraAttribution?: string[]
-}>(), { weather: true, extraAttribution: () => [] })
+  /**
+   * The key the active weather layer is stored under. Each tool keeps its own
+   * choice: the Shadow Planner passes 'shadow-weather-layer' and never touches
+   * the Solar Planner's 'weather-layer'. Read once, at setup.
+   */
+  weatherStorageKey?: string
+}>(), { weather: true, extraAttribution: () => [], weatherStorageKey: 'weather-layer' })
 
 const emit = defineEmits<{
   (e: 'update:location', lat: number, lng: number): void
   (e: 'update:dateStr', val: string): void
   /** Once, right after the map is built, so a tool can add its own layers. */
   (e: 'ready', map: any): void
+  /** The active weather layer: once after the restore on mount, then at every change. */
+  (e: 'weather-layer', id: string | null): void
 }>()
 
 const mapContainer = ref<HTMLDivElement | null>(null)
@@ -476,7 +496,7 @@ const { opacity, restore: restoreOverlay } = useWeatherOverlay()
 const windAnimate = usePersistedRef<boolean>('wind-animate', false)
 const { points: windPoints, grid: windGrid, fetchField: fetchWindField, cancel: cancelWindField } = useWindField()
 
-const weatherLayerId = usePersistedRef<string | null>('weather-layer', null)
+const weatherLayerId = usePersistedRef<string | null>(props.weatherStorageKey, null)
 /**
  * The layer this map draws. Every read goes through here, never through
  * `weatherLayerId`: with `weather` off it is null, and the stored choice of the
@@ -484,6 +504,9 @@ const weatherLayerId = usePersistedRef<string | null>('weather-layer', null)
  */
 const activeWeatherId = computed(() => props.weather ? weatherLayerId.value : null)
 const weatherMenuOpen = ref(false)
+// After usePersistedRef's own onMounted, so the first report is the restored choice.
+onMounted(() => emit('weather-layer', activeWeatherId.value))
+watch(activeWeatherId, (id) => emit('weather-layer', id))
 const topLeftEl = ref<HTMLElement | null>(null)
 
 const activeWeatherLayer = computed(() =>
@@ -606,8 +629,10 @@ const buildParticleLayer = () => {
     }
   })
 
+  // 5, like every weather layer: a tool's own layers start at 6 (the Shadow
+  // Planner's mask). Added after the arrows, so it still draws over them.
   particleLayer = new ol.Layer({
-    zIndex: 6,
+    zIndex: 5,
     opacity: layerOpacity('wind'),
     render: (frameState: any) => particleField!.render(frameState)
   })
@@ -1307,6 +1332,27 @@ onMounted(() => {
     document.addEventListener('click', closeSearch)
   }
 })
+
+/* ---- The overlay slot's place ----------------------------------------------
+   Below lg the search panel floats on the map: the note goes under it. From lg
+   the panel sits above the map, and the note goes near the map's top edge. */
+const searchPanelEl = ref<HTMLElement | null>(null)
+const overlayTop = ref(8)
+const placeOverlay = () => {
+  const panel = searchPanelEl.value
+  if (!panel) return
+  overlayTop.value = getComputedStyle(panel).position === 'absolute'
+    ? Math.round(panel.offsetTop + panel.offsetHeight + 6)
+    : 8
+}
+let overlayObserver: ResizeObserver | null = null
+onMounted(() => {
+  placeOverlay()
+  if (typeof ResizeObserver === 'undefined' || !searchPanelEl.value) return
+  overlayObserver = new ResizeObserver(placeOverlay)
+  overlayObserver.observe(searchPanelEl.value)
+})
+onUnmounted(() => overlayObserver?.disconnect())
 
 onUnmounted(() => {
   if (process.client) {
