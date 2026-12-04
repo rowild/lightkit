@@ -14,6 +14,7 @@ export const WEATHER_LAYERS = [
   { id: 'clouds_new', label: 'Clouds' },
   { id: 'precipitation_new', label: 'Rain' },
   { id: 'wind', label: 'Wind' },
+  { id: 'sky', label: 'Clouds, rain and snow (forecast)' },
   { id: 'pressure_new', label: 'Pressure' },
   { id: 'temp_new', label: 'Temperature' }
 ] as const
@@ -29,6 +30,8 @@ const DEFAULTS: WeatherOpacity = {
   clouds_new: 65,
   precipitation_new: 65,
   wind: 65,
+  // The drawn clouds carry their own soft alpha; full strength looks right.
+  sky: 90,
   // Both of these paint the whole tile edge to edge rather than only where
   // there is weather, so at 65% they bury the ground entirely.
   pressure_new: 45,

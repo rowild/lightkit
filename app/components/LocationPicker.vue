@@ -136,10 +136,18 @@
            shows now"): top centre, under the search panel where it floats on
            the map. Never takes a tap; the map stays usable through it. -->
       <div
-        v-if="$slots.overlay"
-        class="absolute inset-x-0 z-[990] flex justify-center pointer-events-none"
+        v-if="$slots.overlay || mapNote"
+        class="absolute inset-x-0 z-[990] flex flex-col items-center gap-1 pointer-events-none"
         :style="{ top: `${overlayTop}px` }"
       >
+        <!-- The map's own note: a now-only layer at another time, or a forecast
+             that does not reach the chosen time. Same pill as the map buttons. -->
+        <p
+          v-if="mapNote"
+          class="weather-now-chip rounded-full px-3 h-7 flex items-center justify-center t-label !text-ink bg-white/92 dark:bg-bg-dark/90 backdrop-blur-md border border-brand-petrol-800/15 dark:border-brand-green-800/30 shadow-lg"
+          data-weather-now
+          role="status"
+        ><span>{{ mapNote }}</span></p>
         <slot name="overlay" />
       </div>
 
@@ -254,6 +262,32 @@
             :stroke-width="2.25"
           />
         </button>
+
+        <!-- Where the forecast of the drawn layers comes from. Only while a
+             forecast layer (Wind, or Clouds, rain and snow) is on: the
+             OpenWeather now-tiles have one source anyway. -->
+        <div
+          v-if="forecastLayerOn"
+          role="radiogroup"
+          aria-label="Forecast source"
+          class="flex items-stretch h-7 lg:h-8 gap-0.5 p-0.5 rounded-xl bg-white/92 dark:bg-bg-dark/90 backdrop-blur-md border border-brand-petrol-800/15 dark:border-brand-green-800/30 shadow-lg"
+          data-weather-source
+        >
+          <button
+            v-for="src in WEATHER_SOURCES"
+            :key="src"
+            type="button"
+            role="radio"
+            :aria-checked="effectiveSource === src"
+            :disabled="src === 'openweather' && !apiKey"
+            v-tooltip="src === 'openweather' && !apiKey ? 'Needs your OpenWeather key (Settings)' : `Forecast from ${WEATHER_SOURCE_NAMES[src]}`"
+            @click="weatherSource = src"
+            class="source-pill flex items-center justify-center px-2 rounded-lg t-label-xs text-[9px] lg:text-[11px] transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-45"
+            :class="effectiveSource === src
+              ? 'bg-brand-petrol-800 !text-white dark:bg-brand-glow dark:!text-brand-petrol-950'
+              : 'hover:text-ink'"
+          ><span>{{ WEATHER_SOURCE_NAMES[src] }}</span></button>
+        </div>
       </div>
 
       <div class="absolute top-1.5 right-1.5 lg:top-2 lg:right-2 z-[1000]">
@@ -366,10 +400,12 @@
 import { availableBasemaps, basemapUrl, resolveBasemap } from '../data/basemaps'
 import { useCartoKey } from '../composables/useCartoKey'
 import { ref, computed, onMounted, watch, onUnmounted } from 'vue'
-import { Search, Navigation, X, Download, Plus, Minus, Cloud, CloudOff, CloudRain, Wind, Gauge, Thermometer, Info, Waves, ArrowUp } from '@lucide/vue'
+import { Search, Navigation, X, Download, Plus, Minus, Cloud, CloudOff, CloudRain, CloudSunRain, Wind, Gauge, Thermometer, Info, Waves, ArrowUp } from '@lucide/vue'
 import { usePersistedRef, readPersisted } from '../composables/usePersistedRef'
 import { useWeatherOverlay, type WeatherLayerId } from '../composables/useWeatherOverlay'
-import { useWindField } from '../composables/useWindField'
+import { useWeatherField } from '../composables/useWeatherField'
+import { WEATHER_SOURCES, WEATHER_SOURCE_NAMES, type WeatherSource } from '../utils/weatherForecast'
+import { createSkyRenderer } from '../utils/skyLayer'
 import { createParticleField, sampleWind } from '../utils/windParticles'
 import { createOpenWeatherTileSource } from '../utils/openWeatherMapTiles'
 import InfoModal from './InfoModal.vue'
@@ -396,7 +432,12 @@ const props = withDefaults(defineProps<{
    * the Solar Planner's 'weather-layer'. Read once, at setup.
    */
   weatherStorageKey?: string
-}>(), { weather: true, extraAttribution: () => [], weatherStorageKey: 'weather-layer' })
+  /**
+   * The time the forecast layers show (epoch ms): the Shadow page's needle, the
+   * Solar page's chosen date and time. Null: now.
+   */
+  weatherTime?: number | null
+}>(), { weather: true, extraAttribution: () => [], weatherStorageKey: 'weather-layer', weatherTime: null })
 
 const emit = defineEmits<{
   (e: 'update:location', lat: number, lng: number): void
@@ -429,6 +470,8 @@ let windSource: any = null
 let particleLayer: any = null
 let particleField: ReturnType<typeof createParticleField> | null = null
 let particleFrame: number | null = null
+let skyRenderer: ReturnType<typeof createSkyRenderer> | null = null
+let skyFrame: number | null = null
 let ol: {
   Map: any; View: any; TileLayer: any; VectorLayer: any; VectorSource: any
   XYZ: any; ImageTileSource: any; Feature: any; Point: any; Style: any; Icon: any
@@ -444,7 +487,10 @@ const { cartoKey, restore: restoreCartoKey } = useCartoKey()
 const mapStyles = computed(() => availableBasemaps(cartoKey.value))
 
 const WEATHER_ATTRIBUTION = 'Weather © OpenWeatherMap'
-const WIND_ATTRIBUTION = 'Wind © Open-Meteo'
+const FORECAST_ATTRIBUTION: Record<WeatherSource, string> = {
+  'open-meteo': 'Weather forecast © Open-Meteo (CC BY 4.0)',
+  openweather: 'Weather forecast © OpenWeatherMap'
+}
 
 // Remembered across reloads. `null` means "never chosen", and that now opens on
 // World rather than following the theme: a pilot picks a launch site off the
@@ -471,12 +517,17 @@ const currentMapStyleId = ref(mapStyles.value[0]!.id)
  */
 const weatherLayerOptions = [
   { id: null, name: 'Off', icon: CloudOff, hint: 'No weather over the map', needsKey: false },
-  { id: 'wind', name: 'Wind', icon: Wind, hint: 'Show which way the wind blows, and how hard', needsKey: false },
-  { id: 'clouds_new', name: 'Clouds', icon: Cloud, hint: 'Show where the cloud is', needsKey: true },
-  { id: 'precipitation_new', name: 'Rain', icon: CloudRain, hint: 'Show where the rain and snow is', needsKey: true },
-  { id: 'pressure_new', name: 'Pressure', icon: Gauge, hint: 'Show air pressure, to see a front coming', needsKey: true },
-  { id: 'temp_new', name: 'Temperature', icon: Thermometer, hint: 'Show how warm it is', needsKey: true }
+  { id: 'wind', name: 'Wind', icon: Wind, hint: 'Wind at the chosen time: which way it blows, and how hard', needsKey: false },
+  // Drawn by the app from a forecast, for the chosen time (utils/skyLayer.ts).
+  { id: 'sky', name: 'Clouds, rain and snow', icon: CloudSunRain, hint: 'Clouds, rain and snow at the chosen time (forecast)', needsKey: false },
+  { id: 'clouds_new', name: 'Clouds', icon: Cloud, hint: 'Clouds now (OpenWeather map)', needsKey: true },
+  { id: 'precipitation_new', name: 'Rain', icon: CloudRain, hint: 'Rain and snow now (OpenWeather map)', needsKey: true },
+  { id: 'pressure_new', name: 'Pressure', icon: Gauge, hint: 'Air pressure now, to see a front coming (OpenWeather map)', needsKey: true },
+  { id: 'temp_new', name: 'Temperature', icon: Thermometer, hint: 'Temperature now (OpenWeather map)', needsKey: true }
 ] as const
+
+/** The layers drawn from a forecast for the chosen time. */
+const FORECAST_LAYERS = new Set<string>(['wind', 'sky'])
 
 /**
  * Wind comes from Open-Meteo and needs no key, so it is offered even when the
@@ -497,7 +548,35 @@ const { opacity, restore: restoreOverlay } = useWeatherOverlay()
  * the speed the motion conveys.
  */
 const windAnimate = usePersistedRef<boolean>('wind-animate', false)
-const { points: windPoints, grid: windGrid, fetchField: fetchWindField, cancel: cancelWindField } = useWindField()
+
+/**
+ * Where the forecast comes from: one choice for both pages. OpenWeather needs
+ * the key; with none, Open-Meteo is used (and the stored choice is kept).
+ */
+const storedSource = usePersistedRef<string>('weather-source', 'open-meteo')
+const weatherSource = computed<WeatherSource>({
+  get: () => (storedSource.value === 'openweather' ? 'openweather' : 'open-meteo'),
+  set: (v) => { storedSource.value = v }
+})
+const effectiveSource = computed<WeatherSource>(() =>
+  weatherSource.value === 'openweather' && props.apiKey ? 'openweather' : 'open-meteo'
+)
+
+/** "Now" for a page that passes no time; moves on every few minutes. */
+const clockNow = ref(Date.now())
+let clockTimer: ReturnType<typeof setInterval> | null = null
+onMounted(() => { clockTimer = setInterval(() => { clockNow.value = Date.now() }, 5 * 60_000) })
+const fieldTime = computed(() => props.weatherTime ?? clockNow.value)
+
+const field = useWeatherField({
+  source: effectiveSource,
+  apiKey: computed(() => props.apiKey),
+  time: fieldTime
+})
+const windPoints = field.windPoints
+const windGrid = field.windGrid
+const fetchWindField = field.fetchField
+const cancelWindField = field.cancel
 
 const weatherLayerId = usePersistedRef<string | null>(props.weatherStorageKey, null)
 /**
@@ -522,6 +601,25 @@ const topLeftEl = ref<HTMLElement | null>(null)
 const activeWeatherLayer = computed(() =>
   weatherLayerOptions.find(l => l.id === activeWeatherId.value) ?? weatherLayerOptions[0]
 )
+
+const forecastLayerOn = computed(() => !!activeWeatherId.value && FORECAST_LAYERS.has(activeWeatherId.value))
+
+/**
+ * The map's own note. A now-only layer (OpenWeather tiles) while the chosen
+ * time is more than 90 minutes away from now; a forecast that does not reach
+ * the chosen time.
+ */
+const mapNote = computed(() => {
+  const id = drawnWeatherId.value
+  if (!id) return null
+  if (FORECAST_LAYERS.has(id)) {
+    if (!field.outOfRange.value) return null
+    return effectiveSource.value === 'openweather'
+      ? 'OpenWeather forecasts 5 days ahead'
+      : 'No forecast for this time'
+  }
+  return Math.abs(fieldTime.value - clockNow.value) > 90 * 60_000 ? 'Weather map shows now' : null
+})
 
 const selectWeatherLayer = (id: string | null) => {
   weatherLayerId.value = id
@@ -659,8 +757,13 @@ const removeParticleLayer = () => {
 // A hidden tab still gets animation frames in some browsers, and a phone in a
 // pocket must not be one of them.
 const onVisibilityChange = () => {
-  if (document.hidden) stopParticleLoop()
-  else syncParticles()
+  if (document.hidden) {
+    stopParticleLoop()
+    stopSkyLoop()
+  } else {
+    syncParticles()
+    if (skyRenderer) startSkyLoop()
+  }
 }
 
 const syncParticles = () => {
@@ -688,7 +791,7 @@ const paintWindField = () => {
 
 /** Ask for a grid across whatever the map is showing now. */
 const refreshWindField = () => {
-  if (!map || !ol || activeWeatherId.value !== 'wind') return
+  if (!map || !ol || !forecastLayerOn.value) return
   const [west, south, east, north] = ol.transformExtent(
     map.getView().calculateExtent(map.getSize()),
     'EPSG:3857',
@@ -715,6 +818,8 @@ const applyWeatherLayer = () => {
     windSource = null
   }
   removeParticleLayer()
+  stopSkyLoop()
+  skyRenderer = null
 
   const id = activeWeatherId.value
   if (!id) return
@@ -741,6 +846,29 @@ const applyWeatherLayer = () => {
     return
   }
 
+  if (id === 'sky') {
+    skyRenderer = createSkyRenderer({
+      getSky: () => field.skyGrid.value,
+      getWind: () => windGrid.value,
+      unproject: (x, y, frameState) => {
+        const coord = ol!.applyTransform(frameState.pixelToCoordinateTransform, [x, y])
+        const lonLat = ol!.toLonLat([coord[0]!, coord[1]!])
+        return [lonLat[0]!, lonLat[1]!]
+      },
+      reducedMotion: () => prefersReducedMotion()
+    })
+    const renderer = skyRenderer
+    weatherLayer = new ol.Layer({
+      zIndex: 5,
+      opacity: layerOpacity(id),
+      render: (frameState: any) => renderer.render(frameState)
+    })
+    map.addLayer(weatherLayer)
+    startSkyLoop()
+    refreshWindField()
+    return
+  }
+
   if (!props.apiKey) return
 
   const selectedLayer = weatherLayerOptions.find(layer => layer.id === id)
@@ -763,6 +891,36 @@ const applyWeatherLayer = () => {
 }
 
 const layerOpacity = (id: string) => (opacity.value[id as WeatherLayerId] ?? 65) / 100
+
+const prefersReducedMotion = () =>
+  typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/**
+ * The clouds drift and the rain falls, so the sky layer asks for frames like
+ * the wind's moving lines do. It stops when the layer is off, the tab is
+ * hidden, or the reader asked the system for less motion (one still picture).
+ */
+const stopSkyLoop = () => {
+  if (skyFrame !== null) cancelAnimationFrame(skyFrame)
+  skyFrame = null
+}
+const startSkyLoop = () => {
+  if (skyFrame !== null || !map) return
+  const tick = () => {
+    skyFrame = null
+    if (!map || !skyRenderer || document.hidden) return
+    map.render()
+    if (skyRenderer.animating()) skyFrame = requestAnimationFrame(tick)
+  }
+  skyFrame = requestAnimationFrame(tick)
+}
+
+// A new forecast or a new time: draw the sky again (once, if it does not move).
+watch(() => field.skyGrid.value, () => {
+  if (!skyRenderer || !map) return
+  map.render()
+  startSkyLoop()
+})
 
 // A landed fetch is the only thing that changes the arrows.
 watch(windPoints, paintWindField)
@@ -896,8 +1054,9 @@ const attributionOpen = ref(false)
 const attributionLines = computed(() => {
   const basemap = resolveBasemap(currentMapStyleId.value, cartoKey.value)
   const lines = [basemap.attribution]
-  if (activeWeatherId.value === 'wind') lines.push(WIND_ATTRIBUTION)
-  else if (activeWeatherId.value && props.apiKey) lines.push(WEATHER_ATTRIBUTION)
+  const id = drawnWeatherId.value
+  if (id && FORECAST_LAYERS.has(id)) lines.push(FORECAST_ATTRIBUTION[effectiveSource.value])
+  else if (id) lines.push(WEATHER_ATTRIBUTION)
   lines.push(...props.extraAttribution)
   return lines
 })
@@ -1392,6 +1551,9 @@ onUnmounted(() => {
     container.removeEventListener('contextmenu', onMapContextMenu)
   }
   removeParticleLayer()
+  stopSkyLoop()
+  skyRenderer = null
+  if (clockTimer) clearInterval(clockTimer)
   if (import.meta.client) document.removeEventListener('visibilitychange', onVisibilityChange)
   resizeObserver?.disconnect()
   resizeObserver = null

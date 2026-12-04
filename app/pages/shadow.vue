@@ -57,17 +57,14 @@
           :apiKey="apiKey || null"
           :weather="true"
           weatherStorageKey="shadow-weather-layer"
+          :weather-time="instant"
           :extra-attribution="mapAttribution"
           @update:location="setLocation"
           @ready="onMapReady"
           @weather-layer="(id: string | null) => { weatherLayer = id }"
         >
-          <!-- Honest time: the weather layers show now, the needle may not. -->
-          <template v-if="weatherLayer && !live" #overlay>
-            <p class="weather-now-chip rounded-full px-3 h-7 flex items-center justify-center t-label !text-ink bg-white/92 dark:bg-bg-dark/90 backdrop-blur-md border border-brand-petrol-800/15 dark:border-brand-green-800/30 shadow-lg" data-weather-now>
-              <span>Weather map shows now</span>
-            </p>
-          </template>
+          <!-- The map shows its own note now ("Weather map shows now", or a
+               forecast that does not reach the needle), on both pages. -->
         </LocationPicker>
       </ClientOnly>
     </div>

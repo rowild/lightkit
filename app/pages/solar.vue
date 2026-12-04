@@ -48,6 +48,7 @@
           :lng="lng"
           :isDark="isDark"
           :apiKey="apiKey"
+          :weather-time="weatherTime"
           @update:location="onLocationUpdated"
         >
           <!-- The weather summary rides on the coordinates line, so it costs no
@@ -97,6 +98,11 @@ const { isDark } = useTheme()
 
 // The date always opens on today; a remembered date would be stale by morning.
 const { dateStr, selectedDate } = useFollowedDate()
+// The map's forecast layers: now on today, noon of another chosen day (the
+// day's reading uses the same noon).
+const weatherTime = computed(() =>
+  selectedDate.value.toDateString() === new Date().toDateString() ? null : selectedDate.value.getTime()
+)
 const { lat, lng, setLocation } = useLaunchSite()
 
 const weather = useWeather()

@@ -927,3 +927,12 @@ body.js-loading .intro-item {
   line-height: 1;
   text-box: trim-both cap alphabetic;
 }
+
+/* The map's forecast source switch: the same trim, so each name sits in the
+   exact middle of its button. */
+.source-pill > span {
+  display: block;
+  line-height: 1;
+  letter-spacing: 0;
+  text-box: trim-both cap alphabetic;
+}
