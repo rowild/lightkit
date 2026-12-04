@@ -52,3 +52,5 @@ export const SKY_CACHE_MS = 3_600_000
 export const SKY_CACHE_SPOTS = 20
 /** Wait this long after the last spot change before asking. */
 export const SKY_DEBOUNCE_MS = 400
+/** A forecast request that has not answered after this long counts as failed. */
+export const SKY_TIMEOUT_MS = 15_000

@@ -92,6 +92,50 @@
       <p v-else class="t-body-sm text-ink">The sun is down.</p>
     </div>
 
+    <!-- The Sky line (spec 13): the cloud forecast for the chosen hour. Off
+         until asked for; hidden at night, when a cloud changes no shadow. -->
+    <div v-if="skyStatus && shadow.sunUp" class="flex items-center gap-3 min-h-6" data-sky aria-live="polite">
+      <span class="t-label-xs shrink-0">Sky</span>
+      <div class="min-w-0 grow flex items-baseline flex-wrap gap-x-2">
+        <button
+          v-if="skyStatus === 'off'"
+          type="button"
+          class="t-body-sm !text-brand-petrol-800 dark:!text-brand-glow underline decoration-1 underline-offset-2 hover:decoration-2 cursor-pointer text-left"
+          @click="emit('update:sky-enabled', true)"
+        >Show the cloud forecast</button>
+        <p v-else-if="skyStatus === 'loading'" class="t-body-sm text-ink-faint">Loading the forecast…</p>
+        <template v-else-if="skyStatus === 'ready'">
+          <p class="t-body-sm text-ink" data-sky-text>{{ skyText }}</p>
+          <a
+            v-if="skySource === 'open-meteo'"
+            href="https://open-meteo.com/"
+            target="_blank"
+            rel="noopener"
+            class="t-label-xs !text-ink-faint hover:!text-ink underline decoration-1 underline-offset-2"
+          >Open-Meteo</a>
+        </template>
+        <p v-else-if="skyStatus === 'none'" class="t-body-sm text-ink">No forecast for this time</p>
+        <template v-else-if="skyStatus === 'error'">
+          <p class="t-body-sm text-ink">No forecast (no connection)</p>
+          <button
+            type="button"
+            class="t-body-sm !text-brand-petrol-800 dark:!text-brand-glow underline decoration-1 underline-offset-2 hover:decoration-2 cursor-pointer"
+            @click="emit('sky-retry')"
+          >Retry</button>
+        </template>
+      </div>
+      <button
+        v-if="skyStatus !== 'off'"
+        type="button"
+        class="sky-hide tap-sm -my-1 size-6 shrink-0 grid place-items-center rounded-full text-ink-faint hover:text-ink transition-colors cursor-pointer"
+        aria-label="Hide the cloud forecast"
+        v-tooltip="'Hide the cloud forecast'"
+        @click="emit('update:sky-enabled', false)"
+      >
+        <X :size="14" :stroke-width="1.75" class="block" aria-hidden="true" />
+      </button>
+    </div>
+
     <!-- The one height of the tool (spec rule 3): a label row with the exact
          number, and three chips in one even row under it. -->
     <div class="flex flex-col gap-1.5">
@@ -137,12 +181,14 @@
  * What the shadow is doing at the chosen moment, the height of the thing that
  * casts it, and the step of the ladder.
  */
-import { Box, Info } from '@lucide/vue'
+import { Box, Info, X } from '@lucide/vue'
 import { computed } from 'vue'
 import { formatMegabytes } from '../../utils/shadow/demSources'
 import type { SpotDay, SpotState } from '../../utils/shadow/spotTimeline'
 import { durationText, nextChangeText, spotStateText } from '../../utils/shadow/terrainText'
 import type { TerrainStatus } from '../../composables/useShadowTerrain'
+import type { SkyStatus } from '../../composables/useShadowSky'
+import type { SkySource } from '../../utils/shadow/sky'
 import { altitudeText, clampHeight, compassPoint, degreesText, lengthText, type FlatShadow, type ShadowLevel } from '../../utils/shadow/flat'
 
 const props = defineProps<{
@@ -155,6 +201,10 @@ const props = defineProps<{
   spotDay?: SpotDay | null
   instant?: number
   progress?: { loaded: number; total: number }
+  /** Not given: no Sky line at all. */
+  skyStatus?: SkyStatus
+  skyText?: string
+  skySource?: SkySource | null
 }>()
 
 const emit = defineEmits<{
@@ -164,6 +214,8 @@ const emit = defineEmits<{
   (e: 'open-3d'): void
   (e: 'retry'): void
   (e: 'cancel'): void
+  (e: 'update:sky-enabled', value: boolean): void
+  (e: 'sky-retry'): void
 }>()
 
 const clock = (t: number) => new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hour12: false })

@@ -84,5 +84,8 @@ content is copied or summarised inside the project.
 | `plans/2026-12-03__shadow-planner/checks/sun-glow.mjs` | Browser check of the 3D sun's glow (2026-12-04). | after Robert accepts the new sun |
 | `plans/2026-12-03__shadow-planner/screenshots/sun-glow-*.png` | Pictures of that check (`sun-glow-far1` and `sun-glow-dawn1` show the sun). | after Robert accepts the new sun |
 | `plans/2026-12-03__shadow-planner/browser/tmp/f*.bmp` | Copies of those pictures, made to find the sun in them. Git ignores them. | after Robert accepts the new sun |
+| `plans/2026-12-03__shadow-planner/checks/phase5-sky.mjs` | Browser check of Task 25 (the Sky line). | after Phase 5 is accepted |
+| `plans/2026-12-03__shadow-planner/screenshots/phase-5-sky-*.png` | Pictures of that check (off, on, offline; desktop and phone, light and dark). | after Phase 5 is accepted |
+| `plans/2026-12-03__shadow-planner/logs/phase5-sky-*.log` (four of them have spaces in the name, from a broken loop) | Console output of that check. Git ignores it. | after Phase 5 is accepted |
 
 Deleted on Robert's word, 2026-12-04: `public/cards/shadow.webp` and `public/cards/shadow-plate.webp` (and the old desert painter in `scripts/build-card-art.mjs`).

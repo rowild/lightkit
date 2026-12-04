@@ -37,6 +37,11 @@
             @open-3d="onOpen3d"
             @retry="terrain.retry"
             @cancel="onCancelLoad"
+            :sky-status="sky.status.value"
+            :sky-text="skyLine"
+            :sky-source="sky.reading.value?.source ?? null"
+            @update:sky-enabled="(on: boolean) => { sky.enabled.value = on }"
+            @sky-retry="sky.retry"
           />
         </ClientOnly>
       </div>
@@ -51,7 +56,7 @@
           :isDark="isDark"
           :apiKey="null"
           :weather="false"
-          :extra-attribution="terrain.attribution.value"
+          :extra-attribution="mapAttribution"
           @update:location="setLocation"
           @ready="onMapReady"
         />
@@ -125,6 +130,8 @@ import { useSun } from '../composables/useSun'
 import { useNow } from '../composables/useNow'
 import { usePersistedRef } from '../composables/usePersistedRef'
 import { useLaunchSite } from '../composables/useLaunchSite'
+import { useShadowSky } from '../composables/useShadowSky'
+import { skyText } from '../utils/shadow/sky'
 import { useFollowedDate } from '../composables/useFollowedDate'
 import { HEIGHT_DEFAULT_M } from '../utils/shadow/constants'
 import { MAX_TILE_LAT } from '../utils/shadow/tiles'
@@ -219,6 +226,14 @@ const terrain = useShadowTerrain({
   dragging,
   stage: stageOpen
 })
+// The Sky line: off until asked for, then one request per spot (spec 13).
+const sky = useShadowSky({ lat, lng, instant })
+const skyLine = computed(() => (sky.reading.value ? skyText(sky.reading.value) : ''))
+const mapAttribution = computed(() => [
+  ...terrain.attribution.value,
+  ...(sky.enabled.value ? ['Cloud forecast: Open-Meteo (CC BY 4.0)'] : [])
+])
+
 const closeStage = () => {
   stageOpen.value = false
   stageApproved.value = false
