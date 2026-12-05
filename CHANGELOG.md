@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.0.32] - 2026-12-05
+
 ### Changed
 
 - **A finer sun line in the Shadow Check.** The line that points to the sun
