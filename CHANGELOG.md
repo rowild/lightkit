@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **A finer sun line in the Shadow Check.** The line that points to the sun
+  is thinner (2 px) and fades in: see-through at the sun end, full colour at
+  your spot, like light coming in. The 3D view's sun line fades the same way.
+
 ## [0.0.31] - 2026-12-05
 
 ### Changed

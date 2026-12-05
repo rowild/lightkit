@@ -29,7 +29,6 @@ export interface ShadowMapLayers {
   dispose(): void
 }
 
-const SUN = '#f5b942'
 const SUN_SOFT = 'rgba(245, 185, 66, 0.6)'
 const SHADOW = 'rgba(11, 20, 32, 0.85)'
 /** A light edge under the dark arrow, so it reads on a dark photo map too. */
@@ -40,6 +39,41 @@ const GUIDE_SHARE = 0.35
 const HEAD_SHARE = 0.25
 const HEAD_VIEW_SHARE = 0.04
 const HEAD_ANGLE_DEG = 25
+
+/** The sun line's width in CSS pixels (was 3 px, Robert asked for thinner, 2026-12-05). */
+export const SUN_STREAK_WIDTH = 2
+/**
+ * The sun line fades in like light coming in: see-through at the sun end (0),
+ * full colour at the spot (1). Eased, so the faint part is long and soft.
+ */
+export const SUN_STREAK_STOPS: readonly (readonly [number, string])[] = [
+  [0, 'rgba(245, 185, 66, 0)'],
+  [0.35, 'rgba(245, 185, 66, 0.15)'],
+  [0.7, 'rgba(245, 185, 66, 0.55)'],
+  [1, 'rgba(245, 185, 66, 1)']
+]
+
+/**
+ * OpenLayers strokes in one colour only, so the sun line draws itself: a
+ * canvas gradient from the sun end to the spot. `coordinates` are canvas
+ * pixels (device pixels), so the width is scaled by the pixel ratio.
+ */
+const drawSunStreak = (coordinates: unknown, state: { context: CanvasRenderingContext2D; pixelRatio: number }) => {
+  const [spot, sunEnd] = coordinates as number[][]
+  if (!spot || !sunEnd) return
+  const ctx = state.context
+  const gradient = ctx.createLinearGradient(sunEnd[0]!, sunEnd[1]!, spot[0]!, spot[1]!)
+  for (const [offset, colour] of SUN_STREAK_STOPS) gradient.addColorStop(offset, colour)
+  ctx.save()
+  ctx.strokeStyle = gradient
+  ctx.lineWidth = SUN_STREAK_WIDTH * state.pixelRatio
+  ctx.lineCap = 'round'
+  ctx.beginPath()
+  ctx.moveTo(sunEnd[0]!, sunEnd[1]!)
+  ctx.lineTo(spot[0]!, spot[1]!)
+  ctx.stroke()
+  ctx.restore()
+}
 
 export const createShadowMapLayers = async (map: any): Promise<ShadowMapLayers> => {
   const [
@@ -67,7 +101,7 @@ export const createShadowMapLayers = async (map: any): Promise<ShadowMapLayers> 
   ])
 
   const styles = {
-    sun: new Style({ stroke: new Stroke({ color: SUN, width: 3, lineCap: 'round' }) }),
+    sun: new Style({ renderer: drawSunStreak as any }),
     sunrise: new Style({ stroke: new Stroke({ color: SUN_SOFT, width: 1.5, lineDash: [6, 6] }) }),
     sunset: new Style({ stroke: new Stroke({ color: SUN_SOFT, width: 1.5, lineDash: [2, 6] }) }),
     shadow: [

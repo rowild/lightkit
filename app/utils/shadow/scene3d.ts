@@ -218,8 +218,12 @@ export const createShadowScene = (options: ShadowSceneOptions): ShadowScene => {
     fog: false
   }))
   sunDisc.scale.setScalar(VIEW.sunGlowKm)
-  const sunLineGeometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0], 3))
-  const sunLine = new THREE.Line(sunLineGeometry, new THREE.LineBasicMaterial({ color: VIEW.sun, transparent: true, opacity: 0.9, depthTest: false }))
+  // Like the 2D map's sun line: full at the spot (vertex 0), see-through at the
+  // sun end (vertex 1). A colour attribute of 4 parts gives three.js an alpha.
+  const sunLineGeometry = new THREE.BufferGeometry()
+    .setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0], 3))
+    .setAttribute('color', new THREE.Float32BufferAttribute([1, 1, 1, 1, 1, 1, 1, 0], 4))
+  const sunLine = new THREE.Line(sunLineGeometry, new THREE.LineBasicMaterial({ color: VIEW.sun, vertexColors: true, transparent: true, opacity: 0.9, depthTest: false }))
   sunLine.renderOrder = 3
   sunGroup.add(sunDisc, sunLine)
   scene.add(sunGroup)
