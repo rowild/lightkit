@@ -1,0 +1,42 @@
+{
+ "bounds": [
+  -180,
+  -85.06,
+  180,
+  85.06
+ ],
+ "minzoom": 0,
+ "maxzoom": 5,
+ "scheme": "xyz",
+ "name": "precipitation-amount",
+ "times": [
+  {
+   "time": "2026-12-05T03:00:00Z",
+   "tiles": {
+    "png": "https://tiles.yr.no/api/precipitation-amount/01a2443f-634b-75f9-bdc7-33071d96c12f/202612050300/tiles/{z}/{x}/{y}.png",
+    "webp": "https://tiles.yr.no/api/precipitation-amount/01a2443f-634b-75f9-bdc7-33071d96c12f/202612050300/tiles/{z}/{x}/{y}.webp"
+   }
+  },
+  {
+   "time": "2026-12-05T04:00:00Z",
+   "tiles": {
+    "png": "https://tiles.yr.no/api/precipitation-amount/01a2443f-634b-75f9-bdc7-33071d96c12f/202612050400/tiles/{z}/{x}/{y}.png",
+    "webp": "https://tiles.yr.no/api/precipitation-amount/01a2443f-634b-75f9-bdc7-33071d96c12f/202612050400/tiles/{z}/{x}/{y}.webp"
+   }
+  },
+  {
+   "time": "2026-12-05T05:00:00Z",
+   "tiles": {
+    "png": "https://tiles.yr.no/api/precipitation-amount/01a2443f-634b-75f9-bdc7-33071d96c12f/202612050500/tiles/{z}/{x}/{y}.png",
+    "webp": "https://tiles.yr.no/api/precipitation-amount/01a2443f-634b-75f9-bdc7-33071d96c12f/202612050500/tiles/{z}/{x}/{y}.webp"
+   }
+  },
+  {
+   "time": "2026-12-05T06:00:00Z",
+   "tiles": {
+    "png": "https://tiles.yr.no/api/precipitation-amount/01a2443f-634b-75f9-bdc7-33071d96c12f/202612050600/tiles/{z}/{x}/{y}.png",
+    "webp": "https://tiles.yr.no/api/precipitation-amount/01a2443f-634b-75f9-bdc7-33071d96c12f/202612050600/tiles/{z}/{x}/{y}.webp"
+   }
+  }
+ ]
+}

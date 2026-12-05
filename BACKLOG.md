@@ -62,11 +62,24 @@ already — noted against each so nobody starts from scratch.
       decided about the Globe (Phase 4, spec section 12). **Phase 5 (weather)
       built on 2026-12-04**: the Sky line and the weather map.
 
-- [ ] **Sharper OpenWeather forecast tiles** (Weather Maps 2.0, layer `CL`,
-      needs the Developer plan, 140 GBP a month). Since 2026-12-04 the map
-      draws its own forecast clouds, rain and snow for the chosen time from the
-      free forecasts (Open-Meteo or OpenWeather); paid tiles would only be
-      sharper. See `plans/2026-12-04__weather-forecast-map.md`.
+- [ ] **Faster Open-Meteo forecast maps: cross-origin isolation.** The map
+      library copies its data into its worker when the page is not
+      cross-origin isolated, so the first tiles of an hour take seconds. The
+      headers `Cross-Origin-Opener-Policy: same-origin` and
+      `Cross-Origin-Embedder-Policy: credentialless` (in `public/_headers`)
+      would let it share memory instead, but every map tile host must then
+      still load (Esri, Carto, OpenWeather, MET Norway, S3). Test before
+      turning on. See `plans/2026-12-05__real-forecast-map-layers.md`.
+
+- [ ] **MET Norway cloud map:** its tiles answered 404 over Central Europe on
+      2026-12-05 (beta service). The app says "has gaps right now". Check
+      again later; nothing to change in the app when it is fixed.
+
+- [ ] **Shadow Check sky view: a console error on a quick close.** Pressing
+      Escape right after the Solar page's sky view opens logs "Failed to
+      execute 'observe' on 'ResizeObserver': parameter 1 is not of type
+      'Element'" (`app/components/sky/SkyView.vue:247`). Found 2026-12-05 by
+      the browser checks; not caused by the forecast maps.
 
 - [ ] **Sharper 3D pictures inside Austria: basemap.at Orthofoto.** The 3D
       view uses Sentinel-2 cloudless (10 m per pixel, summer 2017). basemap.at

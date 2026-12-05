@@ -11,10 +11,12 @@
  * together, and a half-written set is a state nobody wants to reason about.
  */
 export const WEATHER_LAYERS = [
-  { id: 'clouds_new', label: 'Clouds' },
-  { id: 'precipitation_new', label: 'Rain' },
   { id: 'wind', label: 'Wind' },
-  { id: 'sky', label: 'Clouds, rain and snow (forecast)' },
+  { id: 'fc-clouds', label: 'Clouds (forecast)' },
+  { id: 'fc-rain', label: 'Rain (forecast)' },
+  { id: 'fc-snow', label: 'Snow (forecast)' },
+  { id: 'clouds_new', label: 'Clouds now' },
+  { id: 'precipitation_new', label: 'Rain now' },
   { id: 'pressure_new', label: 'Pressure' },
   { id: 'temp_new', label: 'Temperature' }
 ] as const
@@ -30,8 +32,10 @@ const DEFAULTS: WeatherOpacity = {
   clouds_new: 65,
   precipitation_new: 65,
   wind: 65,
-  // The drawn clouds carry their own soft alpha; full strength looks right.
-  sky: 90,
+  // The forecast maps paint only where there is weather (see-through elsewhere).
+  'fc-clouds': 80,
+  'fc-rain': 85,
+  'fc-snow': 85,
   // Both of these paint the whole tile edge to edge rather than only where
   // there is weather, so at 65% they bury the ground entirely.
   pressure_new: 45,

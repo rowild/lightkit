@@ -30,6 +30,10 @@ export default defineNuxtConfig({
       tailwindcss()
     ],
     optimizeDeps: {
+      // Open-Meteo's map layer starts its worker with
+      // `new URL('worker.js', import.meta.url)`. Pre-bundled, import.meta.url
+      // points into Vite's cache, where that file is not.
+      exclude: ['@openmeteo/weather-map-layer'],
       include: [
         '@lucide/vue',
         '@vue/devtools-core',

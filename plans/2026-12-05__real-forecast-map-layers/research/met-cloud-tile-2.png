@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Error</title>
+</head>
+<body>
+<pre>Cannot GET /api/cloud-area-fraction/01a2444c-dd86-7f82-9a9e-479277d4cf25/202612050800/tiles/2/2/1.png</pre>
+</body>
+</html>

@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+## [0.0.31] - 2026-12-05
+
+### Changed
+
+- **Real forecast maps for clouds, rain and snow.** The app's own drawn
+  clouds, rain and snow are gone: they knew only 64 points per view and,
+  zoomed out, painted rain over whole continents. In their place the weather
+  menu has three forecast maps, Clouds, Rain and Snow, each for the chosen
+  time and with a colour key. They come from Open-Meteo (ECMWF, 15 days
+  ahead) or MET Norway (about 2 days, no snow), both free and without a key;
+  a switch under the weather button picks one. Rain lighter than 0.2 mm/h is
+  not drawn, so only real rain shows.
+- The OpenWeather maps in the menu are now called "Clouds now" and "Rain
+  now", after a thin line, because they show now and not the chosen time.
+- LightKit is now licensed under the GPL-2.0, the licence of Open-Meteo's
+  map library.
+
 ## [0.0.30] - 2026-12-04
 
 ### Added

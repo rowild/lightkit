@@ -224,22 +224,30 @@
               aria-label="Weather overlay"
               class="absolute top-0 left-full ml-1 flex items-stretch h-7 lg:h-8 gap-0.5 p-0.5 rounded-xl bg-white/92 dark:bg-bg-dark/90 backdrop-blur-md border border-brand-petrol-800/15 dark:border-brand-green-800/30 shadow-lg"
             >
-              <button
-                v-for="layer in availableWeatherLayers"
-                :key="layer.name"
-                type="button"
-                role="radio"
-                :aria-checked="activeWeatherId === layer.id"
-                :aria-label="layer.name"
-                v-tooltip="layer.hint"
-                @click="selectWeatherLayer(layer.id)"
-                class="grid place-items-center w-6 lg:w-7 h-full rounded-lg transition-colors cursor-pointer"
-                :class="activeWeatherId === layer.id
-                  ? 'bg-brand-petrol-800 text-white dark:bg-brand-glow dark:text-brand-petrol-950'
-                  : 'hover:text-ink'"
-              >
-                <component :is="layer.icon" class="w-3 h-3 lg:w-3.5 lg:h-3.5" :stroke-width="2.25" />
-              </button>
+              <template v-for="layer in availableWeatherLayers" :key="layer.name">
+                <!-- The OpenWeather maps show now, not the chosen time: a thin
+                     line keeps them apart from the forecast entries. -->
+                <span
+                  v-if="layer.id === 'clouds_new'"
+                  class="self-center w-px h-3/5 mx-0.5 bg-brand-petrol-800/25 dark:bg-brand-green-800/50"
+                  aria-hidden="true"
+                ></span>
+                <button
+                  type="button"
+                  role="radio"
+                  :aria-checked="activeWeatherId === layer.id"
+                  :aria-label="layer.name"
+                  :disabled="layerDisabled(layer.id)"
+                  v-tooltip="layerDisabled(layer.id) ? `${FORECAST_MAP_SOURCE_NAMES[forecastMapSource]} has no snow map: switch to Open-Meteo` : layer.hint"
+                  @click="selectWeatherLayer(layer.id)"
+                  class="grid place-items-center w-6 lg:w-7 h-full rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-35"
+                  :class="activeWeatherId === layer.id
+                    ? 'bg-brand-petrol-800 text-white dark:bg-brand-glow dark:text-brand-petrol-950'
+                    : 'hover:text-ink'"
+                >
+                  <component :is="layer.icon" class="w-3 h-3 lg:w-3.5 lg:h-3.5" :stroke-width="2.25" />
+                </button>
+              </template>
             </div>
           </Transition>
         </div>
@@ -263,8 +271,7 @@
           />
         </button>
 
-        <!-- Where the forecast of the drawn layers comes from. Only while a
-             forecast layer (Wind, or Clouds, rain and snow) is on: the
+        <!-- Where the wind forecast comes from. Only while Wind is on: the
              OpenWeather now-tiles have one source anyway. -->
         <div
           v-if="forecastLayerOn"
@@ -287,6 +294,46 @@
               ? 'bg-brand-petrol-800 !text-white dark:bg-brand-glow dark:!text-brand-petrol-950'
               : 'hover:text-ink'"
           ><span>{{ WEATHER_SOURCE_NAMES[src] }}</span></button>
+        </div>
+
+        <!-- The forecast maps (Clouds, Rain, Snow): where the map comes from,
+             and what its colours mean. -->
+        <div
+          v-if="forecastMapLayer"
+          role="radiogroup"
+          aria-label="Forecast map source"
+          class="flex items-stretch h-7 lg:h-8 gap-0.5 p-0.5 rounded-xl bg-white/92 dark:bg-bg-dark/90 backdrop-blur-md border border-brand-petrol-800/15 dark:border-brand-green-800/30 shadow-lg"
+          data-map-source
+        >
+          <button
+            v-for="src in FORECAST_MAP_SOURCES"
+            :key="src"
+            type="button"
+            role="radio"
+            :aria-checked="mapSource === src"
+            :disabled="!sourceHasLayer(src, forecastMapLayer)"
+            v-tooltip="!sourceHasLayer(src, forecastMapLayer) ? `${FORECAST_MAP_SOURCE_NAMES[src]} has no snow map` : `Forecast map from ${FORECAST_MAP_SOURCE_NAMES[src]}`"
+            @click="forecastMapSource = src"
+            class="source-pill flex items-center justify-center px-2 rounded-lg t-label-xs text-[9px] lg:text-[11px] transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-45"
+            :class="mapSource === src
+              ? 'bg-brand-petrol-800 !text-white dark:bg-brand-glow dark:!text-brand-petrol-950'
+              : 'hover:text-ink'"
+          ><span>{{ FORECAST_MAP_SOURCE_NAMES[src] }}</span></button>
+        </div>
+        <div
+          v-if="forecastMapLayer && mapKey"
+          class="flex items-end gap-1.5 px-2 py-1 rounded-xl bg-white/92 dark:bg-bg-dark/90 backdrop-blur-md border border-brand-petrol-800/15 dark:border-brand-green-800/30 shadow-lg"
+          data-map-key
+          :aria-label="`Colour key, ${mapKey.unit}`"
+        >
+          <div v-for="stop in mapKey.stops" :key="stop.label" class="flex flex-col items-center gap-0.5">
+            <span
+              class="block w-4 lg:w-5 h-2 rounded-sm border border-black/15 bg-brand-petrol-800/60"
+              :style="{ backgroundImage: `linear-gradient(${stop.colour}, ${stop.colour})` }"
+            ></span>
+            <span class="font-mono tabular-nums text-[8px] lg:text-[9px] leading-none text-ink-faint">{{ stop.label }}</span>
+          </div>
+          <span class="font-mono text-[8px] lg:text-[9px] leading-none text-ink-faint pb-px">{{ mapKey.unit }}</span>
         </div>
       </div>
 
@@ -399,13 +446,18 @@
 <script setup lang="ts">
 import { availableBasemaps, basemapUrl, resolveBasemap } from '../data/basemaps'
 import { useCartoKey } from '../composables/useCartoKey'
-import { ref, computed, onMounted, watch, onUnmounted } from 'vue'
-import { Search, Navigation, X, Download, Plus, Minus, Cloud, CloudOff, CloudRain, CloudSunRain, Wind, Gauge, Thermometer, Info, Waves, ArrowUp } from '@lucide/vue'
+import { ref, shallowRef, computed, onMounted, watch, onUnmounted } from 'vue'
+import { Search, Navigation, X, Download, Plus, Minus, Cloud, CloudOff, CloudRain, CloudRainWind, Cloudy, Snowflake, Wind, Gauge, Thermometer, Info, Waves, ArrowUp } from '@lucide/vue'
 import { usePersistedRef, readPersisted } from '../composables/usePersistedRef'
 import { useWeatherOverlay, type WeatherLayerId } from '../composables/useWeatherOverlay'
 import { useWeatherField } from '../composables/useWeatherField'
 import { WEATHER_SOURCES, WEATHER_SOURCE_NAMES, type WeatherSource } from '../utils/weatherForecast'
-import { createSkyRenderer } from '../utils/skyLayer'
+import { useForecastMap } from '../composables/useForecastMap'
+import {
+  FORECAST_MAP_SOURCES, FORECAST_MAP_SOURCE_NAMES, KEY_VALUES, MET_RAIN_KEY, RAIN_MIN_MM_H, RAIN_RULE, hideBelow, isForecastMapLayer,
+  omVariable, sourceHasLayer, type ForecastMapLayer, type ForecastMapSource
+} from '../utils/forecastMap'
+import { createMetNorwayTileSource } from '../utils/metNorwayTiles'
 import { createParticleField, sampleWind } from '../utils/windParticles'
 import { createOpenWeatherTileSource } from '../utils/openWeatherMapTiles'
 import InfoModal from './InfoModal.vue'
@@ -472,8 +524,8 @@ let windSource: any = null
 let particleLayer: any = null
 let particleField: ReturnType<typeof createParticleField> | null = null
 let particleFrame: number | null = null
-let skyRenderer: ReturnType<typeof createSkyRenderer> | null = null
-let skyFrame: number | null = null
+/** The forecast map layer being replaced: removed once the new one has drawn. */
+let outgoingLayer: any = null
 let ol: {
   Map: any; View: any; TileLayer: any; VectorLayer: any; VectorSource: any
   XYZ: any; ImageTileSource: any; Feature: any; Point: any; Style: any; Icon: any
@@ -520,16 +572,21 @@ const currentMapStyleId = ref(mapStyles.value[0]!.id)
 const weatherLayerOptions = [
   { id: null, name: 'Off', icon: CloudOff, hint: 'No weather over the map', needsKey: false },
   { id: 'wind', name: 'Wind', icon: Wind, hint: 'Wind at the chosen time: which way it blows, and how hard', needsKey: false },
-  // Drawn by the app from a forecast, for the chosen time (utils/skyLayer.ts).
-  { id: 'sky', name: 'Clouds, rain and snow', icon: CloudSunRain, hint: 'Clouds, rain and snow at the chosen time (forecast)', needsKey: false },
-  { id: 'clouds_new', name: 'Clouds', icon: Cloud, hint: 'Clouds now (OpenWeather map)', needsKey: true },
-  { id: 'precipitation_new', name: 'Rain', icon: CloudRain, hint: 'Rain and snow now (OpenWeather map)', needsKey: true },
+  // Real forecast maps for the chosen time (utils/forecastMap.ts), from
+  // Open-Meteo or MET Norway. They replaced the app's own drawn clouds, rain
+  // and snow (2026-12-05): 64 points per view could not say where it rains.
+  { id: 'fc-clouds', name: 'Clouds (forecast)', icon: Cloudy, hint: 'Clouds at the chosen time (forecast map)', needsKey: false },
+  { id: 'fc-rain', name: 'Rain (forecast)', icon: CloudRainWind, hint: 'Rain at the chosen time (forecast map)', needsKey: false },
+  { id: 'fc-snow', name: 'Snow (forecast)', icon: Snowflake, hint: 'Snow at the chosen time (forecast map)', needsKey: false },
+  // OpenWeather's own tiles: now only, with a key.
+  { id: 'clouds_new', name: 'Clouds now', icon: Cloud, hint: 'Clouds now (OpenWeather map)', needsKey: true },
+  { id: 'precipitation_new', name: 'Rain now', icon: CloudRain, hint: 'Rain and snow now (OpenWeather map)', needsKey: true },
   { id: 'pressure_new', name: 'Pressure', icon: Gauge, hint: 'Air pressure now, to see a front coming (OpenWeather map)', needsKey: true },
   { id: 'temp_new', name: 'Temperature', icon: Thermometer, hint: 'Temperature now (OpenWeather map)', needsKey: true }
 ] as const
 
-/** The layers drawn from a forecast for the chosen time. */
-const FORECAST_LAYERS = new Set<string>(['wind', 'sky'])
+/** The layers drawn from the app's own point forecast (Open-Meteo or OpenWeather). */
+const FORECAST_LAYERS = new Set<string>(['wind'])
 
 /**
  * Wind comes from Open-Meteo and needs no key, so it is offered even when the
@@ -609,6 +666,53 @@ const activeWeatherLayer = computed(() =>
 const forecastLayerOn = computed(() => !!activeWeatherId.value && FORECAST_LAYERS.has(activeWeatherId.value))
 
 /**
+ * The forecast maps (Clouds, Rain, Snow). Their own source choice, kept apart
+ * from the wind's: the wind reads a point forecast (Open-Meteo or OpenWeather),
+ * these read map files (Open-Meteo or MET Norway). One choice for both pages.
+ */
+const forecastMapLayer = computed<ForecastMapLayer | null>(() =>
+  isForecastMapLayer(activeWeatherId.value) ? activeWeatherId.value : null
+)
+const storedMapSource = usePersistedRef<string>('forecast-map-source', 'open-meteo')
+const forecastMapSource = computed<ForecastMapSource>({
+  get: () => (storedMapSource.value === 'met-norway' ? 'met-norway' : 'open-meteo'),
+  set: (v) => { storedMapSource.value = v }
+})
+const forecastMap = useForecastMap({ layer: forecastMapLayer, source: forecastMapSource, time: fieldTime })
+const mapSource = forecastMap.effectiveSource
+
+/** A layer the chosen map source does not have (MET Norway: snow) is greyed in the menu. */
+const layerDisabled = (id: string | null) =>
+  isForecastMapLayer(id) && !sourceHasLayer(forecastMapSource.value, id) && forecastMapLayer.value !== null
+
+/** Tiles of the drawn forecast map that failed, and whether any one arrived. */
+const mapTileErrors = ref(0)
+const mapTileLoaded = ref(false)
+
+const FORECAST_MAP_ATTRIBUTION: Record<ForecastMapSource, string> = {
+  'open-meteo': 'Weather forecast map © Open-Meteo (CC BY 4.0), ECMWF IFS',
+  'met-norway': 'Weather forecast map © MET Norway (CC BY 4.0)'
+}
+
+/**
+ * The colour key of the drawn forecast map: a few values and their colours,
+ * taken from the same colour scale the map is painted with.
+ */
+const omColourAt = shallowRef<((layer: ForecastMapLayer, value: number) => string) | null>(null)
+const mapKey = computed(() => {
+  const layer = forecastMapLayer.value
+  if (!layer) return null
+  const { values, unit } = KEY_VALUES[layer]
+  if (mapSource.value === 'met-norway') {
+    if (layer === 'fc-rain') return { unit: 'mm/h', stops: MET_RAIN_KEY.map(k => ({ label: k.value, colour: k.colour })) }
+    return { unit, stops: values.map(v => ({ label: String(v), colour: `rgba(255,255,255,${(v / 100) * 0.9})` })) }
+  }
+  const at = omColourAt.value
+  if (!at) return null
+  return { unit, stops: values.map(v => ({ label: String(v), colour: at(layer, v) })) }
+})
+
+/**
  * The map's own note. A now-only layer (OpenWeather tiles) while the chosen
  * time is more than 90 minutes away from now; a forecast that does not reach
  * the chosen time.
@@ -616,6 +720,20 @@ const forecastLayerOn = computed(() => !!activeWeatherId.value && FORECAST_LAYER
 const mapNote = computed(() => {
   const id = drawnWeatherId.value
   if (!id) return null
+  if (isForecastMapLayer(id)) {
+    if (forecastMap.note.value) return forecastMap.note.value
+    // Tiles fail: the service has no map, or only part of one, for this now
+    // (MET Norway's cloud tiles: 404 over Central Europe on 2026-12-05).
+    if (mapTileErrors.value >= 2) {
+      const name = FORECAST_MAP_SOURCE_NAMES[mapSource.value]
+      const what = id === 'fc-clouds' ? 'cloud' : id === 'fc-rain' ? 'rain' : 'snow'
+      return mapTileLoaded.value ? `${name}'s ${what} map has gaps right now` : `${name} has no ${what} map right now`
+    }
+    // The first Open-Meteo tiles of an hour can take several seconds (the
+    // file reader starts, the data comes in blocks): say so, never a bare map.
+    if (forecastMap.status.value === 'loading' || (forecastMap.spec.value && !mapTileLoaded.value)) return 'Loading forecast map…'
+    return null
+  }
   if (FORECAST_LAYERS.has(id)) {
     // Nothing to draw and the reason is the request: say so, never a bare map.
     if (!field.points.value.length && field.status.value === 'error') return 'No forecast (no connection)'
@@ -766,10 +884,8 @@ const removeParticleLayer = () => {
 const onVisibilityChange = () => {
   if (document.hidden) {
     stopParticleLoop()
-    stopSkyLoop()
   } else {
     syncParticles()
-    if (skyRenderer) startSkyLoop()
   }
 }
 
@@ -821,12 +937,13 @@ const applyWeatherLayer = () => {
 
   if (weatherLayer) {
     map.removeLayer(weatherLayer)
+    weatherLayer.dispose?.()
     weatherLayer = null
     windSource = null
   }
+  dropOutgoingLayer()
   removeParticleLayer()
-  stopSkyLoop()
-  skyRenderer = null
+  drawnMapKey = null
 
   const id = activeWeatherId.value
   if (!id) return
@@ -853,26 +970,8 @@ const applyWeatherLayer = () => {
     return
   }
 
-  if (id === 'sky') {
-    skyRenderer = createSkyRenderer({
-      getSky: () => field.skyGrid.value,
-      getWind: () => windGrid.value,
-      unproject: (x, y, frameState) => {
-        const coord = ol!.applyTransform(frameState.pixelToCoordinateTransform, [x, y])
-        const lonLat = ol!.toLonLat([coord[0]!, coord[1]!])
-        return [lonLat[0]!, lonLat[1]!]
-      },
-      reducedMotion: () => prefersReducedMotion()
-    })
-    const renderer = skyRenderer
-    weatherLayer = new ol.Layer({
-      zIndex: 5,
-      opacity: layerOpacity(id),
-      render: (frameState: any) => renderer.render(frameState)
-    })
-    map.addLayer(weatherLayer)
-    startSkyLoop()
-    refreshWindField()
+  if (isForecastMapLayer(id)) {
+    void showForecastMap()
     return
   }
 
@@ -899,34 +998,121 @@ const applyWeatherLayer = () => {
 
 const layerOpacity = (id: string) => (opacity.value[id as WeatherLayerId] ?? 65) / 100
 
-const prefersReducedMotion = () =>
-  typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+/**
+ * Open-Meteo's map layer, loaded the first time a forecast map is shown (it
+ * brings a worker and a WebAssembly file reader). The OpenLayers adapter wants
+ * the OL namespace; it checks for the DataTile and VectorTile sources.
+ */
+let omLib: {
+  adapter: { createRasterSource: (url: string, opts?: Record<string, unknown>) => any }
+  updateCurrentBounds: (b: [number, number, number, number]) => void
+  WebGLTileLayer: any
+} | null = null
+let omLibLoading: Promise<typeof omLib> | null = null
+
+const loadOmLib = () => {
+  if (omLib) return Promise.resolve(omLib)
+  omLibLoading ??= (async () => {
+    const [lib, { default: DataTile }, { default: VectorTile }, { default: MVT }, { default: WebGLTileLayer }] = await Promise.all([
+      import('@openmeteo/weather-map-layer'),
+      import('ol/source/DataTile'), import('ol/source/VectorTile'), import('ol/format/MVT'),
+      import('ol/layer/WebGLTile')
+    ])
+    const adapter = lib.addOpenLayersProtocolSupport({ source: { DataTile, VectorTile }, format: { MVT } } as any)
+    // Rain under RAIN_MIN_MM_H is not drawn, and our rain rule goes first
+    // (the first rule claiming a name wins). Both: see forecastMap.ts.
+    const scales = lib.defaultOmProtocolSettings.colorScales as Record<string, any>
+    const settings = {
+      ...lib.defaultOmProtocolSettings,
+      colorScales: { ...scales, rain: hideBelow(scales.rain ?? scales.precipitation, RAIN_MIN_MM_H) },
+      fileReaderConfig: {
+        ...lib.defaultOmProtocolSettings.fileReaderConfig,
+        derivationRules: [RAIN_RULE, ...lib.defaultDerivationRules]
+      }
+    }
+    adapter.addProtocol('om', lib.omProtocol, settings as any)
+    omColourAt.value = (layer, value) => {
+      const [r, g, b, a] = lib.getColor(lib.getColorScale(omVariable(layer), false, settings.colorScales), value)
+      return `rgba(${r},${g},${b},${a > 1 ? a / 255 : a})`
+    }
+    omLib = { adapter: adapter as any, updateCurrentBounds: lib.updateCurrentBounds, WebGLTileLayer }
+    return omLib
+  })()
+  return omLibLoading
+}
+
+/** Tell the Open-Meteo layer which part of the world is on screen: it reads only that. */
+const updateOmBounds = () => {
+  if (!map || !ol || !omLib) return
+  const [w, s, e, n] = ol.transformExtent(map.getView().calculateExtent(map.getSize()), 'EPSG:3857', 'EPSG:4326')
+  omLib.updateCurrentBounds([Math.max(w, -180), s, Math.min(e, 180), n])
+}
+
+/** What is drawn now, so the same hour is not built twice. */
+let drawnMapKey: string | null = null
+
+const dropOutgoingLayer = () => {
+  if (!outgoingLayer || !map) return
+  map.removeLayer(outgoingLayer)
+  outgoingLayer.dispose?.()
+  outgoingLayer = null
+}
 
 /**
- * The clouds drift and the rain falls, so the sky layer asks for frames like
- * the wind's moving lines do. It stops when the layer is off, the tab is
- * hidden, or the reader asked the system for less motion (one still picture).
+ * Draw the forecast map for the chosen layer, source and hour. A new hour
+ * builds a new layer; the old one stays until the new one has drawn, so the
+ * map does not flash empty while the needle moves.
  */
-const stopSkyLoop = () => {
-  if (skyFrame !== null) cancelAnimationFrame(skyFrame)
-  skyFrame = null
-}
-const startSkyLoop = () => {
-  if (skyFrame !== null || !map) return
-  const tick = () => {
-    skyFrame = null
-    if (!map || !skyRenderer || document.hidden) return
-    map.render()
-    if (skyRenderer.animating()) skyFrame = requestAnimationFrame(tick)
+const showForecastMap = async () => {
+  if (!map || !ol) return
+  const id = activeWeatherId.value
+  const spec = forecastMap.spec.value
+  if (!isForecastMapLayer(id) || !spec) {
+    if (weatherLayer && isForecastMapLayer(id)) {
+      map.removeLayer(weatherLayer); weatherLayer.dispose?.(); weatherLayer = null
+    }
+    drawnMapKey = null
+    return
   }
-  skyFrame = requestAnimationFrame(tick)
+  const key = spec.kind === 'om' ? spec.url : `${spec.template}|${spec.paint}`
+  if (key === drawnMapKey) return
+  drawnMapKey = key
+
+  let layer: any
+  let source: any
+  if (spec.kind === 'om') {
+    const lib = await loadOmLib()
+    // The choice may have moved on while the library loaded.
+    if (!lib || drawnMapKey !== key || !map) return
+    updateOmBounds()
+    source = lib.adapter.createRasterSource(spec.url)
+    layer = new lib.WebGLTileLayer({ source, opacity: layerOpacity(id), zIndex: 5 })
+  } else {
+    source = createMetNorwayTileSource(ol.ImageTileSource, {
+      template: spec.template,
+      kind: spec.paint,
+      attribution: FORECAST_MAP_ATTRIBUTION['met-norway']
+    })
+    layer = new ol.TileLayer({ source, opacity: layerOpacity(id), zIndex: 5 })
+  }
+  mapTileErrors.value = 0
+  mapTileLoaded.value = false
+  source.on?.('tileloaderror', () => { if (drawnMapKey === key) mapTileErrors.value++ })
+  source.on?.('tileloadend', () => { if (drawnMapKey === key) mapTileLoaded.value = true })
+
+  dropOutgoingLayer()
+  outgoingLayer = weatherLayer
+  weatherLayer = layer
+  map.addLayer(layer)
+  if (outgoingLayer) map.once('rendercomplete', dropOutgoingLayer)
 }
 
-// A new forecast or a new time: draw the sky again (once, if it does not move).
-watch(() => field.skyGrid.value, () => {
-  if (!skyRenderer || !map) return
-  map.render()
-  startSkyLoop()
+// A new hour, layer or source: draw that map. Only once the needle rests:
+// every hour is its own file, and a drag across the day passes many of them.
+let mapSpecTimer: ReturnType<typeof setTimeout> | null = null
+watch(() => forecastMap.spec.value, () => {
+  if (mapSpecTimer) clearTimeout(mapSpecTimer)
+  mapSpecTimer = setTimeout(() => { if (forecastMapLayer.value) void showForecastMap() }, 350)
 })
 
 // A landed fetch is the only thing that changes the arrows.
@@ -1062,7 +1248,8 @@ const attributionLines = computed(() => {
   const basemap = resolveBasemap(currentMapStyleId.value, cartoKey.value)
   const lines = [basemap.attribution]
   const id = drawnWeatherId.value
-  if (id && FORECAST_LAYERS.has(id)) lines.push(FORECAST_ATTRIBUTION[effectiveSource.value])
+  if (isForecastMapLayer(id)) lines.push(FORECAST_MAP_ATTRIBUTION[mapSource.value])
+  else if (id && FORECAST_LAYERS.has(id)) lines.push(FORECAST_ATTRIBUTION[effectiveSource.value])
   else if (id) lines.push(WEATHER_ATTRIBUTION)
   lines.push(...props.extraAttribution)
   return lines
@@ -1374,6 +1561,7 @@ onMounted(async () => {
         rememberView()
         positionWindReadout()
         if (props.weather) scheduleWindRefresh()
+        if (forecastMapLayer.value) updateOmBounds()
       })
 
       document.addEventListener('visibilitychange', onVisibilityChange)
@@ -1558,8 +1746,8 @@ onUnmounted(() => {
     container.removeEventListener('contextmenu', onMapContextMenu)
   }
   removeParticleLayer()
-  stopSkyLoop()
-  skyRenderer = null
+  dropOutgoingLayer()
+  if (mapSpecTimer) clearTimeout(mapSpecTimer)
   if (clockTimer) clearInterval(clockTimer)
   if (import.meta.client) document.removeEventListener('visibilitychange', onVisibilityChange)
   resizeObserver?.disconnect()

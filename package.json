@@ -2,7 +2,8 @@
   "name": "lightkit",
   "type": "module",
   "private": true,
-  "version": "0.0.30",
+  "version": "0.0.31",
+  "license": "GPL-2.0-only",
   "engines": {
     "node": "^24.11.0"
   },
@@ -17,6 +18,7 @@
   },
   "dependencies": {
     "@lucide/vue": "^1.17.0",
+    "@openmeteo/weather-map-layer": "0.3.3",
     "@tailwindcss/vite": "^4.3.0",
     "gsap": "^3.15.0",
     "nuxt": "^4.4.7",

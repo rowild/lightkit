@@ -15,7 +15,7 @@ The toolkit helps identify golden- and blue-hour windows for a selected place an
 - The day schedule, the map and the light windows on one phone screen, without scrolling
 - Wind arrows across the visible map, with an optional animated flow, from Open-Meteo — no API key needed
 - Weather overlays for cloud, rain, pressure and temperature, each with its own strength setting
-- A forecast weather map for the chosen time: drawn clouds, falling rain and snow, and wind, from Open-Meteo (no key) or OpenWeather (your key), on both tools
+- Forecast weather maps for the chosen time: clouds, rain and snow from Open-Meteo (15 days) or MET Norway (2 days), no key, and wind from Open-Meteo or OpenWeather (your key), on both tools
 - Current conditions and five-day forecast data from OpenWeatherMap
 - Wind, gust, cloud cover, precipitation, humidity, six-hour pressure trend,
   visibility, fog risk, air quality, source time and flyability indicators
@@ -90,3 +90,7 @@ npm run test:watch
 ```
 
 Generated Nuxt and Nitro output, dependencies, local environment files, and logs are excluded from version control.
+
+## Licence
+
+GPL-2.0 (see [LICENSE](LICENSE)), the licence of Open-Meteo's map library (`@openmeteo/weather-map-layer`), which the forecast maps use. Weather data: Open-Meteo and MET Norway, both CC BY 4.0.

@@ -1,0 +1,21 @@
+// Rain on, then zoom in, zoom out and pan: does the map stay complete?
+export default async function (page) {
+  await page.goto('http://localhost:4000/solar', { width: 1440, height: 900 })
+  await page.eval(`localStorage.setItem('dpt:weather-layer', '"fc-rain"'); localStorage.setItem('dpt:forecast-map-source', '"open-meteo"'); localStorage.setItem('dpt:map-view', JSON.stringify({ lon: 0, lat: 52, zoom: 4 })); true`)
+  await page.goto('http://localhost:4000/solar', { width: 1440, height: 900 })
+  await page.waitFor(`!!document.querySelector('[data-map-source]')`, 30000)
+  await page.wait(1500)
+  await page.key('Escape')
+  await page.wait(9000)
+  await page.shot('move-1-start')
+  await page.click(106, 279); await page.wait(400); await page.click(106, 279)
+  await page.wait(9000)
+  await page.shot('move-2-zoomed-in')
+  await page.click(106, 325); await page.wait(400); await page.click(106, 325); await page.wait(400); await page.click(106, 325)
+  await page.wait(9000)
+  await page.shot('move-3-zoomed-out')
+  await page.drag(600, 600, 350, 450)
+  await page.wait(9000)
+  await page.shot('move-4-panned')
+  page.log('errors', page.errors.filter(e => !/ResizeObserver/.test(e)))
+}

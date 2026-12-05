@@ -173,36 +173,56 @@ The search field's requests live in `app/composables/usePlaceSearch.ts`, shared
 with the sky view's search since 2026-10-10, so the two cannot drift apart. The
 map keeps its own markup and only aliases the composable's names.
 
-## Weather forecast map (both tools, 2026-12-04)
+## Weather forecast map (both tools, 2026-12-04, maps since 2026-12-05)
 
-The map's weather follows the **chosen time**, not only now. No free service
-sends forecast map pictures (OpenWeather Weather Maps 2.0 is the Developer
-plan, 140 GBP a month; Open-Meteo has no tiles for OpenLayers), so the app
-asks for a forecast at a grid of points and draws it itself.
+The map's weather follows the **chosen time**, not only now.
 
-*   **Data:** `app/utils/weatherForecast.ts` (pure, `test/weather-forecast.spec.ts`).
-    Open-Meteo: one request, 8 × 8 points, the chosen UTC day ± 1 day, hourly.
-    OpenWeather: the free 5 day / 3 hour forecast, one request per point,
-    7 × 7 = 49 points (the free plan allows 60 a minute), 6 at a time. Values
-    at the chosen time are mixed between the two steps around it; wind as a
-    vector. Snow water = Open-Meteo snowfall cm × 10 / 7.
-*   **Fetching:** `useWeatherField.ts` replaces `useWindField.ts` (kept,
-    unused). Same rules as before: a new grid only when the view really moved,
-    30 minutes cache, 10 minutes pause after a 429, an old request aborted.
-    Moving the needle inside the fetched days sends nothing.
-*   **Drawing:** `app/utils/skyLayer.ts`. Clouds: a tileable noise texture with
-    its values rank-spread (so "60 % cover" draws 60 % of the ground), fixed to
-    the map in metres, its repeat snapped to powers of two and blended,
-    computed at a third of the screen size. Rain: slanted streaks; snow:
-    swaying flakes; both only under a drawn cloud. The clouds drift with the
-    mean wind. Reduced motion: one still picture.
-*   **Menu:** Off · Wind · **Clouds, rain and snow** (`sky`, drawn) · Clouds ·
-    Rain · Pressure · Temperature (OpenWeather now-tiles, need the key).
-    While Wind or `sky` is on, a **source switch** "Open-Meteo / OpenWeather"
-    sits under the weather button (`dpt:weather-source`, one choice for both
-    pages; OpenWeather is disabled without a key and falls back to Open-Meteo).
-*   Attribution: "Weather forecast © Open-Meteo (CC BY 4.0)" or "Weather
-    forecast © OpenWeatherMap", by source.
+*   **Clouds, rain, snow: real forecast maps** (2026-12-05). The first version
+    drew its own clouds, rain and snow from 8 × 8 forecast points; zoomed out,
+    one point stood for ~2,000 km and rain covered continents. Replaced by:
+    *   **Open-Meteo** (`@openmeteo/weather-map-layer`, pinned 0.3.3, **GPL-2.0**,
+        so LightKit carries a GPL-2.0 `LICENSE`). ECMWF IFS, 15 days, one `.om`
+        file per run and hour on `openmeteo.s3.amazonaws.com/data_spatial/`
+        (the fixed file, not `latest.json?time_step=`: no extra request per
+        tile, no jump to a newer run between tiles). OpenLayers adapter →
+        `DataTile` source in a `WebGLTile` layer. Loaded lazily on first use;
+        excluded from Vite's pre-bundling (its worker is found with
+        `import.meta.url`). Our own `RAIN_RULE` (rain = precipitation − snow
+        water) goes before the library's, whose rain also takes off `showers`
+        and stayed empty with ECMWF. Rain under 0.2 mm/h is see-through
+        (`hideBelow`), both sources. Cold start: several seconds for the first
+        tiles ("Loading forecast map…"); without cross-origin isolation the
+        library copies data to its worker (slower, but works).
+    *   **MET Norway** (`tiles.yr.no`, CC BY 4.0, no key, beta): hourly
+        pictures ~2.5 days ahead, max zoom 5. Rain: a colour picture (black =
+        none, white = no data, the two drizzle colours hidden). Clouds: data
+        (R = cover × 2), drawn white. No snow. On 2026-12-05 its cloud tiles
+        answered 404 over Central Europe: the note says "… has gaps right now"
+        or "… has no cloud map right now".
+    *   Code: `app/utils/forecastMap.ts` (pure, `test/forecast-map.spec.ts`),
+        `app/utils/metNorwayTiles.ts`, `app/composables/useForecastMap.ts`
+        (time lists, 15 min cache; the needle only picks another hour),
+        `LocationPicker.vue` (one build per hour after the needle rests
+        350 ms; the old hour stays until the new one has drawn).
+    *   Menu: Off · Wind · **Clouds · Rain · Snow** (forecast, `fc-*`) · a thin
+        line · Clouds now · Rain now · Pressure · Temperature (OpenWeather
+        now-tiles, need the key). While a forecast map is on: the switch
+        "Open-Meteo | MET Norway" (`dpt:forecast-map-source`, both pages) and a
+        colour key. Snow is grey on MET Norway; a stored Snow + MET draws
+        Open-Meteo.
+    *   The drawn layer (`app/utils/skyLayer.ts`, `test/sky-layer.spec.ts`) is
+        unused, kept until Robert says it can go (CLEANUP).
+*   **Wind:** still drawn by the app from points: `app/utils/weatherForecast.ts`
+    (pure, `test/weather-forecast.spec.ts`) and `useWeatherField.ts` (replaces
+    `useWindField.ts`, kept unused). Open-Meteo: one request, 8 × 8 points, the
+    chosen UTC day ± 1 day. OpenWeather: the free 5 day / 3 hour forecast,
+    7 × 7 = 49 requests, 6 at a time. A new grid only when the view really
+    moved; 30 minutes cache; 10 minutes pause after a 429. While Wind is on,
+    its own switch "Open-Meteo / OpenWeather" (`dpt:weather-source`, also the
+    Shadow Check's Sky line; OpenWeather needs the key).
+*   Attribution by layer and source: "Weather forecast map © Open-Meteo (CC BY
+    4.0), ECMWF IFS", "Weather forecast map © MET Norway (CC BY 4.0)", "Weather
+    forecast © Open-Meteo (CC BY 4.0)" / "© OpenWeatherMap" (wind).
 
 ## Carto key (2026-12-04)
 
@@ -809,14 +829,17 @@ each remembered (`dpt:sky-bow`, `dpt:sky-planet`). Spec:
         (clouds, rain, pressure, temperature) with the shared key
         (`OWM_API_KEY`, Menu → Settings), and the Open-Meteo wind field (no
         key);
-    *   the **forecast map** (see "Weather forecast map" below): drawn
-        clouds, rain and snow, and the wind, for the needle's time;
+    *   the **forecast maps** (see "Weather forecast map" above): clouds,
+        rain and snow from Open-Meteo or MET Norway, and the wind, for the
+        needle's time;
     *   the map's **note**, now drawn by `LocationPicker` itself on both pages:
         "Weather map shows now" for an OpenWeather now-tile layer while the
         chosen time is more than 90 minutes from now; "No forecast for this
         time" or "OpenWeather forecasts 5 days ahead" when a forecast layer
-        has no data for the chosen time.
-    *   The Sky line follows the map's source switch (`weather-source`):
+        has no data for the chosen time; for the forecast maps also "Loading
+        forecast map…", "MET Norway forecasts 2 days ahead", "… has gaps right
+        now" and "No forecast map (no connection)".
+    *   The Sky line follows the wind's source switch (`weather-source`):
         with OpenWeather (and a key) it reads OpenWeather's free 3-hour
         forecast, total cloud only. The source shows as plain text.
     Stored keys: `dpt:shadow-sky` (`true` only) and
