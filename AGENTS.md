@@ -219,7 +219,8 @@ The map's weather follows the **chosen time**, not only now.
         unused. Robert said it can go (2026-12-05): the next fin-patch deletes it.
 *   **Wind:** still drawn by the app from points: `app/utils/weatherForecast.ts`
     (pure, `test/weather-forecast.spec.ts`) and `useWeatherField.ts` (replaces
-    `useWindField.ts`, kept unused). Open-Meteo: one request, 8 × 8 points, the
+    `useWindField.ts`, unused; Robert said it can go, 2026-12-05: the next
+    fin-patch deletes it). Open-Meteo: one request, 8 × 8 points, the
     chosen UTC day ± 1 day. OpenWeather: the free 5 day / 3 hour forecast,
     7 × 7 = 49 requests, 6 at a time. A new grid only when the view really
     moved; 30 minutes cache; 10 minutes pause after a 429. While Wind is on,
@@ -276,7 +277,8 @@ pixels painted, twelve distinct colours, not one arrowhead** — it encodes SPEE
 as a colour wash and carries no direction at all, and at ordinary European wind
 speeds it is very nearly invisible. It is not a wind map, it is a heat map.
 
-The Wind layer now draws an **arrow field from Open-Meteo** (`useWindField.ts`),
+The Wind layer now draws an **arrow field from Open-Meteo** (`useWindField.ts`, since 0.0.30
+`useWeatherField.ts`),
 an 8×8 grid across the visible extent, refetched on `moveend` behind a 450ms
 debounce, with the in-flight request aborted so a fast pan cannot paint a stale
 extent over a new one.

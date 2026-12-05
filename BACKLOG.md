@@ -159,7 +159,7 @@ already — noted against each so nobody starts from scratch.
       becomes commercial, the wind field needs a paid plan. Its quota is also
       charged **per location, not per request** — a fact found the hard way via
       a 429 — so the 8×8 grid, the movement threshold and the ten-minute cache
-      in `useWindField.ts` are load-bearing, not tidiness.
+      in `useWeatherField.ts` are load-bearing, not tidiness.
 
 - [ ] **Some labels are at 10px**, one under the 11px floor AGENTS.md sets for
       Josefin's small x-height, and the basemap buttons are at 9px. Both were
