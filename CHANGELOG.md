@@ -7,6 +7,10 @@
 - **A finer sun line in the Shadow Check.** The line that points to the sun
   is thinner (2 px) and fades in: see-through at the sun end, full colour at
   your spot, like light coming in. The 3D view's sun line fades the same way.
+- **The weather source buttons sit next to the zoom buttons.** The source
+  switch (Open-Meteo, OpenWeather or MET Norway) and the colour key now sit
+  beside the + button (on a phone: under the search box). A small arrow button
+  folds them away, so you see more of the map. The app remembers your choice.
 
 ## [0.0.31] - 2026-12-05
 

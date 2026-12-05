@@ -138,7 +138,7 @@
       <div
         v-if="$slots.overlay || mapNote"
         class="absolute inset-x-0 z-[990] flex flex-col items-center gap-1 pointer-events-none"
-        :style="{ top: `${overlayTop}px` }"
+        :style="{ top: `${noteTop}px` }"
       >
         <!-- The map's own note: a now-only layer at another time, or a forecast
              that does not reach the chosen time. Same pill as the map buttons. -->
@@ -270,71 +270,105 @@
             :stroke-width="2.25"
           />
         </button>
+      </div>
 
-        <!-- Where the wind forecast comes from. Only while Wind is on: the
-             OpenWeather now-tiles have one source anyway. -->
-        <div
-          v-if="forecastLayerOn"
-          role="radiogroup"
-          aria-label="Forecast source"
-          class="flex items-stretch h-7 lg:h-8 gap-0.5 p-0.5 rounded-xl bg-white/92 dark:bg-bg-dark/90 backdrop-blur-md border border-brand-petrol-800/15 dark:border-brand-green-800/30 shadow-lg"
-          data-weather-source
+      <!-- Where the weather comes from, and what its colours mean: next to the
+           zoom buttons, or under the search box on a phone (the box floats over
+           the map's top there). One toggle folds it away, so more of the map
+           shows. Under the weather menu (z 999), which may open over it. -->
+      <div
+        v-if="forecastLayerOn || forecastMapLayer"
+        ref="sourcesEl"
+        class="absolute left-10 lg:left-12 z-[999] flex items-start gap-1.5"
+        :style="{ top: `${baseTop}px` }"
+        data-map-sources
+      >
+        <button
+          type="button"
+          @click="sourcesOpen = !sourcesOpen"
+          :aria-expanded="sourcesOpen"
+          aria-controls="map-sources-panel"
+          :aria-label="sourcesOpen ? 'Hide the weather source and key' : 'Show the weather source and key'"
+          v-tooltip="sourcesOpen ? 'Hide the source and key: see more map' : 'Show where the weather comes from'"
+          class="grid place-items-center w-7 h-7 lg:w-8 lg:h-8 rounded-xl bg-white/92 dark:bg-bg-dark/90 backdrop-blur-md border border-brand-petrol-800/15 dark:border-brand-green-800/30 shadow-lg text-ink-faint hover:text-ink transition-colors cursor-pointer"
+          data-map-sources-toggle
         >
-          <button
-            v-for="src in WEATHER_SOURCES"
-            :key="src"
-            type="button"
-            role="radio"
-            :aria-checked="effectiveSource === src"
-            :disabled="src === 'openweather' && !apiKey"
-            v-tooltip="src === 'openweather' && !apiKey ? 'Needs your OpenWeather key (Settings)' : `Forecast from ${WEATHER_SOURCE_NAMES[src]}`"
-            @click="weatherSource = src"
-            class="source-pill flex items-center justify-center px-2 rounded-lg t-label-xs text-[9px] lg:text-[11px] transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-45"
-            :class="effectiveSource === src
-              ? 'bg-brand-petrol-800 !text-white dark:bg-brand-glow dark:!text-brand-petrol-950'
-              : 'hover:text-ink'"
-          ><span>{{ WEATHER_SOURCE_NAMES[src] }}</span></button>
-        </div>
+          <component :is="sourcesOpen ? ChevronLeft : ChevronRight" class="w-3 h-3 lg:w-[15px] lg:h-[15px]" :stroke-width="2.25" />
+        </button>
 
-        <!-- The forecast maps (Clouds, Rain, Snow): where the map comes from,
-             and what its colours mean. -->
-        <div
-          v-if="forecastMapLayer"
-          role="radiogroup"
-          aria-label="Forecast map source"
-          class="flex items-stretch h-7 lg:h-8 gap-0.5 p-0.5 rounded-xl bg-white/92 dark:bg-bg-dark/90 backdrop-blur-md border border-brand-petrol-800/15 dark:border-brand-green-800/30 shadow-lg"
-          data-map-source
+        <Transition
+          enter-active-class="transition duration-150 ease-out"
+          enter-from-class="opacity-0 -translate-x-1"
+          leave-active-class="transition duration-100 ease-in"
+          leave-to-class="opacity-0 -translate-x-1"
         >
-          <button
-            v-for="src in FORECAST_MAP_SOURCES"
-            :key="src"
-            type="button"
-            role="radio"
-            :aria-checked="mapSource === src"
-            :disabled="!sourceHasLayer(src, forecastMapLayer)"
-            v-tooltip="!sourceHasLayer(src, forecastMapLayer) ? `${FORECAST_MAP_SOURCE_NAMES[src]} has no snow map` : `Forecast map from ${FORECAST_MAP_SOURCE_NAMES[src]}`"
-            @click="forecastMapSource = src"
-            class="source-pill flex items-center justify-center px-2 rounded-lg t-label-xs text-[9px] lg:text-[11px] transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-45"
-            :class="mapSource === src
-              ? 'bg-brand-petrol-800 !text-white dark:bg-brand-glow dark:!text-brand-petrol-950'
-              : 'hover:text-ink'"
-          ><span>{{ FORECAST_MAP_SOURCE_NAMES[src] }}</span></button>
-        </div>
-        <div
-          v-if="forecastMapLayer && mapKey"
-          class="flex items-end gap-1.5 px-2 py-1 rounded-xl bg-white/92 dark:bg-bg-dark/90 backdrop-blur-md border border-brand-petrol-800/15 dark:border-brand-green-800/30 shadow-lg"
-          data-map-key
-          :aria-label="`Colour key, ${mapKey.unit}`"
-        >
-          <div v-for="stop in mapKey.stops" :key="stop.label" class="flex flex-col items-center gap-0.5">
-            <span
-              class="block w-4 lg:w-5 h-2 rounded-sm border border-black/15 bg-brand-petrol-800/60"
-              :style="{ backgroundImage: `linear-gradient(${stop.colour}, ${stop.colour})` }"
-            ></span>
-            <span class="font-mono tabular-nums text-[8px] lg:text-[9px] leading-none text-ink-faint">{{ stop.label }}</span>
+          <div v-show="sourcesOpen" id="map-sources-panel" class="flex flex-col items-start gap-1.5">
+            <!-- Where the wind forecast comes from. Only while Wind is on: the
+                 OpenWeather now-tiles have one source anyway. -->
+            <div
+              v-if="forecastLayerOn"
+              role="radiogroup"
+              aria-label="Forecast source"
+              class="flex items-stretch h-7 lg:h-8 gap-0.5 p-0.5 rounded-xl bg-white/92 dark:bg-bg-dark/90 backdrop-blur-md border border-brand-petrol-800/15 dark:border-brand-green-800/30 shadow-lg"
+              data-weather-source
+            >
+              <button
+                v-for="src in WEATHER_SOURCES"
+                :key="src"
+                type="button"
+                role="radio"
+                :aria-checked="effectiveSource === src"
+                :disabled="src === 'openweather' && !apiKey"
+                v-tooltip="src === 'openweather' && !apiKey ? 'Needs your OpenWeather key (Settings)' : `Forecast from ${WEATHER_SOURCE_NAMES[src]}`"
+                @click="weatherSource = src"
+                class="source-pill flex items-center justify-center px-2 rounded-lg t-label-xs text-[9px] lg:text-[11px] transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-45"
+                :class="effectiveSource === src
+                  ? 'bg-brand-petrol-800 !text-white dark:bg-brand-glow dark:!text-brand-petrol-950'
+                  : 'hover:text-ink'"
+              ><span>{{ WEATHER_SOURCE_NAMES[src] }}</span></button>
+            </div>
+
+            <!-- The forecast maps (Clouds, Rain, Snow): where the map comes from,
+                 and what its colours mean. -->
+            <div
+              v-if="forecastMapLayer"
+              role="radiogroup"
+              aria-label="Forecast map source"
+              class="flex items-stretch h-7 lg:h-8 gap-0.5 p-0.5 rounded-xl bg-white/92 dark:bg-bg-dark/90 backdrop-blur-md border border-brand-petrol-800/15 dark:border-brand-green-800/30 shadow-lg"
+              data-map-source
+            >
+              <button
+                v-for="src in FORECAST_MAP_SOURCES"
+                :key="src"
+                type="button"
+                role="radio"
+                :aria-checked="mapSource === src"
+                :disabled="!sourceHasLayer(src, forecastMapLayer)"
+                v-tooltip="!sourceHasLayer(src, forecastMapLayer) ? `${FORECAST_MAP_SOURCE_NAMES[src]} has no snow map` : `Forecast map from ${FORECAST_MAP_SOURCE_NAMES[src]}`"
+                @click="forecastMapSource = src"
+                class="source-pill flex items-center justify-center px-2 rounded-lg t-label-xs text-[9px] lg:text-[11px] transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-45"
+                :class="mapSource === src
+                  ? 'bg-brand-petrol-800 !text-white dark:bg-brand-glow dark:!text-brand-petrol-950'
+                  : 'hover:text-ink'"
+              ><span>{{ FORECAST_MAP_SOURCE_NAMES[src] }}</span></button>
+            </div>
+            <div
+              v-if="forecastMapLayer && mapKey"
+              class="flex items-end gap-1.5 px-2 py-1 rounded-xl bg-white/92 dark:bg-bg-dark/90 backdrop-blur-md border border-brand-petrol-800/15 dark:border-brand-green-800/30 shadow-lg"
+              data-map-key
+              :aria-label="`Colour key, ${mapKey.unit}`"
+            >
+              <div v-for="stop in mapKey.stops" :key="stop.label" class="flex flex-col items-center gap-0.5">
+                <span
+                  class="block w-4 lg:w-5 h-2 rounded-sm border border-black/15 bg-brand-petrol-800/60"
+                  :style="{ backgroundImage: `linear-gradient(${stop.colour}, ${stop.colour})` }"
+                ></span>
+                <span class="font-mono tabular-nums text-[8px] lg:text-[9px] leading-none text-ink-faint">{{ stop.label }}</span>
+              </div>
+              <span class="font-mono text-[8px] lg:text-[9px] leading-none text-ink-faint pb-px">{{ mapKey.unit }}</span>
+            </div>
           </div>
-          <span class="font-mono text-[8px] lg:text-[9px] leading-none text-ink-faint pb-px">{{ mapKey.unit }}</span>
-        </div>
+        </Transition>
       </div>
 
       <div class="absolute top-1.5 right-1.5 lg:top-2 lg:right-2 z-[1000]">
@@ -447,7 +481,7 @@
 import { availableBasemaps, basemapUrl, resolveBasemap } from '../data/basemaps'
 import { useCartoKey } from '../composables/useCartoKey'
 import { ref, shallowRef, computed, onMounted, watch, onUnmounted } from 'vue'
-import { Search, Navigation, X, Download, Plus, Minus, Cloud, CloudOff, CloudRain, CloudRainWind, Cloudy, Snowflake, Wind, Gauge, Thermometer, Info, Waves, ArrowUp } from '@lucide/vue'
+import { Search, Navigation, X, Download, Plus, Minus, Cloud, CloudOff, CloudRain, CloudRainWind, Cloudy, Snowflake, Wind, Gauge, Thermometer, Info, Waves, ArrowUp, ChevronLeft, ChevronRight } from '@lucide/vue'
 import { usePersistedRef, readPersisted } from '../composables/usePersistedRef'
 import { useWeatherOverlay, type WeatherLayerId } from '../composables/useWeatherOverlay'
 import { useWeatherField } from '../composables/useWeatherField'
@@ -607,6 +641,9 @@ const { opacity, restore: restoreOverlay } = useWeatherOverlay()
  * the speed the motion conveys.
  */
 const windAnimate = usePersistedRef<boolean>('wind-animate', false)
+
+/** The source switch and colour key: shown, or folded away to free the map. */
+const sourcesOpen = usePersistedRef<boolean>('map-sources-open', true)
 
 /**
  * Where the forecast comes from: one choice for both pages. OpenWeather needs
@@ -1709,25 +1746,47 @@ onMounted(() => {
 })
 
 /* ---- The overlay slot's place ----------------------------------------------
-   Below lg the search panel floats on the map: the note goes under it. From lg
-   the panel sits above the map, and the note goes near the map's top edge. */
+   Below lg the search panel floats on the map: the source group and the note go
+   under it. From lg the panel sits above the map, and both go near the map's
+   top edge. The note goes under the source group while that is open, so the two
+   never cover each other (the note is centred, the group starts on the left). */
 const searchPanelEl = ref<HTMLElement | null>(null)
-const overlayTop = ref(8)
+const sourcesEl = ref<HTMLElement | null>(null)
+const baseTop = ref(8)
+const sourcesHeight = ref(0)
+const noteTop = computed(() =>
+  sourcesEl.value && sourcesOpen.value && sourcesHeight.value
+    ? baseTop.value + sourcesHeight.value + 6
+    : baseTop.value)
 const placeOverlay = () => {
   const panel = searchPanelEl.value
   if (!panel) return
-  overlayTop.value = getComputedStyle(panel).position === 'absolute'
+  baseTop.value = getComputedStyle(panel).position === 'absolute'
     ? Math.round(panel.offsetTop + panel.offsetHeight + 6)
     : 8
 }
 let overlayObserver: ResizeObserver | null = null
+let sourcesObserver: ResizeObserver | null = null
 onMounted(() => {
   placeOverlay()
   if (typeof ResizeObserver === 'undefined' || !searchPanelEl.value) return
   overlayObserver = new ResizeObserver(placeOverlay)
   overlayObserver.observe(searchPanelEl.value)
 })
-onUnmounted(() => overlayObserver?.disconnect())
+// The group comes and goes with the layer (v-if) and folds (v-show): keep
+// its height current, so the note always sits just under it.
+watch(sourcesEl, (el) => {
+  sourcesObserver?.disconnect()
+  sourcesObserver = null
+  sourcesHeight.value = 0
+  if (!el || typeof ResizeObserver === 'undefined') return
+  sourcesObserver = new ResizeObserver(() => { sourcesHeight.value = el.offsetHeight })
+  sourcesObserver.observe(el)
+})
+onUnmounted(() => {
+  overlayObserver?.disconnect()
+  sourcesObserver?.disconnect()
+})
 
 onUnmounted(() => {
   if (process.client) {

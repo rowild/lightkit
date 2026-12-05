@@ -210,6 +210,11 @@ The map's weather follows the **chosen time**, not only now.
         "Open-Meteo | MET Norway" (`dpt:forecast-map-source`, both pages) and a
         colour key. Snow is grey on MET Norway; a stored Snow + MET draws
         Open-Meteo.
+    *   Placement: both source switches (Wind: "Open-Meteo | OpenWeather";
+        maps: "Open-Meteo | MET Norway") and the key sit in one group
+        (`[data-map-sources]`) next to the zoom buttons; below `lg` under the
+        floating search box. A chevron toggle folds it away
+        (`dpt:map-sources-open`). The map note goes under the open group.
     *   The drawn layer (`app/utils/skyLayer.ts`, `test/sky-layer.spec.ts`) is
         unused, kept until Robert says it can go (CLEANUP).
 *   **Wind:** still drawn by the app from points: `app/utils/weatherForecast.ts`
