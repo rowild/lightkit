@@ -216,7 +216,7 @@ The map's weather follows the **chosen time**, not only now.
         floating search box. A chevron toggle folds it away
         (`dpt:map-sources-open`). The map note goes under the open group.
     *   The drawn layer (`app/utils/skyLayer.ts`, `test/sky-layer.spec.ts`) is
-        unused, kept until Robert says it can go (CLEANUP).
+        unused. Robert said it can go (2026-12-05): the next fin-patch deletes it.
 *   **Wind:** still drawn by the app from points: `app/utils/weatherForecast.ts`
     (pure, `test/weather-forecast.spec.ts`) and `useWeatherField.ts` (replaces
     `useWindField.ts`, kept unused). Open-Meteo: one request, 8 × 8 points, the
