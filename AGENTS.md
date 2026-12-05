@@ -215,12 +215,10 @@ The map's weather follows the **chosen time**, not only now.
         (`[data-map-sources]`) next to the zoom buttons; below `lg` under the
         floating search box. A chevron toggle folds it away
         (`dpt:map-sources-open`). The map note goes under the open group.
-    *   The drawn layer (`app/utils/skyLayer.ts`, `test/sky-layer.spec.ts`) is
-        unused. Robert said it can go (2026-12-05): the next fin-patch deletes it.
+    *   The old drawn layer (`skyLayer.ts`) and its test were deleted in 0.0.33.
 *   **Wind:** still drawn by the app from points: `app/utils/weatherForecast.ts`
-    (pure, `test/weather-forecast.spec.ts`) and `useWeatherField.ts` (replaces
-    `useWindField.ts`, unused; Robert said it can go, 2026-12-05: the next
-    fin-patch deletes it). Open-Meteo: one request, 8 × 8 points, the
+    (pure, `test/weather-forecast.spec.ts`) and `useWeatherField.ts` (replaced
+    `useWindField.ts`, deleted in 0.0.33). Open-Meteo: one request, 8 × 8 points, the
     chosen UTC day ± 1 day. OpenWeather: the free 5 day / 3 hour forecast,
     7 × 7 = 49 requests, 6 at a time. A new grid only when the view really
     moved; 30 minutes cache; 10 minutes pause after a 429. While Wind is on,

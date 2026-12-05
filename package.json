@@ -2,7 +2,7 @@
   "name": "lightkit",
   "type": "module",
   "private": true,
-  "version": "0.0.32",
+  "version": "0.0.33",
   "license": "GPL-2.0-only",
   "engines": {
     "node": "^24.11.0"

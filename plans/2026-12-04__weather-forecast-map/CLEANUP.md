@@ -5,9 +5,12 @@ Working files of this plan. Write `yes` in the last cell when a row can go; the 
 
 | Path | What it is | When it can go |
 |---|---|---|
-| plans/2026-12-04__weather-forecast-map/screenshots/ | check pictures | after you have looked at them |
-| plans/2026-12-04__weather-forecast-map/logs/ | test and server logs | after the merge |
-| plans/2026-12-04__weather-forecast-map/browser/ | the test Chrome's profile and temp files | after the merge |
-| plans/2026-12-04__weather-forecast-map/tmp/ | temp folder for scripts | after the merge |
-| plans/2026-12-04__weather-forecast-map/scripts/ | probe runner and browser checks | after the merge |
-| app/composables/useWindField.ts | the old now-only wind fetcher; nothing uses it since `useWeatherField.ts` | yes |
+
+Removed by fin-patch, 2026-12-05:
+
+- `plans/2026-12-04__weather-forecast-map/screenshots/`
+- `plans/2026-12-04__weather-forecast-map/logs/`
+- `plans/2026-12-04__weather-forecast-map/browser/`
+- `plans/2026-12-04__weather-forecast-map/tmp/`
+- `plans/2026-12-04__weather-forecast-map/scripts/`
+- `app/composables/useWindField.ts`

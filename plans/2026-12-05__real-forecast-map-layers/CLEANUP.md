@@ -11,5 +11,8 @@ becomes `yes` and the next `fin-patch` deletes the row's path).
 | `plans/2026-12-05__real-forecast-map-layers/logs/` | check, test and build logs | when you say so |
 | `plans/2026-12-05__real-forecast-map-layers/research/` | answers of Open-Meteo and MET Norway, 2026-12-05 | when you say so |
 | `plans/2026-12-05__real-forecast-map-layers/scripts/` | probe and check scripts | when you say so |
-| `app/utils/skyLayer.ts` | the drawn clouds, rain and snow; no longer used | yes |
-| `test/sky-layer.spec.ts` | its tests (still run, still pass) | yes |
+
+Removed by fin-patch, 2026-12-05:
+
+- `app/utils/skyLayer.ts`
+- `test/sky-layer.spec.ts`

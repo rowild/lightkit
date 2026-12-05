@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.0.33] - 2026-12-05
+
+No visible change. Old code that nothing used any more is gone: the drawn
+clouds, rain and snow layer, and the old now-only wind fetcher.
+
 ## [0.0.32] - 2026-12-05
 
 ### Changed
